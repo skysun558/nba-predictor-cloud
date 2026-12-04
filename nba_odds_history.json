@@ -13306,5 +13306,29 @@
     "total": 225.5,
     "ml_home": "+271",
     "ml_away": "-337"
+  },
+  {
+    "ts": "2026-12-04T13:26:06",
+    "game_date": "2026-12-04",
+    "away": "Philadelphia 76ers",
+    "home": "Atlanta Hawks",
+    "provider": "Draft Kings",
+    "spread": 1.5,
+    "open_spread": 3.5,
+    "total": 226.5,
+    "ml_home": "+102",
+    "ml_away": "-120"
+  },
+  {
+    "ts": "2026-12-04T13:26:06",
+    "game_date": "2026-12-04",
+    "away": "San Antonio Spurs",
+    "home": "Dallas Mavericks",
+    "provider": "Draft Kings",
+    "spread": 8.5,
+    "open_spread": 9.5,
+    "total": 225.5,
+    "ml_home": "+271",
+    "ml_away": "-337"
   }
 ]
