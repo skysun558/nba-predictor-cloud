@@ -1,0 +1,16 @@
+# 周期性严谨回测报告
+- 台账实盘：105 场 75 命中（71.4%）
+  Wilson 95% CI: [62.2%–79.2%]
+- ⭐推荐：14/15（93.3%）
+  Wilson 95% CI: [70.2%–98.8%]
+- fade 子集：15/20（75.0%）
+  Wilson 95% CI: [53.1%–88.8%]
+  block bootstrap 95% CI: [70.0%–100.0%]
+- 平均分差误差（模型）：11.3 分
+- 平均分差误差（市场收盘线）：10.9 分
+- 模型 log loss：0.5651（n=105）
+## 使用边界
+区间只描述抽样不确定性，不能证明统计显著、可实现收益或市场优势。
+模型 log loss < 开盘线 log loss = 模型优于市场定价。
+
+[backtest] report saved → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_backtest_report.md
