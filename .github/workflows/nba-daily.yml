@@ -73,6 +73,7 @@ jobs:
             nba_line_watch_log.json \
             nba_line_watch_state.json \
             nba_calibration.json \
+            nba_fusion_weights.json \
             nba_pool_ledger.json \
             nba_report_*.md \
             nba_report_*.html \
