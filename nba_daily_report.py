@@ -582,6 +582,131 @@ def star_sort_key(x):
     return (order.get(x["stars"], 9), -abs(x["edge"]))
 
 
+def generate_visual_card(date_et, analyzed):
+    """生成纸本纪事风格视觉卡片 (HTML)。
+
+    与 md 简报互补: md 是唯一事实源, 此卡片是视觉呈现层。
+    包含: 预测总表 + 最优选择行 (推荐 + 理由)。
+    """
+    bt = date_et.strftime("%Y-%m-%d")
+    bj = (date_et + timedelta(days=1)).strftime("%m-%d")
+
+    # 排序: 按置信分降序
+    sorted_games = sorted(analyzed, key=lambda x: -x.get("conf_score", 0) if isinstance(x.get("conf_score"), (int, float)) else 0)
+
+    # 表格行
+    rows_html = []
+    for x in sorted_games:
+        away_cn = x.get("away_cn", x.get("away", ""))
+        home_cn = x.get("home_cn", x.get("home", ""))
+        p_home = x.get("p_home", 50)
+        p_away = 100 - p_home
+        margin = x.get("margin", 0)
+        total = x.get("total", "~230")
+        stars = x.get("stars", "")
+        rows_html.append(
+            f"<tr><td>{away_cn} @ {home_cn}</td>"
+            f"<td>主{p_home:.0f}% / 客{p_away:.0f}%</td>"
+            f"<td>{margin:+.1f}</td>"
+            f"<td>{total}</td>"
+            f"<td>{stars}</td></tr>"
+        )
+
+    # 最优选择: 置信分最高的一场
+    best = sorted_games[0] if sorted_games else None
+    best_html = ""
+    if best:
+        away_cn = best.get("away_cn", best.get("away", ""))
+        home_cn = best.get("home_cn", best.get("home", ""))
+        p_home = best.get("p_home", 50)
+        p_away = 100 - p_home
+        margin = best.get("margin", 0)
+        stars = best.get("stars", "")
+        sig = best.get("sig", "")
+        div = best.get("div")
+        # 推荐方向
+        fav = home_cn if p_home > 50 else away_cn
+        fav_en = best.get("home_en", "") if p_home > 50 else best.get("away_en", "")
+        # 理由
+        reasons = []
+        if p_home >= 65 or p_away >= 65:
+            reasons.append(f"校准后胜率 {max(p_home, p_away):.0f}%，高置信")
+        if div is not None and abs(div) >= 3:
+            if div <= -3:
+                reasons.append(f"模型比市场更看好{fav} {abs(div):.1f} 分（看低热门，强信号）")
+            elif div >= 3:
+                reasons.append(f"模型比市场更看好{fav} {abs(div):.1f} 分（看高方向）")
+        if sig == "fade":
+            reasons.append("fade 信号（回测 76% 命中率）")
+        if not reasons:
+            reasons.append(f"与市场方向一致，置信分 {best.get('conf_score', 0):.2f}")
+        reason_text = "；".join(reasons)
+
+        best_html = f"""
+  <h3>最优选择</h3>
+  <p><strong>{away_cn} @ {home_cn}</strong> → 推荐 <strong>{fav}</strong>（校准后胜率 {max(p_home, p_away):.0f}%，{stars}）</p>
+  <p>预测让分 {margin:+.1f} | 理由：{reason_text}</p>
+"""
+
+    card = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA 预测简报 · {bj}</title>
+<style>
+:root {{
+  --vc-bg: #FBF9F3; --vc-page: #F3EFE4; --vc-panel: #F3F3EC;
+  --vc-ink: #2C3330; --vc-ink-2: #6D756E; --vc-line: #C9C9BB;
+  --vc-accent: #52634D; --vc-accent-2: #A77543; --vc-accent-soft: #DCE4D5;
+  --vc-on-accent: #FBF9F3; --vc-radius: 2px; --vc-pad: 32px;
+  --vc-fs-h1: 28px; --vc-lh-h1: 36px; --vc-fs-h2: 21px; --vc-lh-h2: 30px;
+  --vc-fs-h3: 17px; --vc-lh-h3: 26px; --vc-fs-body: 14px; --vc-lh-body: 22px;
+  --vc-fs-xs: 11px; --vc-lh-xs: 17px;
+}}
+@media (prefers-color-scheme: dark) {{
+  :root {{
+    --vc-bg: #171E25; --vc-page: #0F141A; --vc-panel: #1D262B;
+    --vc-ink: #E8DDCA; --vc-ink-2: #B5B5A6; --vc-line: #444A46;
+    --vc-accent: #A5B58B; --vc-accent-2: #C38A5A; --vc-accent-soft: #28352F;
+    --vc-on-accent: #0F141A;
+  }}
+}}
+body {{ margin: 0; padding: 24px; background: var(--vc-page); }}
+.vc-body {{ max-width: 760px; margin: 0 auto;
+  font-family: Inter, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  font-size: var(--vc-fs-body); line-height: var(--vc-lh-body); color: var(--vc-ink); }}
+.vc-body .card {{ background: var(--vc-bg); border: 1px solid var(--vc-line);
+  border-radius: var(--vc-radius); padding: var(--vc-pad); margin: 10px 0; }}
+.vc-body h2 {{ font-family: Georgia, 'Noto Serif SC', serif; font-size: var(--vc-fs-h2);
+  line-height: var(--vc-lh-h2); font-weight: 600; margin: 0 0 0.5em; }}
+.vc-body h3 {{ font-family: Georgia, 'Noto Serif SC', serif; font-size: var(--vc-fs-h3);
+  line-height: var(--vc-lh-h3); font-weight: 600; margin: 1.1em 0 0.5em; }}
+.vc-body p {{ margin: 0.5em 0; }}
+.vc-body table {{ width: 100%; border-collapse: collapse; margin: 0.8em 0; font-size: 0.92em; }}
+.vc-body th, .vc-body td {{ border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  padding: 7px 10px; text-align: left; }}
+.vc-body th {{ background: color-mix(in srgb, currentColor 8%, transparent); font-weight: 600; }}
+.vc-body strong {{ font-weight: 650; }}
+</style>
+</head>
+<body>
+<div class="vc-body">
+<section class="card">
+  <h2>NBA 预测简报 · 北京 {bj}</h2>
+  <p>模型 v1.0 + 训练闭环校准</p>
+  <table>
+    <tr><th>对阵</th><th>胜率(主/客)</th><th>预测让分</th><th>预测总分</th><th>星级</th></tr>
+    {''.join(rows_html)}
+  </table>
+  {best_html}
+</section>
+</div>
+</body>
+</html>"""
+    return card
+
+
 def build_report(date_et, rows_analyzed, evo_text, injuries, bpi=None):
     bt = date_et.strftime("%Y-%m-%d")
     bj = (date_et + timedelta(days=1)).strftime("%m-%d")
@@ -1838,6 +1963,15 @@ def main():
         print(f"[report] 网页版简报已生成 → {fn_html}")
     except Exception as _e:
         print(f"[report] 网页版生成跳过: {_e}")
+    # 纸本纪事视觉卡片 (2026-12-04 用户要求: 简报也这样呈现 + 最优选择行)
+    try:
+        fn_card = fn[:-3] + "_card.html"
+        card_html = generate_visual_card(date_et, analyzed)
+        with open(fn_card, "w", encoding="utf-8") as f:
+            f.write(card_html)
+        print(f"[report] 视觉卡片已生成 → {fn_card}")
+    except Exception as _e:
+        print(f"[report] 视觉卡片生成跳过: {_e}")
     print(f"[report] {len(analyzed)} games, src={src_note}, saved={fn}")
     # 2026-11-07 竞彩赔率快照 + ⭐重点串100元追踪表 (幂等, 失败不影响主流程)
     try:
