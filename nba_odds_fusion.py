@@ -47,22 +47,49 @@ def save_weights(w):
 
 
 def jc_fair_prob(date, home_en, away_en):
-    """竞彩公平概率（500网）"""
+    """竞彩公平概率（500网）。
+
+    注意：竞彩挂盘用北京比赛日（美东+1），台账用美东日期。
+    匹配时尝试 date 和 date+1 两个日期。
+    竞彩用中文简称（76人/老鹰），台账映射出全名（费城76人/亚特兰大老鹰），需简称匹配。
+    """
     if not os.path.exists(JC_FILE):
         return None
     from nba_predict import TEAM_CN
     home_cn = TEAM_CN.get(home_en, home_en)
     away_cn = TEAM_CN.get(away_en, away_en)
+    # 竞彩简称映射（全名→简称）
+    SHORT = {
+        "费城76人": "76人", "亚特兰大老鹰": "老鹰", "圣安东尼奥马刺": "马刺",
+        "达拉斯独行侠": "独行侠", "波士顿凯尔特人": "凯尔特人", "布鲁克林篮网": "篮网",
+        "夏洛特黄蜂": "黄蜂", "芝加哥公牛": "公牛", "克利夫兰骑士": "骑士",
+        "丹佛掘金": "掘金", "底特律活塞": "活塞", "金州勇士": "勇士",
+        "休斯顿火箭": "火箭", "印第安纳步行者": "步行者", "洛杉矶快船": "快船",
+        "洛杉矶湖人": "湖人", "孟菲斯灰熊": "灰熊", "迈阿密热火": "热火",
+        "密尔沃基雄鹿": "雄鹿", "明尼苏达森林狼": "森林狼", "新奥尔良鹈鹕": "鹈鹕",
+        "纽约尼克斯": "尼克斯", "俄克拉荷马雷霆": "雷霆", "奥兰多魔术": "魔术",
+        "菲尼克斯太阳": "太阳", "波特兰开拓者": "开拓者", "萨克拉门托国王": "国王",
+        "多伦多猛龙": "猛龙", "犹他爵士": "爵士", "华盛顿奇才": "奇才",
+    }
+    away_short = SHORT.get(away_cn, away_cn)
+    home_short = SHORT.get(home_cn, home_cn)
+    from datetime import datetime, timedelta
+    try:
+        d0 = datetime.strptime(date, "%Y-%m-%d")
+        dates_to_try = [date, (d0 + timedelta(days=1)).strftime("%Y-%m-%d")]
+    except Exception:
+        dates_to_try = [date]
     jc = json.load(open(JC_FILE, encoding="utf-8"))
-    for entry in jc:
-        for g in entry.get("games", []):
-            if g.get("date") != date:
-                continue
-            if g.get("home_cn") == home_cn and g.get("away_cn") == away_cn:
-                o_h = float(g.get("odds_home") or 0)
-                o_a = float(g.get("odds_away") or 0)
-                if o_h > 0 and o_a > 0:
-                    return fair_two_way(o_h, o_a)
+    for gdate in dates_to_try:
+        for entry in jc:
+            for g in entry.get("games", []):
+                if g.get("date") != gdate:
+                    continue
+                if g.get("home_cn") == home_short and g.get("away_cn") == away_short:
+                    o_h = float(g.get("odds_home") or 0)
+                    o_a = float(g.get("odds_away") or 0)
+                    if o_h > 0 and o_a > 0:
+                        return fair_two_way(o_h, o_a)
     return None
 
 
