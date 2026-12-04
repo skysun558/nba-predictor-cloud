@@ -642,10 +642,42 @@ def generate_visual_card(date_et, analyzed):
             reasons.append(f"与市场方向一致，置信分 {best.get('conf_score', 0):.2f}")
         reason_text = "；".join(reasons)
 
+        # 分池台账信息（甜点区/逆行区/让分delta/盘口比对）
+        pool_html = ""
+        try:
+            from nba_pool_ledger import load as _pl_load, brief_lines as _pl_brief
+            _pl = _pl_load()
+            _pl_legs = _pl.get("legs", [])
+            _pl_today = [l for l in _pl_legs if l.get("date") == bt and l.get("status") == "pending"]
+            _sweet = [l for l in _pl_today if l.get("sweet") and not l.get("contra")]
+            _contra = [l for l in _pl_today if l.get("contra")]
+            _spr = [l for l in _pl_today if l.get("spread_pool") == "bet" and not l.get("sweet")]
+            if _sweet or _contra or _spr:
+                pool_html = '<h3>分池台账</h3>'
+                if _sweet:
+                    pool_html += f'<p><strong>甜点区</strong> {len(_sweet)} 腿（方向命中 75.6%，重点推荐）</p>'
+                    for l in _sweet[:3]:
+                        nm = l["home"] if l["side"] == "home" else l["away"]
+                        gap = l.get("dk_gap")
+                        gap_s = ""
+                        if gap:
+                            if gap[1] > 0.02:
+                                gap_s = f"（竞彩高{gap[1]:.2f}·配额减）"
+                            elif gap[1] < -0.02:
+                                gap_s = f"（竞彩低{abs(gap[1]):.2f}·红利）"
+                        pool_html += f'<p>  {nm} @{l.get("odds_ml",0):.2f}｜DK公平{gap[0] if gap else "—"}{gap_s}</p>'
+                if _spr:
+                    pool_html += f'<p><strong>让分观察池</strong> {len(_spr)} 腿（delta∈[1.5,4.5]，ATS 69%）</p>'
+                if _contra:
+                    pool_html += f'<p><strong>逆行区</strong> {len(_contra)} 腿（只记账不下注，方向 50%）</p>'
+        except Exception:
+            pass
+
         best_html = f"""
   <h3>最优选择</h3>
   <p><strong>{away_cn} @ {home_cn}</strong> → 推荐 <strong>{fav}</strong>（校准后胜率 {max(p_home, p_away):.0f}%，{stars}）</p>
   <p>预测让分 {margin:+.1f} | 理由：{reason_text}</p>
+  {pool_html}
 """
 
     card = f"""<!DOCTYPE html>
@@ -820,6 +852,19 @@ def build_report(date_et, rows_analyzed, evo_text, injuries, bpi=None):
                         _div_note = f"（模型{_md:.0%} vs 预测市场{_pm:.0%}，分歧{abs(_pm-_md):.0%}）"
                 L.append(f'- 预测市场：{_vs}{_div_note}')
         L.append(f'- 定价：{div_txt}。{edge_txt}\n')
+
+    # ---- ②b 分池台账（甜点区/逆行区/让分delta/盘口比对）
+    try:
+        from nba_pool_ledger import brief_lines as _pool_brief
+        _pool_lines = _pool_brief(bt)
+        if _pool_lines and _pool_lines != ["【今日】台账空"]:
+            L.append("## ②b 分池台账（四条规则）\n")
+            L.append("规则：胜负=甜点优先+排除diff>10pp｜让分=delta∈[1.5,4.5]｜逆行=只记账｜反向=不用\n")
+            for ln in _pool_lines:
+                L.append(ln)
+            L.append("")
+    except Exception:
+        pass
 
     # ---- ③ 最终推荐（2026-11-07 用户定稿: 主力+配料组合结构）
     # 规则四条: ①⭐⭐⭐=主力腿(核心盈利腿) ②⭐场仅可作串关配料腿且方向胜率≥75%
