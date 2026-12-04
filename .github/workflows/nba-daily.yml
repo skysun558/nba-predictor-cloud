@@ -80,11 +80,15 @@ jobs:
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
         run: |
-          # 找最新的简报文件
           REPORT=$(ls -t nba_report_*.md 2>/dev/null | head -1)
+          HTML_REPORT=$(ls -t nba_report_*.html 2>/dev/null | head -1)
           if [ -n "$REPORT" ] && [ -n "$SMTP_HOST" ]; then
             SUBJECT="NBA 每日简报 $(date -u +%Y-%m-%d)"
-            python send_email.py --subject "$SUBJECT" --body-file "$REPORT"
+            if [ -n "$HTML_REPORT" ]; then
+              python send_email.py --subject "$SUBJECT" --body-file "$REPORT" --html-file "$HTML_REPORT"
+            else
+              python send_email.py --subject "$SUBJECT" --body-file "$REPORT"
+            fi
           else
             echo "[email] no report or no SMTP config, skip"
           fi
