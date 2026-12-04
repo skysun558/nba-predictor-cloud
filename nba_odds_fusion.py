@@ -1,0 +1,186 @@
+# -*- coding: utf-8 -*-
+"""nba_odds_fusion — 多源赔率融合（竞彩 + DK + 预测市场）。
+
+三源共识加权：
+  1. 竞彩（500网）: odds_home/odds_away → fair_two_way
+  2. DK（ESPN）: ml_home/ml_away（美式赔率）→ 欧赔 → fair_two_way
+  3. 预测市场（nba-volume）: poly_home_prob/poly_away_prob（已有隐含概率）
+
+权重：初始等权 1/3，校准引擎根据各源历史命中率自动调权。
+融合概率 = w_jc × p_jc + w_dk × p_dk + w_poly × p_poly
+"""
+from __future__ import annotations
+
+import json
+import os
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+JC_FILE = os.path.join(BASE, "nba_jc_odds.json")
+DK_FILE = os.path.join(BASE, "nba_odds_history.json")
+WEIGHTS_FILE = os.path.join(BASE, "nba_fusion_weights.json")
+
+
+def fair_two_way(o1, o2):
+    """两个欧赔 → 公平概率（去水）"""
+    i1, i2 = 1.0 / o1, 1.0 / o2
+    return i1 / (i1 + i2)
+
+
+def _dec_american(ml):
+    """美式赔率 → 欧赔"""
+    a = float(str(ml).replace("+", ""))
+    return (1 + a / 100) if a > 0 else (1 + 100 / abs(a))
+
+
+def load_weights():
+    """读融合权重（校准引擎自动调权），默认等权 1/3"""
+    try:
+        w = json.load(open(WEIGHTS_FILE, encoding="utf-8"))
+        return w.get("weights", {"jc": 0.333, "dk": 0.333, "poly": 0.334})
+    except Exception:
+        return {"jc": 0.333, "dk": 0.333, "poly": 0.334}
+
+
+def save_weights(w):
+    json.dump({"weights": w, "asof": __import__("datetime").datetime.now().strftime("%Y-%m-%d")},
+              open(WEIGHTS_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+
+def jc_fair_prob(date, home_en, away_en):
+    """竞彩公平概率（500网）"""
+    if not os.path.exists(JC_FILE):
+        return None
+    from nba_predict import TEAM_CN
+    home_cn = TEAM_CN.get(home_en, home_en)
+    away_cn = TEAM_CN.get(away_en, away_en)
+    jc = json.load(open(JC_FILE, encoding="utf-8"))
+    for entry in jc:
+        for g in entry.get("games", []):
+            if g.get("date") != date:
+                continue
+            if g.get("home_cn") == home_cn and g.get("away_cn") == away_cn:
+                o_h = float(g.get("odds_home") or 0)
+                o_a = float(g.get("odds_away") or 0)
+                if o_h > 0 and o_a > 0:
+                    return fair_two_way(o_h, o_a)
+    return None
+
+
+def dk_fair_prob(date, home_en, away_en):
+    """DK 公平概率（ESPN odds_history）"""
+    if not os.path.exists(DK_FILE):
+        return None
+    hist = json.load(open(DK_FILE, encoding="utf-8"))
+    for h in hist:
+        if h.get("game_date") != date:
+            continue
+        hn = str(h.get("home", "")).strip()
+        an = str(h.get("away", "")).strip()
+        if hn == home_en and an == away_en:
+            mlh = h.get("ml_home")
+            mla = h.get("ml_away")
+            try:
+                ah = _dec_american(mlh)
+                aa = _dec_american(mla)
+                return fair_two_way(ah, aa)
+            except Exception:
+                pass
+    return None
+
+
+def poly_fair_prob(date, home_en, away_en):
+    """预测市场公平概率（nba-volume）"""
+    try:
+        from nba_volume_bridge import fetch_volume_data, volume_features_for_game
+        vol_data = fetch_volume_data()
+        vf = volume_features_for_game(away_en, home_en, date, vol_data)
+        if vf and vf.get("poly_home_prob") is not None:
+            return vf["poly_home_prob"]
+    except Exception:
+        pass
+    return None
+
+
+def fuse_prob(date, home_en, away_en):
+    """三源融合 → 主队公平概率。
+
+    返回 dict: {fused, sources, weights} 或 None。
+    """
+    w = load_weights()
+    sources = {}
+    p_jc = jc_fair_prob(date, home_en, away_en)
+    p_dk = dk_fair_prob(date, home_en, away_en)
+    p_poly = poly_fair_prob(date, home_en, away_en)
+
+    if p_jc is not None:
+        sources["jc"] = p_jc
+    if p_dk is not None:
+        sources["dk"] = p_dk
+    if p_poly is not None:
+        sources["poly"] = p_poly
+
+    if not sources:
+        return None
+
+    # 加权融合（只用有数据的源，重新归一化权重）
+    total_w = sum(w[k] for k in sources)
+    fused = sum(w[k] * sources[k] for k in sources) / total_w
+
+    return {
+        "fused": round(fused, 4),
+        "sources": {k: round(v, 4) for k, v in sources.items()},
+        "weights": {k: round(w[k] / total_w, 3) for k in sources},
+    }
+
+
+def calibrate_weights():
+    """根据各源历史命中率调权（校准引擎调用）。
+
+    读预测台账，对每个有赔率源的已结算场次，算各源方向命中率，
+    命中率高的源加权，低的降权。
+    """
+    try:
+        led = json.load(open(os.path.join(BASE, "nba_predictions_log.json"), encoding="utf-8"))
+    except Exception:
+        return
+
+    scored = [r for r in led if r.get("scored") and r.get("actual_margin") is not None]
+    if len(scored) < 20:
+        print(f"[fusion] 样本不足 ({len(scored)}), 跳过调权")
+        return
+
+    # 各源方向命中统计
+    stats = {"jc": [0, 0], "dk": [0, 0], "poly": [0, 0]}
+    for r in scored:
+        date = r.get("game_date", "")
+        home, away = r["home"], r["away"]
+        actual_home_win = r["actual_margin"] > 0
+
+        for src, func in (("jc", jc_fair_prob), ("dk", dk_fair_prob), ("poly", poly_fair_prob)):
+            p = func(date, home, away)
+            if p is not None:
+                predicted_home = p >= 0.5
+                stats[src][1] += 1
+                if predicted_home == actual_home_win:
+                    stats[src][0] += 1
+
+    # 按命中率调权（命中率高的源权重高）
+    rates = {k: (v[0] / v[1] if v[1] > 0 else 0.5) for k, v in stats.items()}
+    total_rate = sum(rates.values()) or 1
+    new_w = {k: max(0.1, rates[k] / total_rate) for k in rates}
+    # 归一化
+    s = sum(new_w.values())
+    new_w = {k: v / s for k, v in new_w.items()}
+
+    old_w = load_weights()
+    save_weights(new_w)
+    print(f"[fusion] 权重调优: 竞彩{old_w.get('jc',0):.0%}→{new_w['jc']:.0%} "
+          f"DK{old_w.get('dk',0):.0%}→{new_w['dk']:.0%} "
+          f"预测市场{old_w.get('poly',0):.0%}→{new_w['poly']:.0%}")
+    for k, v in stats.items():
+        if v[1] > 0:
+            print(f"  {k}: {v[0]}/{v[1]} = {100*v[0]/v[1]:.0f}%")
+
+
+if __name__ == "__main__":
+    calibrate_weights()
