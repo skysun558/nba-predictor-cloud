@@ -50,6 +50,12 @@ jobs:
           # nba_volume_bridge 自动从 GitHub API 拉取 nba-volume 仓库的预测市场数据
           python nba_daily_report.py --predict 2>&1 | tee daily_run.log
 
+      - name: Score + evolve (对账结算 + 进化引擎)
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python nba_daily_report.py --score 2>&1 | tee score_run.log
+
       - name: Auto-calibrate (training loop)
         env:
           PYTHONUTF8: '1'
@@ -85,6 +91,7 @@ jobs:
             nba_report_*.html \
             nba_report_*_card.html \
             daily_run.log \
+            score_run.log \
             calibrate_run.log \
             pool_run.log 2>/dev/null
           git diff --cached --quiet || git commit -m "daily evolve: $(date -u +%Y-%m-%d)"
