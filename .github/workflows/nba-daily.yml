@@ -61,6 +61,7 @@ jobs:
             nba_line_watch_state.json \
             daily_run.log 2>/dev/null
           git diff --cached --quiet || git commit -m "daily evolve: $(date -u +%Y-%m-%d)"
+          git pull --rebase origin main
           git push
 
       - name: Send email (if SMTP configured)
