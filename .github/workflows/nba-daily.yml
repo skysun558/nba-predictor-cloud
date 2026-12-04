@@ -50,6 +50,13 @@ jobs:
         run: |
           python nba_calibrate.py 2>&1 | tee calibrate_run.log
 
+      - name: Pool ledger (sweet zone / reverse zone / spread delta / odds comparison)
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python nba_pool_ledger.py add --date $(date -u +%Y-%m-%d) 2>&1 | tee pool_run.log
+          python nba_pool_ledger.py settle 2>&1
+
       - name: Auto-commit state files
         run: |
           git config --global user.name "github-actions[bot]"
@@ -66,11 +73,13 @@ jobs:
             nba_line_watch_log.json \
             nba_line_watch_state.json \
             nba_calibration.json \
+            nba_pool_ledger.json \
             nba_report_*.md \
             nba_report_*.html \
             nba_report_*_card.html \
             daily_run.log \
-            calibrate_run.log 2>/dev/null
+            calibrate_run.log \
+            pool_run.log 2>/dev/null
           git diff --cached --quiet || git commit -m "daily evolve: $(date -u +%Y-%m-%d)"
           git push --force
 
