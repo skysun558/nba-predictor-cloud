@@ -1,0 +1,3 @@
+usage: nba_daily_report.py [-h] [--date DATE] [--injury INJURY] [--predict]
+                           [--report] [--evolve] [--backtest] [--snap] [--bpi]
+nba_daily_report.py: error: unrecognized arguments: --score
