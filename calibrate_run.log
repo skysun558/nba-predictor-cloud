@@ -1,0 +1,6 @@
+[calibrate] 105 场 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_calibration.json
+  σ: 14.0 → 14.0
+  置信度分桶: 5 桶
+  信号调优: 3 信号
+  预测市场权重: 1.0
+  CLV 方向权重: 1.2
