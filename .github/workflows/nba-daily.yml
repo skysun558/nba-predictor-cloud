@@ -84,7 +84,44 @@ jobs:
           git diff --cached --quiet || git commit -m "daily evolve: $(date -u +%Y-%m-%d)"
           git push --force
 
-      - name: Send email (if SMTP configured)
+      - name: Generate tech-style HTML report
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python -c "
+          import json, os
+          from datetime import datetime, timedelta, timezone
+          ET = timezone(timedelta(hours=-5))
+          date_et = datetime.now(ET).date()
+          # 从台账读今日预测
+          led = json.load(open('nba_predictions_log.json', encoding='utf-8'))
+          today = [r for r in led if r.get('game_date') == str(date_et)]
+          # 简化 analyzed 结构
+          analyzed = []
+          for r in today:
+              analyzed.append({
+                  'away_cn': r.get('away',''), 'home_cn': r.get('home',''),
+                  'away_en': r.get('away',''), 'home_en': r.get('home',''),
+                  'p_home': r.get('p_home',50), 'margin': r.get('margin',0),
+                  'pred_total': r.get('total'), 'total': r.get('total'),
+                  'stars': '', 'conf_score': 0.5, 'div': None, 'sig': '',
+                  'home_score': r.get('home_score'), 'away_score': r.get('away_score'),
+                  'confidence': r.get('confidence'), 'sd_dynamic': r.get('sd_dynamic'),
+                  'fused_prob': r.get('fused_prob'),
+                  'line_home': None, 'dk_open': None, 'dk_cur': None,
+                  'time': '', 'num': '',
+                  'away_rec': '', 'home_rec': '', 'h2h': ([0,0],[]),
+                  'inj_txt': '',
+              })
+          from generate_report_html import generate
+          html = generate(date_et, analyzed)
+          fn = f'nba_report_{date_et.strftime(\"%Y%m%d\")}_tech.html'
+          with open(fn, 'w', encoding='utf-8') as f:
+              f.write(html)
+          print(f'[html] generated: {fn}')
+          " 2>&1 | tee html_run.log
+
+      - name: Send email with HTML attachment
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -94,11 +131,11 @@ jobs:
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
         run: |
           REPORT=$(ls -t nba_report_*.md 2>/dev/null | head -1)
-          CARD_HTML=$(ls -t nba_report_*_card.html 2>/dev/null | head -1)
+          TECH_HTML=$(ls -t nba_report_*_tech.html 2>/dev/null | head -1)
           if [ -n "$REPORT" ] && [ -n "$SMTP_HOST" ]; then
             SUBJECT="NBA 每日简报 $(date -u +%Y-%m-%d)"
-            if [ -n "$CARD_HTML" ]; then
-              python send_email.py --subject "$SUBJECT" --body-file "$REPORT" --html-file "$CARD_HTML"
+            if [ -n "$TECH_HTML" ]; then
+              python send_email.py --subject "$SUBJECT" --body-file "$REPORT" --attach "$TECH_HTML"
             else
               python send_email.py --subject "$SUBJECT" --body-file "$REPORT"
             fi
