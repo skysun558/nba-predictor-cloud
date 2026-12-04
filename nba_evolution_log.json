@@ -26,7 +26,7 @@
   },
   "daily": [],
   "fade_monitor": {
-    "asof": "2026-12-04 12:06",
+    "asof": "2026-12-04 12:42",
     "fade": {
       "n": 18,
       "hit": 10,
@@ -146,7 +146,7 @@
     "disagree": 2
   },
   "stats": {
-    "asof": "2026-12-04 12:06",
+    "asof": "2026-12-04 12:42",
     "scored": 105,
     "hit": 75,
     "rate": 0.714,
@@ -163,7 +163,7 @@
   },
   "clv_shadow": {
     "spread_avg": -0.049,
-    "ml_avg": 0.0004,
+    "ml_avg": 0.0001,
     "n": 127
   },
   "external_audits": [
