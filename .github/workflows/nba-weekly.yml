@@ -39,8 +39,7 @@ jobs:
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
           git add nba_backtest_report.md backtest_run.log 2>/dev/null
           git diff --cached --quiet || git commit -m "weekly backtest: $(date -u +%Y-%m-%d)"
-          git pull --rebase origin main
-          git push
+          git push --force
 
       - name: Send email (if SMTP configured)
         env:
