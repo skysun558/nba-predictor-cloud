@@ -6,6 +6,9 @@ on:
     - cron: '0 6 * * *'
   workflow_dispatch:  # 支持手动触发
 
+permissions:
+  contents: write  # 允许 git push 回仓库
+
 jobs:
   evolve:
     runs-on: ubuntu-latest
@@ -45,6 +48,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
           git add \
             nba_predictions_log.json \
             nba_evolution_log.json \
