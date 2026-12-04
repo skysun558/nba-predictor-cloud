@@ -188,6 +188,13 @@ def calibrate() -> dict:
     except Exception:
         pass
 
+    # ---- 7. 多源赔率融合调权 (P1) ----
+    try:
+        from nba_odds_fusion import calibrate_weights
+        calibrate_weights()
+    except Exception:
+        pass
+
     return calib
 
 
