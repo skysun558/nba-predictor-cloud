@@ -1,0 +1,821 @@
+{
+  "updated": "2026-11-13T11:57:25",
+  "players": {
+    "mouhamed gueye": {
+      "name": "Mouhamed Gueye",
+      "team": "Atlanta Hawks",
+      "status": "Out",
+      "date": "2026-11-13T00:06Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "keshon gilbert": {
+      "name": "Keshon Gilbert",
+      "team": "Atlanta Hawks",
+      "status": "Out",
+      "date": "2026-11-12T23:10Z",
+      "first_seen": "2026-11-06T07:31:17",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "asa newell": {
+      "name": "Asa Newell",
+      "team": "Atlanta Hawks",
+      "status": "Out",
+      "date": "2026-11-12T23:08Z",
+      "first_seen": "2026-11-05T21:31:46",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "kingston flemings": {
+      "name": "Kingston Flemings",
+      "team": "Atlanta Hawks",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T23:04Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "henri veesaar": {
+      "name": "Henri Veesaar",
+      "team": "Atlanta Hawks",
+      "status": "Out",
+      "date": "2026-09-21T19:50Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "paul george": {
+      "name": "Paul George",
+      "team": "Boston Celtics",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T03:01Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "nolan traore": {
+      "name": "Nolan Traore",
+      "team": "Brooklyn Nets",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T15:02Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "mikel brown": {
+      "name": "Mikel Brown Jr.",
+      "team": "Brooklyn Nets",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T15:02Z",
+      "first_seen": "2026-11-08T21:34:15",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "brandon miller": {
+      "name": "Brandon Miller",
+      "team": "Charlotte Hornets",
+      "status": "Out",
+      "date": "2026-11-12T00:06Z",
+      "first_seen": "2026-11-07T16:58:26",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "kon knueppel": {
+      "name": "Kon Knueppel",
+      "team": "Charlotte Hornets",
+      "status": "Out",
+      "date": "2026-11-08T22:31Z",
+      "first_seen": "2026-11-05T21:31:46",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "dennis schroder": {
+      "name": "Dennis Schroder",
+      "team": "Charlotte Hornets",
+      "status": "Out",
+      "date": "2026-11-08T22:26Z",
+      "first_seen": "2026-11-06T07:31:17",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "tobe awaka": {
+      "name": "Tobe Awaka",
+      "team": "Chicago Bulls",
+      "status": "Out",
+      "date": "2026-11-12T21:40Z",
+      "first_seen": "2026-11-11T06:31:46",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "dailyn swain": {
+      "name": "Dailyn Swain",
+      "team": "Chicago Bulls",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T21:38Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "norman powell": {
+      "name": "Norman Powell",
+      "team": "Chicago Bulls",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T21:38Z",
+      "first_seen": "2026-11-09T06:30:41",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "caleb wilson": {
+      "name": "Caleb Wilson",
+      "team": "Chicago Bulls",
+      "status": "Out",
+      "date": "2026-11-12T21:35Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "evan mobley": {
+      "name": "Evan Mobley",
+      "team": "Cleveland Cavaliers",
+      "status": "Out",
+      "date": "2026-11-12T22:08Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "sam merrill": {
+      "name": "Sam Merrill",
+      "team": "Cleveland Cavaliers",
+      "status": "Out",
+      "date": "2026-11-10T22:12Z",
+      "first_seen": "2026-11-07T16:58:26",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "dereck lively": {
+      "name": "Dereck Lively II",
+      "team": "Dallas Mavericks",
+      "status": "Out",
+      "date": "2026-11-11T22:13Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "tarik biberovic": {
+      "name": "Tarik Biberovic",
+      "team": "Dallas Mavericks",
+      "status": "Out",
+      "date": "2026-11-11T22:12Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "sergio de larrea": {
+      "name": "Sergio de Larrea",
+      "team": "Dallas Mavericks",
+      "status": "Out",
+      "date": "2026-11-11T22:10Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "julian strawther": {
+      "name": "Julian Strawther",
+      "team": "Denver Nuggets",
+      "status": "Out",
+      "date": "2026-10-17T00:52Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "ugonna onyenso": {
+      "name": "Ugonna Onyenso",
+      "team": "Detroit Pistons",
+      "status": "Day-To-Day",
+      "date": "2026-11-11T15:16Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "isaiah joe": {
+      "name": "Isaiah Joe",
+      "team": "Detroit Pistons",
+      "status": "Out",
+      "date": "2026-11-09T18:54Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jalen duren": {
+      "name": "Jalen Duren",
+      "team": "Detroit Pistons",
+      "status": "Out",
+      "date": "2026-11-08T16:05Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "charles bassey": {
+      "name": "Charles Bassey",
+      "team": "Golden State Warriors",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T22:18Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "stephen curry": {
+      "name": "Stephen Curry",
+      "team": "Golden State Warriors",
+      "status": "Out",
+      "date": "2026-11-12T17:03Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "brandon williams": {
+      "name": "Brandon Williams",
+      "team": "Golden State Warriors",
+      "status": "Out",
+      "date": "2026-11-10T21:24Z",
+      "first_seen": "2026-11-10T21:32:42",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "kristaps porzingis": {
+      "name": "Kristaps Porzingis",
+      "team": "Golden State Warriors",
+      "status": "Out",
+      "date": "2026-11-06T21:26Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "moses moody": {
+      "name": "Moses Moody",
+      "team": "Golden State Warriors",
+      "status": "Out",
+      "date": "2026-10-16T16:14Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jimmy butler": {
+      "name": "Jimmy Butler III",
+      "team": "Golden State Warriors",
+      "status": "Out",
+      "date": "2026-10-16T16:11Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "marcus smart": {
+      "name": "Marcus Smart",
+      "team": "Houston Rockets",
+      "status": "Suspension",
+      "date": "2026-11-12T22:45Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "clint capela": {
+      "name": "Clint Capela",
+      "team": "Houston Rockets",
+      "status": "Out",
+      "date": "2026-11-09T23:56Z",
+      "first_seen": "2026-11-02T06:31:39",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "steven adams": {
+      "name": "Steven Adams",
+      "team": "Houston Rockets",
+      "status": "Out",
+      "date": "2026-11-09T23:55Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "t j mcconnell": {
+      "name": "T.J. McConnell",
+      "team": "Indiana Pacers",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T23:08Z",
+      "first_seen": "2026-11-11T06:31:46",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "aaron nesmith": {
+      "name": "Aaron Nesmith",
+      "team": "Indiana Pacers",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T23:02Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "tyrese haliburton": {
+      "name": "Tyrese Haliburton",
+      "team": "Indiana Pacers",
+      "status": "Out",
+      "date": "2026-11-11T22:29Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "johnny furphy": {
+      "name": "Johnny Furphy",
+      "team": "Indiana Pacers",
+      "status": "Out",
+      "date": "2026-10-30T19:06Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "ben sheppard": {
+      "name": "Ben Sheppard",
+      "team": "Indiana Pacers",
+      "status": "Out",
+      "date": "2026-10-28T21:41Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "brandon ingram": {
+      "name": "Brandon Ingram",
+      "team": "LA Clippers",
+      "status": "Out",
+      "date": "2026-11-12T21:05Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "yanic konan niederhauser": {
+      "name": "Yanic Konan Niederhauser",
+      "team": "LA Clippers",
+      "status": "Out",
+      "date": "2026-11-10T00:05Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "bradley beal": {
+      "name": "Bradley Beal",
+      "team": "LA Clippers",
+      "status": "Out",
+      "date": "2026-10-15T01:03Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jordan miller": {
+      "name": "Jordan Miller",
+      "team": "LA Clippers",
+      "status": "Out",
+      "date": "2026-08-26T20:04Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "quentin grimes": {
+      "name": "Quentin Grimes",
+      "team": "Los Angeles Lakers",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T15:01Z",
+      "first_seen": "2026-11-09T21:30:19",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "collin sexton": {
+      "name": "Collin Sexton",
+      "team": "Los Angeles Lakers",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T04:40Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "austin reaves": {
+      "name": "Austin Reaves",
+      "team": "Los Angeles Lakers",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T04:11Z",
+      "first_seen": "2026-11-10T06:30:18",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "luka doncic": {
+      "name": "Luka Doncic",
+      "team": "Los Angeles Lakers",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T03:34Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "quinten post": {
+      "name": "Quinten Post",
+      "team": "Memphis Grizzlies",
+      "status": "Out",
+      "date": "2026-11-12T23:17Z",
+      "first_seen": "2026-11-10T21:32:42",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "zach edey": {
+      "name": "Zach Edey",
+      "team": "Memphis Grizzlies",
+      "status": "Out",
+      "date": "2026-11-12T23:16Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "scotty pippen": {
+      "name": "Scotty Pippen Jr.",
+      "team": "Memphis Grizzlies",
+      "status": "Out",
+      "date": "2026-11-10T23:09Z",
+      "first_seen": "2026-10-31T21:30:45",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "richie saunders": {
+      "name": "Richie Saunders",
+      "team": "Memphis Grizzlies",
+      "status": "Out",
+      "date": "2026-11-07T17:24Z",
+      "first_seen": "2026-11-08T06:30:34",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "klay thompson": {
+      "name": "Klay Thompson",
+      "team": "Miami Heat",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T21:23Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "giannis antetokounmpo": {
+      "name": "Giannis Antetokounmpo",
+      "team": "Miami Heat",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T21:22Z",
+      "first_seen": "2026-11-10T21:32:42",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "pelle larsson": {
+      "name": "Pelle Larsson",
+      "team": "Miami Heat",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T21:20Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "anthony edwards": {
+      "name": "Anthony Edwards",
+      "team": "Minnesota Timberwolves",
+      "status": "Out",
+      "date": "2026-10-29T18:33Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "donte divincenzo": {
+      "name": "Donte DiVincenzo",
+      "team": "Minnesota Timberwolves",
+      "status": "Out",
+      "date": "2026-10-05T20:53Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "bryce mcgowens": {
+      "name": "Bryce McGowens",
+      "team": "New Orleans Pelicans",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T20:56Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "trendon watford": {
+      "name": "Trendon Watford",
+      "team": "New Orleans Pelicans",
+      "status": "Out",
+      "date": "2026-11-12T20:53Z",
+      "first_seen": "2026-11-10T06:30:18",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "bennedict mathurin": {
+      "name": "Bennedict Mathurin",
+      "team": "New Orleans Pelicans",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T20:53Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "yves missi": {
+      "name": "Yves Missi",
+      "team": "New Orleans Pelicans",
+      "status": "Out",
+      "date": "2026-11-12T20:50Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "trey murphy": {
+      "name": "Trey Murphy III",
+      "team": "New Orleans Pelicans",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T20:48Z",
+      "first_seen": "2026-11-10T06:30:18",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "thomas sorber": {
+      "name": "Thomas Sorber",
+      "team": "Oklahoma City Thunder",
+      "status": "Out",
+      "date": "2026-11-13T01:07Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "ajay mitchell": {
+      "name": "Ajay Mitchell",
+      "team": "Oklahoma City Thunder",
+      "status": "Day-To-Day",
+      "date": "2026-11-13T01:03Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jaylin williams": {
+      "name": "Jaylin Williams",
+      "team": "Oklahoma City Thunder",
+      "status": "Out",
+      "date": "2026-11-11T21:19Z",
+      "first_seen": "2026-11-04T21:30:26",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "cason wallace": {
+      "name": "Cason Wallace",
+      "team": "Oklahoma City Thunder",
+      "status": "Out",
+      "date": "2026-10-31T01:16Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "chet holmgren": {
+      "name": "Chet Holmgren",
+      "team": "Oklahoma City Thunder",
+      "status": "Out",
+      "date": "2026-10-31T01:02Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jalen williams": {
+      "name": "Jalen Williams",
+      "team": "Oklahoma City Thunder",
+      "status": "Out",
+      "date": "2026-10-28T23:41Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "tristan da silva": {
+      "name": "Tristan da Silva",
+      "team": "Orlando Magic",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T22:07Z",
+      "first_seen": "2026-11-11T06:31:46",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jamal cain": {
+      "name": "Jamal Cain",
+      "team": "Orlando Magic",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T22:04Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jalen suggs": {
+      "name": "Jalen Suggs",
+      "team": "Orlando Magic",
+      "status": "Out",
+      "date": "2026-11-12T22:03Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jonathan isaac": {
+      "name": "Jonathan Isaac",
+      "team": "Orlando Magic",
+      "status": "Out",
+      "date": "2026-11-09T23:10Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "paolo banchero": {
+      "name": "Paolo Banchero",
+      "team": "Orlando Magic",
+      "status": "Out",
+      "date": "2026-10-24T16:47Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "noah penda": {
+      "name": "Noah Penda",
+      "team": "Orlando Magic",
+      "status": "Out",
+      "date": "2026-10-17T22:19Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "izaiyah nelson": {
+      "name": "Izaiyah Nelson",
+      "team": "Orlando Magic",
+      "status": "Out",
+      "date": "2026-09-28T21:33Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "lebron james": {
+      "name": "LeBron James",
+      "team": "Philadelphia 76ers",
+      "status": "Day-To-Day",
+      "date": "2026-11-13T03:28Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "dominick barlow": {
+      "name": "Dominick Barlow",
+      "team": "Philadelphia 76ers",
+      "status": "Out",
+      "date": "2026-11-12T16:37Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "adem bona": {
+      "name": "Adem Bona",
+      "team": "Philadelphia 76ers",
+      "status": "Out",
+      "date": "2026-11-12T16:36Z",
+      "first_seen": "2026-11-05T21:31:46",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "ariel hukporti": {
+      "name": "Ariel Hukporti",
+      "team": "Philadelphia 76ers",
+      "status": "Out",
+      "date": "2026-10-06T19:17Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "mark williams": {
+      "name": "Mark Williams",
+      "team": "Phoenix Suns",
+      "status": "Out",
+      "date": "2026-09-11T16:03Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "chris youngblood": {
+      "name": "Chris Youngblood",
+      "team": "Portland Trail Blazers",
+      "status": "Out",
+      "date": "2026-11-13T01:06Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "vit krejci": {
+      "name": "Vit Krejci",
+      "team": "Portland Trail Blazers",
+      "status": "Out",
+      "date": "2026-11-11T19:56Z",
+      "first_seen": "2026-11-05T21:31:46",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "ja morant": {
+      "name": "Ja Morant",
+      "team": "Portland Trail Blazers",
+      "status": "Out",
+      "date": "2026-11-08T02:18Z",
+      "first_seen": "2026-10-30T14:08:58",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "shaedon sharpe": {
+      "name": "Shaedon Sharpe",
+      "team": "Portland Trail Blazers",
+      "status": "Out",
+      "date": "2026-08-24T20:23Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "precious achiuwa": {
+      "name": "Precious Achiuwa",
+      "team": "Sacramento Kings",
+      "status": "Day-To-Day",
+      "date": "2026-11-13T00:22Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "maxime raynaud": {
+      "name": "Maxime Raynaud",
+      "team": "Sacramento Kings",
+      "status": "Out",
+      "date": "2026-11-10T00:37Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "ben simmons": {
+      "name": "Ben Simmons",
+      "team": "Sacramento Kings",
+      "status": "Out",
+      "date": "2026-10-21T04:22Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "devin vassell": {
+      "name": "Devin Vassell",
+      "team": "San Antonio Spurs",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T23:07Z",
+      "first_seen": "2026-11-09T21:30:19",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "deaaron fox": {
+      "name": "De'Aaron Fox",
+      "team": "San Antonio Spurs",
+      "status": "Day-To-Day",
+      "date": "2026-11-12T23:05Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "tobias harris": {
+      "name": "Tobias Harris",
+      "team": "San Antonio Spurs",
+      "status": "Out",
+      "date": "2026-11-10T22:46Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jayden quaintance": {
+      "name": "Jayden Quaintance",
+      "team": "San Antonio Spurs",
+      "status": "Out",
+      "date": "2026-10-05T21:43Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "trayce jackson davis": {
+      "name": "Trayce Jackson-Davis",
+      "team": "Toronto Raptors",
+      "status": "Day-To-Day",
+      "date": "2026-11-13T03:27Z",
+      "first_seen": "2026-11-11T06:31:46",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "scottie barnes": {
+      "name": "Scottie Barnes",
+      "team": "Toronto Raptors",
+      "status": "Out",
+      "date": "2026-11-12T18:05Z",
+      "first_seen": "2026-11-06T21:30:28",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "kawhi leonard": {
+      "name": "Kawhi Leonard",
+      "team": "Toronto Raptors",
+      "status": "Out",
+      "date": "2026-11-11T22:33Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "nate bittle": {
+      "name": "Nate Bittle",
+      "team": "Toronto Raptors",
+      "status": "Out",
+      "date": "2026-11-08T21:20Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "trey alexander": {
+      "name": "Trey Alexander",
+      "team": "Utah Jazz",
+      "status": "Out",
+      "date": "2026-11-12T15:42Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "lauri markkanen": {
+      "name": "Lauri Markkanen",
+      "team": "Utah Jazz",
+      "status": "Out",
+      "date": "2026-11-11T18:22Z",
+      "first_seen": "2026-11-08T21:34:15",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jusuf nurkic": {
+      "name": "Jusuf Nurkic",
+      "team": "Utah Jazz",
+      "status": "Out",
+      "date": "2026-11-06T18:20Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jaren jackson": {
+      "name": "Jaren Jackson Jr.",
+      "team": "Utah Jazz",
+      "status": "Out",
+      "date": "2026-10-27T19:25Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "bub carrington": {
+      "name": "Bub Carrington",
+      "team": "Washington Wizards",
+      "status": "Day-To-Day",
+      "date": "2026-11-13T03:26Z",
+      "first_seen": "2026-11-13T11:39:30",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "tristan vukcevic": {
+      "name": "Tristan Vukcevic",
+      "team": "Washington Wizards",
+      "status": "Out",
+      "date": "2026-11-08T22:17Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "reece beekman": {
+      "name": "Reece Beekman",
+      "team": "Washington Wizards",
+      "status": "Out",
+      "date": "2026-11-02T18:22Z",
+      "first_seen": "2026-11-03T06:30:49",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "justin champagnie": {
+      "name": "Justin Champagnie",
+      "team": "Washington Wizards",
+      "status": "Out",
+      "date": "2026-10-28T18:38Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    },
+    "jamir watkins": {
+      "name": "Jamir Watkins",
+      "team": "Washington Wizards",
+      "status": "Out",
+      "date": "2026-07-30T20:11Z",
+      "first_seen": "2026-10-30T09:41:20",
+      "last_seen": "2026-11-13T11:57:25"
+    }
+  }
+}

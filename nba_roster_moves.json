@@ -1,0 +1,28 @@
+{
+  "asof": "2026-11-10",
+  "source": "2026 休赛期 (2026-06~10) 官方公告 + 新浪/腾讯/海洋预报网汇总 + EPM 缓存 2026-27 队属交叉验证; impact=EPM 折算分 (nba_epm_cache impact_suggested)",
+  "config": {"coef": 0.30, "decay_games": 15, "cap": 2.0,
+             "note": "修正=net*coef*decay, decay=max(0,1-已赛场/decay_games); 2026-27 开季时衰减为1(全额), 赛季中逐渐归零; 参数解封校准 2026-11-10 用户批准, 200 场复检"},
+  "moves": {
+    "Milwaukee Bucks": {"net": -4.4, "out": [["Giannis Antetokounmpo", 6.4]], "in": [["Tyler Herro", 2.0]], "src": "7-06 官宣字母哥+波蒂斯换希罗等4人+3首轮 (EPM: 字母6.4/希罗2.0)"},
+    "Miami Heat": {"net": 4.4, "out": [["Tyler Herro", 2.0]], "in": [["Giannis Antetokounmpo", 6.4]], "src": "同上反向"},
+    "Philadelphia 76ers": {"net": 1.7, "out": [["Paul George", 2.7]], "in": [["LeBron James", 2.2], ["Jaylen Brown", 2.2]], "src": "7-24 詹姆斯底薪签约(双源) + 杰伦布朗交易(双源); 乔治被交易至凯尔特人"},
+    "Boston Celtics": {"net": 2.1, "out": [["Jaylen Brown", 2.2]], "in": [["Paul George", 2.7], ["Mitchell Robinson", 1.6]], "src": "乔治首秀38分(微博) + 米罗交易 (EPM 缓存交叉)"},
+    "Toronto Raptors": {"net": 3.6, "out": [["Brandon Ingram", 1.1]], "in": [["Kawhi Leonard", 4.7]], "src": "9-14 官宣莱昂纳德回归, 猛龙送英格拉姆+迪克+2首轮"},
+    "Los Angeles Clippers": {"net": -7.6, "out": [["Kawhi Leonard", 4.7], ["Norman Powell", 1.7], ["Ivica Zubac", 1.9], ["James Harden", 2.4]], "in": [["Darius Garland", 2.0], ["Brandon Ingram", 1.1]], "src": "莱昂纳德+鲍威尔+哈登离队/祖巴茨去步行者; 换回加兰+英格拉姆 (EPM 全部交叉)"},
+    "Indiana Pacers": {"net": 1.9, "out": [], "in": [["Ivica Zubac", 1.9]], "src": "祖巴茨 EPM 缓存=IND"},
+    "Los Angeles Lakers": {"net": 1.3, "out": [["LeBron James", 2.2]], "in": [["Walker Kessler", 3.5]], "src": "湖人休赛期总结(11笔操作6将离队) + 凯斯勒 EPM=LAL"},
+    "Washington Wizards": {"net": 6.8, "out": [], "in": [["Trae Young", 3.7], ["Anthony Davis", 3.1]], "src": "特雷杨+浓眉 EPM 缓存=WAS (浓眉随独行侠状元交易送出)"},
+    "Atlanta Hawks": {"net": -3.7, "out": [["Trae Young", 3.7]], "in": [], "src": "特雷杨 EPM 缓存=WAS"},
+    "Dallas Mavericks": {"net": -3.1, "out": [["Anthony Davis", 3.1]], "in": [], "src": "浓眉 EPM 缓存=WAS; 独行侠获 2026 状元(影响未收录,保守忽略)"},
+    "Portland Trail Blazers": {"net": 6.6, "out": [], "in": [["Ja Morant", 2.7], ["Damian Lillard", 3.9]], "src": "7月格兰特+默里换莫兰特(双源); 利拉德 2025-26 缺阵先验无贡献, 2026-27 复出记入"},
+    "Memphis Grizzlies": {"net": 1.6, "out": [["Ja Morant", 2.7], ["Jaren Jackson Jr.", 1.3]], "in": [["Ty Jerome", 4.5], ["Cameron Boozer", 1.1]], "src": "莫兰特出走+JJJ去爵士; 签下 Ty Jerome+选中布泽尔 (EPM 交叉)"},
+    "Utah Jazz": {"net": -2.2, "out": [["Walker Kessler", 3.5]], "in": [["Jaren Jackson Jr.", 1.3]], "src": "JJJ EPM 缓存=UTA; 凯斯勒去湖人"},
+    "Cleveland Cavaliers": {"net": -4.1, "out": [["Darius Garland", 2.0], ["Ty Jerome", 4.5]], "in": [["James Harden", 2.4]], "src": "加兰去快船+杰罗姆去灰熊; 哈登加盟 (EPM 交叉)"},
+    "Brooklyn Nets": {"net": 4.6, "out": [], "in": [["Michael Porter Jr.", 2.8], ["Julius Randle", 1.8]], "src": "MPJ+兰德尔 EPM 缓存=BKN (来源掘金/森林狼)"},
+    "Detroit Pistons": {"net": 2.4, "out": [], "in": [["Duncan Robinson", 2.4]], "src": "邓罗 EPM 缓存=DET (来源热火)"},
+    "Charlotte Hornets": {"net": 1.4, "out": [], "in": [["Coby White", 1.4]], "src": "科比怀特 EPM 缓存=CHA (来源公牛)"},
+    "New York Knicks": {"net": -1.6, "out": [["Mitchell Robinson", 1.6]], "in": [], "src": "米罗 EPM 缓存=BOS"},
+    "Golden State Warriors": {"net": 0.6, "out": [["Jonathan Kuminga", 1.3]], "in": [["Kristaps Porzingis", 1.9]], "src": "净变动<1.0 仅留档不生效"}
+  }
+}

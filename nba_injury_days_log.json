@@ -1,0 +1,3886 @@
+{
+ "2026-11-02": {
+  "Atlanta Hawks": {
+   "Kingston Flemings": {
+    "status": "Suspension",
+    "inj_date": "2026-11-02"
+   },
+   "Jalen Johnson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Jock Landale": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Mouhamed Gueye": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Henri Veesaar": {
+    "status": "Out",
+    "inj_date": "2026-09-21"
+   }
+  },
+  "Boston Celtics": {
+   "Mitchell Robinson": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Devin Carter": {
+    "status": "Out",
+    "inj_date": "2026-10-18"
+   }
+  },
+  "Brooklyn Nets": {
+   "Mikel Brown Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-02"
+   },
+   "Egor Demin": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Tyler Bilodeau": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Charlotte Hornets": {
+   "Grant Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Kon Knueppel": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Chicago Bulls": {
+   "Jalen Smith": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Tobe Awaka": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Nic Claxton": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dailyn Swain": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-10-31"
+   }
+  },
+  "Cleveland Cavaliers": {
+   "Peyton Watson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Jaylon Tyson": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Dallas Mavericks": {
+   "Tarik Biberovic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dereck Lively II": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Kyrie Irving": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Santi Aldama": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Sergio de Larrea": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   }
+  },
+  "Denver Nuggets": {
+   "Spencer Jones": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Alpha Diallo": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Julian Strawther": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   }
+  },
+  "Detroit Pistons": {
+   "Isaiah Joe": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Jalen Duren": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Golden State Warriors": {
+   "Gui Santos": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-02"
+   },
+   "Draymond Green": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Stephen Curry": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Kristaps Porzingis": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Moses Moody": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Jimmy Butler III": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   }
+  },
+  "Houston Rockets": {
+   "Clint Capela": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Reed Sheppard": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Steven Adams": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   }
+  },
+  "Indiana Pacers": {
+   "Obi Toppin": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-02"
+   },
+   "T.J. McConnell": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Ivica Zubac": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Johnny Furphy": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Ben Sheppard": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Tyrese Haliburton": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "LA Clippers": {
+   "Derrick Jones Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-02"
+   },
+   "Max Strus": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Yanic Konan Niederhauser": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Brandon Ingram": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Bradley Beal": {
+    "status": "Out",
+    "inj_date": "2026-10-15"
+   },
+   "Jordan Miller": {
+    "status": "Out",
+    "inj_date": "2026-08-26"
+   }
+  },
+  "Los Angeles Lakers": {
+   "Ziaire Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Adou Thiero": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Memphis Grizzlies": {
+   "Scotty Pippen Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Quinten Post": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Miami Heat": {
+   "Tim Hardaway Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-02"
+   }
+  },
+  "Minnesota Timberwolves": {
+   "Anthony Edwards": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Donte DiVincenzo": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "New Orleans Pelicans": {
+   "Trey Murphy III": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Jordan Poole": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Yves Missi": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   }
+  },
+  "New York Knicks": {
+   "Jose Alvarado": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Oklahoma City Thunder": {
+   "Thomas Sorber": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Cason Wallace": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Chet Holmgren": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Jalen Williams": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Alex Caruso": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Nikola Topic": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   }
+  },
+  "Orlando Magic": {
+   "Jonathan Isaac": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Jalen Suggs": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Paolo Banchero": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Noah Penda": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   },
+   "Izaiyah Nelson": {
+    "status": "Out",
+    "inj_date": "2026-09-28"
+   }
+  },
+  "Philadelphia 76ers": {
+   "Joel Embiid": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Dominick Barlow": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Ariel Hukporti": {
+    "status": "Out",
+    "inj_date": "2026-10-06"
+   }
+  },
+  "Phoenix Suns": {
+   "Mark Williams": {
+    "status": "Out",
+    "inj_date": "2026-09-11"
+   }
+  },
+  "Portland Trail Blazers": {
+   "Ja Morant": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Shaedon Sharpe": {
+    "status": "Out",
+    "inj_date": "2026-08-24"
+   }
+  },
+  "Sacramento Kings": {
+   "Dylan Cardwell": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Zach LaVine": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Maxime Raynaud": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Keegan Murray": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Ben Simmons": {
+    "status": "Out",
+    "inj_date": "2026-10-21"
+   }
+  },
+  "San Antonio Spurs": {
+   "Tobias Harris": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Jayden Quaintance": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "Toronto Raptors": {
+   "Jakob Poeltl": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-02"
+   },
+   "Kawhi Leonard": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Nate Bittle": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   }
+  },
+  "Utah Jazz": {
+   "Jaren Jackson Jr.": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   },
+   "Trey Alexander": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Jusuf Nurkic": {
+    "status": "Out",
+    "inj_date": "2026-10-07"
+   }
+  },
+  "Washington Wizards": {
+   "Tristan Vukcevic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Alex Sarr": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Anthony Gill": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-01"
+   },
+   "Justin Champagnie": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Jamir Watkins": {
+    "status": "Out",
+    "inj_date": "2026-07-30"
+   }
+  }
+ },
+ "2026-11-03": {
+  "Atlanta Hawks": {
+   "Jock Landale": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Jalen Johnson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Mouhamed Gueye": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Henri Veesaar": {
+    "status": "Out",
+    "inj_date": "2026-09-21"
+   }
+  },
+  "Boston Celtics": {
+   "Paul George": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Devin Carter": {
+    "status": "Out",
+    "inj_date": "2026-10-18"
+   }
+  },
+  "Brooklyn Nets": {
+   "Egor Demin": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Tyler Bilodeau": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Charlotte Hornets": {
+   "Grant Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Kon Knueppel": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Chicago Bulls": {
+   "Nic Claxton": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   }
+  },
+  "Cleveland Cavaliers": {
+   "Peyton Watson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Jaylon Tyson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Dallas Mavericks": {
+   "Kyrie Irving": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Max Christie": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Santi Aldama": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Tarik Biberovic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dereck Lively II": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Sergio de Larrea": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   }
+  },
+  "Denver Nuggets": {
+   "Spencer Jones": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Julian Strawther": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   }
+  },
+  "Detroit Pistons": {
+   "Isaiah Joe": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Jalen Duren": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Golden State Warriors": {
+   "Brandon Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Al Horford": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Gui Santos": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Kristaps Porzingis": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Moses Moody": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Jimmy Butler III": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   }
+  },
+  "Houston Rockets": {
+   "Clint Capela": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Steven Adams": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   }
+  },
+  "Indiana Pacers": {
+   "Pascal Siakam": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Aaron Nesmith": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Andrew Nembhard": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Kelly Oubre Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Larry Nance Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Obi Toppin": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "T.J. McConnell": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Ivica Zubac": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Johnny Furphy": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Ben Sheppard": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Tyrese Haliburton": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "LA Clippers": {
+   "Rui Hachimura": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Derrick Jones Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Yanic Konan Niederhauser": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Brandon Ingram": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Bradley Beal": {
+    "status": "Out",
+    "inj_date": "2026-10-15"
+   },
+   "Jordan Miller": {
+    "status": "Out",
+    "inj_date": "2026-08-26"
+   }
+  },
+  "Los Angeles Lakers": {
+   "Adou Thiero": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Memphis Grizzlies": {
+   "Quinten Post": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Scotty Pippen Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Minnesota Timberwolves": {
+   "Terrence Shannon Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Anthony Edwards": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Donte DiVincenzo": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "New Orleans Pelicans": {
+   "Dejounte Murray": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Jordan Poole": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Yves Missi": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   }
+  },
+  "Oklahoma City Thunder": {
+   "Thomas Sorber": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Cason Wallace": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Chet Holmgren": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Jalen Williams": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Alex Caruso": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Nikola Topic": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   }
+  },
+  "Orlando Magic": {
+   "Anthony Black": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Jonathan Isaac": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Jalen Suggs": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Paolo Banchero": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Noah Penda": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   },
+   "Izaiyah Nelson": {
+    "status": "Out",
+    "inj_date": "2026-09-28"
+   }
+  },
+  "Philadelphia 76ers": {
+   "Dominick Barlow": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Ariel Hukporti": {
+    "status": "Out",
+    "inj_date": "2026-10-06"
+   }
+  },
+  "Phoenix Suns": {
+   "Jordan Goodwin": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Mark Williams": {
+    "status": "Out",
+    "inj_date": "2026-09-11"
+   }
+  },
+  "Portland Trail Blazers": {
+   "Ja Morant": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Shaedon Sharpe": {
+    "status": "Out",
+    "inj_date": "2026-08-24"
+   }
+  },
+  "Sacramento Kings": {
+   "Dylan Cardwell": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Maxime Raynaud": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Keegan Murray": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Ben Simmons": {
+    "status": "Out",
+    "inj_date": "2026-10-21"
+   }
+  },
+  "San Antonio Spurs": {
+   "Tobias Harris": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Jayden Quaintance": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "Toronto Raptors": {
+   "Jakob Poeltl": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Nate Bittle": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Kawhi Leonard": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   }
+  },
+  "Utah Jazz": {
+   "Jaren Jackson Jr.": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   },
+   "Trey Alexander": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Jusuf Nurkic": {
+    "status": "Out",
+    "inj_date": "2026-10-07"
+   }
+  },
+  "Washington Wizards": {
+   "Alex Sarr": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Anthony Gill": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Reece Beekman": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Tristan Vukcevic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Justin Champagnie": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Jamir Watkins": {
+    "status": "Out",
+    "inj_date": "2026-07-30"
+   }
+  }
+ },
+ "2026-11-04": {
+  "Atlanta Hawks": {
+   "Jock Landale": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Jalen Johnson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Mouhamed Gueye": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Henri Veesaar": {
+    "status": "Out",
+    "inj_date": "2026-09-21"
+   }
+  },
+  "Boston Celtics": {
+   "Payton Pritchard": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Jayson Tatum": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Devin Carter": {
+    "status": "Out",
+    "inj_date": "2026-10-18"
+   }
+  },
+  "Brooklyn Nets": {
+   "Egor Demin": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Tyler Bilodeau": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Charlotte Hornets": {
+   "Kon Knueppel": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Coby White": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Grant Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Chicago Bulls": {
+   "Nic Claxton": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Jalen Smith": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Cleveland Cavaliers": {
+   "Jaylon Tyson": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Peyton Watson": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Dallas Mavericks": {
+   "Max Christie": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Santi Aldama": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Tarik Biberovic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dereck Lively II": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Sergio de Larrea": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   }
+  },
+  "Denver Nuggets": {
+   "Cameron Johnson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Alpha Diallo": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Spencer Jones": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Julian Strawther": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   }
+  },
+  "Detroit Pistons": {
+   "Isaiah Joe": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Jalen Duren": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Golden State Warriors": {
+   "Brandon Williams": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Gui Santos": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Al Horford": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Kristaps Porzingis": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Moses Moody": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Jimmy Butler III": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   }
+  },
+  "Houston Rockets": {
+   "Clint Capela": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Steven Adams": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   }
+  },
+  "Indiana Pacers": {
+   "Ivica Zubac": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Kelly Oubre Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Obi Toppin": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "T.J. McConnell": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Johnny Furphy": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Ben Sheppard": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Tyrese Haliburton": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "LA Clippers": {
+   "Yanic Konan Niederhauser": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Brandon Ingram": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Bradley Beal": {
+    "status": "Out",
+    "inj_date": "2026-10-15"
+   },
+   "Jordan Miller": {
+    "status": "Out",
+    "inj_date": "2026-08-26"
+   }
+  },
+  "Los Angeles Lakers": {
+   "Adou Thiero": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Memphis Grizzlies": {
+   "Quinten Post": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Scotty Pippen Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Miami Heat": {
+   "Myron Gardner": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-04"
+   },
+   "Giannis Antetokounmpo": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Minnesota Timberwolves": {
+   "Terrence Shannon Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Anthony Edwards": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Donte DiVincenzo": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "New Orleans Pelicans": {
+   "Jordan Poole": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Trey Murphy III": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Yves Missi": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   }
+  },
+  "New York Knicks": {
+   "Josh Hart": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Oklahoma City Thunder": {
+   "Nikola Topic": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Thomas Sorber": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Jaylin Williams": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Cason Wallace": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Chet Holmgren": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Jalen Williams": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "Orlando Magic": {
+   "Anthony Black": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Jonathan Isaac": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Jalen Suggs": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Paolo Banchero": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Noah Penda": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   },
+   "Izaiyah Nelson": {
+    "status": "Out",
+    "inj_date": "2026-09-28"
+   }
+  },
+  "Philadelphia 76ers": {
+   "Dominick Barlow": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Ariel Hukporti": {
+    "status": "Out",
+    "inj_date": "2026-10-06"
+   }
+  },
+  "Phoenix Suns": {
+   "Jordan Goodwin": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-04"
+   },
+   "Rasheer Fleming": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-04"
+   },
+   "Mark Williams": {
+    "status": "Out",
+    "inj_date": "2026-09-11"
+   }
+  },
+  "Portland Trail Blazers": {
+   "Ja Morant": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Shaedon Sharpe": {
+    "status": "Out",
+    "inj_date": "2026-08-24"
+   }
+  },
+  "Sacramento Kings": {
+   "Precious Achiuwa": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-04"
+   },
+   "Maxime Raynaud": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Keegan Murray": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Ben Simmons": {
+    "status": "Out",
+    "inj_date": "2026-10-21"
+   }
+  },
+  "San Antonio Spurs": {
+   "Tobias Harris": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Jayden Quaintance": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "Toronto Raptors": {
+   "Kawhi Leonard": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Jakob Poeltl": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Nate Bittle": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   }
+  },
+  "Utah Jazz": {
+   "Jusuf Nurkic": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Mo Bamba": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Jaren Jackson Jr.": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   },
+   "Trey Alexander": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   }
+  },
+  "Washington Wizards": {
+   "Anthony Gill": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Alex Sarr": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-03"
+   },
+   "Reece Beekman": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Tristan Vukcevic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Justin Champagnie": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Jamir Watkins": {
+    "status": "Out",
+    "inj_date": "2026-07-30"
+   }
+  }
+ },
+ "2026-11-05": {
+  "Atlanta Hawks": {
+   "Asa Newell": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Jalen Johnson": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Jock Landale": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Mouhamed Gueye": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Henri Veesaar": {
+    "status": "Out",
+    "inj_date": "2026-09-21"
+   }
+  },
+  "Boston Celtics": {
+   "Payton Pritchard": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Devin Carter": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Jayson Tatum": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Brooklyn Nets": {
+   "Day'Ron Sharpe": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Noah Clowney": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Egor Demin": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Tyler Bilodeau": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Charlotte Hornets": {
+   "Kon Knueppel": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Grant Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Chicago Bulls": {
+   "Zach Collins": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Jalen Smith": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Nic Claxton": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Cleveland Cavaliers": {
+   "Jarrett Allen": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Tyrese Proctor": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Jaylon Tyson": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Peyton Watson": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Dallas Mavericks": {
+   "Santi Aldama": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Max Christie": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Tarik Biberovic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dereck Lively II": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Sergio de Larrea": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   }
+  },
+  "Denver Nuggets": {
+   "DeMar DeRozan": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Spencer Jones": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Julian Strawther": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   }
+  },
+  "Detroit Pistons": {
+   "Isaiah Joe": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Jalen Duren": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Golden State Warriors": {
+   "Gui Santos": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Kristaps Porzingis": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Moses Moody": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Jimmy Butler III": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   }
+  },
+  "Houston Rockets": {
+   "Steven Adams": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Clint Capela": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Indiana Pacers": {
+   "Kelly Oubre Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "T.J. McConnell": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Johnny Furphy": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Ben Sheppard": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Tyrese Haliburton": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "LA Clippers": {
+   "Yanic Konan Niederhauser": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Brandon Ingram": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Bradley Beal": {
+    "status": "Out",
+    "inj_date": "2026-10-15"
+   },
+   "Jordan Miller": {
+    "status": "Out",
+    "inj_date": "2026-08-26"
+   }
+  },
+  "Los Angeles Lakers": {
+   "Adou Thiero": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Memphis Grizzlies": {
+   "Isaiah Stewart": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Scotty Pippen Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   }
+  },
+  "Milwaukee Bucks": {
+   "Kam Jones": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Minnesota Timberwolves": {
+   "Terrence Shannon Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Anthony Edwards": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Donte DiVincenzo": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "New Orleans Pelicans": {
+   "Trey Murphy III": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Yves Missi": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   }
+  },
+  "New York Knicks": {
+   "Josh Hart": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Oklahoma City Thunder": {
+   "Jaylin Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Nikola Topic": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Thomas Sorber": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Cason Wallace": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Chet Holmgren": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Jalen Williams": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "Orlando Magic": {
+   "Jonathan Isaac": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Jalen Suggs": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Paolo Banchero": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Noah Penda": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   },
+   "Izaiyah Nelson": {
+    "status": "Out",
+    "inj_date": "2026-09-28"
+   }
+  },
+  "Philadelphia 76ers": {
+   "Adem Bona": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Dominick Barlow": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Ariel Hukporti": {
+    "status": "Out",
+    "inj_date": "2026-10-06"
+   }
+  },
+  "Phoenix Suns": {
+   "Jordan Goodwin": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Rasheer Fleming": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Mark Williams": {
+    "status": "Out",
+    "inj_date": "2026-09-11"
+   }
+  },
+  "Portland Trail Blazers": {
+   "Vit Krejci": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Ja Morant": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Shaedon Sharpe": {
+    "status": "Out",
+    "inj_date": "2026-08-24"
+   }
+  },
+  "Sacramento Kings": {
+   "Daeqwon Plowden": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Maxime Raynaud": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Keegan Murray": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Ben Simmons": {
+    "status": "Out",
+    "inj_date": "2026-10-21"
+   }
+  },
+  "San Antonio Spurs": {
+   "Tobias Harris": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Jayden Quaintance": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "Toronto Raptors": {
+   "Kawhi Leonard": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Nate Bittle": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   }
+  },
+  "Utah Jazz": {
+   "Jusuf Nurkic": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Jaren Jackson Jr.": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   },
+   "Trey Alexander": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   }
+  },
+  "Washington Wizards": {
+   "Reece Beekman": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Tristan Vukcevic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Justin Champagnie": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Jamir Watkins": {
+    "status": "Out",
+    "inj_date": "2026-07-30"
+   }
+  }
+ },
+ "2026-11-06": {
+  "Atlanta Hawks": {
+   "Keshon Gilbert": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Asa Newell": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Jock Landale": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Jalen Johnson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Mouhamed Gueye": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Henri Veesaar": {
+    "status": "Out",
+    "inj_date": "2026-09-21"
+   }
+  },
+  "Boston Celtics": {
+   "Payton Pritchard": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Devin Carter": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Brooklyn Nets": {
+   "Noah Clowney": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Day'Ron Sharpe": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Egor Demin": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Tyler Bilodeau": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Charlotte Hornets": {
+   "Dennis Schroder": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Moussa Diabate": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Kon Knueppel": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Grant Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Chicago Bulls": {
+   "Nic Claxton": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Zach Collins": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Jalen Smith": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Cleveland Cavaliers": {
+   "Tyrese Proctor": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Jaylon Tyson": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Peyton Watson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Jarrett Allen": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Dallas Mavericks": {
+   "Sergio de Larrea": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Santi Aldama": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Max Christie": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Tarik Biberovic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dereck Lively II": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Denver Nuggets": {
+   "DeMar DeRozan": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Spencer Jones": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Julian Strawther": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   }
+  },
+  "Detroit Pistons": {
+   "Isaiah Joe": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Jalen Duren": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Golden State Warriors": {
+   "Gui Santos": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Kristaps Porzingis": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Moses Moody": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Jimmy Butler III": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   }
+  },
+  "Houston Rockets": {
+   "Clint Capela": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Steven Adams": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Indiana Pacers": {
+   "Kelly Oubre Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "T.J. McConnell": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Johnny Furphy": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Ben Sheppard": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Tyrese Haliburton": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "LA Clippers": {
+   "Yanic Konan Niederhauser": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Brandon Ingram": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Bradley Beal": {
+    "status": "Out",
+    "inj_date": "2026-10-15"
+   },
+   "Jordan Miller": {
+    "status": "Out",
+    "inj_date": "2026-08-26"
+   }
+  },
+  "Los Angeles Lakers": {
+   "Sandro Mamukelashvili": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   }
+  },
+  "Memphis Grizzlies": {
+   "Isaiah Stewart": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Scotty Pippen Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Milwaukee Bucks": {
+   "Kam Jones": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   }
+  },
+  "Minnesota Timberwolves": {
+   "Terrence Shannon Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Anthony Edwards": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Donte DiVincenzo": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "New Orleans Pelicans": {
+   "Yves Missi": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Trey Murphy III": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "New York Knicks": {
+   "Josh Hart": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Oklahoma City Thunder": {
+   "Jaylin Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Nikola Topic": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Thomas Sorber": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Cason Wallace": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Chet Holmgren": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Jalen Williams": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "Orlando Magic": {
+   "Jonathan Isaac": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Jalen Suggs": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Paolo Banchero": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Noah Penda": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   },
+   "Izaiyah Nelson": {
+    "status": "Out",
+    "inj_date": "2026-09-28"
+   }
+  },
+  "Philadelphia 76ers": {
+   "Adem Bona": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Dominick Barlow": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Ariel Hukporti": {
+    "status": "Out",
+    "inj_date": "2026-10-06"
+   }
+  },
+  "Phoenix Suns": {
+   "Jordan Goodwin": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Rasheer Fleming": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Mark Williams": {
+    "status": "Out",
+    "inj_date": "2026-09-11"
+   }
+  },
+  "Portland Trail Blazers": {
+   "Vit Krejci": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Ja Morant": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Shaedon Sharpe": {
+    "status": "Out",
+    "inj_date": "2026-08-24"
+   }
+  },
+  "Sacramento Kings": {
+   "Maxime Raynaud": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Keegan Murray": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Ben Simmons": {
+    "status": "Out",
+    "inj_date": "2026-10-21"
+   }
+  },
+  "San Antonio Spurs": {
+   "Tobias Harris": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Jayden Quaintance": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "Toronto Raptors": {
+   "Scottie Barnes": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Kawhi Leonard": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Nate Bittle": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   }
+  },
+  "Utah Jazz": {
+   "Jusuf Nurkic": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Jaren Jackson Jr.": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   },
+   "Trey Alexander": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   }
+  },
+  "Washington Wizards": {
+   "Anthony Davis": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Reece Beekman": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Tristan Vukcevic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Justin Champagnie": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Jamir Watkins": {
+    "status": "Out",
+    "inj_date": "2026-07-30"
+   }
+  }
+ },
+ "2026-11-07": {
+  "Atlanta Hawks": {
+   "Jalen Johnson": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Keshon Gilbert": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Asa Newell": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Jock Landale": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Mouhamed Gueye": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Henri Veesaar": {
+    "status": "Out",
+    "inj_date": "2026-09-21"
+   }
+  },
+  "Boston Celtics": {
+   "Devin Carter": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Brooklyn Nets": {
+   "Day'Ron Sharpe": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Egor Demin": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Tyler Bilodeau": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Charlotte Hornets": {
+   "Brandon Miller": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Dennis Schroder": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Moussa Diabate": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Kon Knueppel": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Grant Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Chicago Bulls": {
+   "Zach Collins": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Nic Claxton": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Jalen Smith": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Cleveland Cavaliers": {
+   "Sam Merrill": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Jarrett Allen": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Jaylon Tyson": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Dallas Mavericks": {
+   "Sergio de Larrea": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Tarik Biberovic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dereck Lively II": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Denver Nuggets": {
+   "DeMar DeRozan": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Julian Strawther": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   }
+  },
+  "Detroit Pistons": {
+   "Isaiah Joe": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Jalen Duren": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Golden State Warriors": {
+   "Draymond Green": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Gary Payton II": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Kristaps Porzingis": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Gui Santos": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Moses Moody": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Jimmy Butler III": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   }
+  },
+  "Houston Rockets": {
+   "Clint Capela": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Steven Adams": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Indiana Pacers": {
+   "T.J. McConnell": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Kelly Oubre Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   },
+   "Johnny Furphy": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Ben Sheppard": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Tyrese Haliburton": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "LA Clippers": {
+   "Brandon Ingram": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Yanic Konan Niederhauser": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Bradley Beal": {
+    "status": "Out",
+    "inj_date": "2026-10-15"
+   },
+   "Jordan Miller": {
+    "status": "Out",
+    "inj_date": "2026-08-26"
+   }
+  },
+  "Memphis Grizzlies": {
+   "Isaiah Stewart": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Scotty Pippen Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Milwaukee Bucks": {
+   "Kam Jones": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-06"
+   }
+  },
+  "Minnesota Timberwolves": {
+   "Joan Beringer": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Terrence Shannon Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Anthony Edwards": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Donte DiVincenzo": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "New Orleans Pelicans": {
+   "Yves Missi": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "New York Knicks": {
+   "Josh Hart": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   }
+  },
+  "Oklahoma City Thunder": {
+   "Jaylin Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Nikola Topic": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Thomas Sorber": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Cason Wallace": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Chet Holmgren": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Jalen Williams": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "Orlando Magic": {
+   "Jonathan Isaac": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Jalen Suggs": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Paolo Banchero": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Noah Penda": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   },
+   "Izaiyah Nelson": {
+    "status": "Out",
+    "inj_date": "2026-09-28"
+   }
+  },
+  "Philadelphia 76ers": {
+   "Adem Bona": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Dominick Barlow": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Ariel Hukporti": {
+    "status": "Out",
+    "inj_date": "2026-10-06"
+   }
+  },
+  "Phoenix Suns": {
+   "Rasheer Fleming": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Jordan Goodwin": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Mark Williams": {
+    "status": "Out",
+    "inj_date": "2026-09-11"
+   }
+  },
+  "Portland Trail Blazers": {
+   "Vit Krejci": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Ja Morant": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Shaedon Sharpe": {
+    "status": "Out",
+    "inj_date": "2026-08-24"
+   }
+  },
+  "Sacramento Kings": {
+   "De'Andre Hunter": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Maxime Raynaud": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Keegan Murray": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Ben Simmons": {
+    "status": "Out",
+    "inj_date": "2026-10-21"
+   }
+  },
+  "San Antonio Spurs": {
+   "Tobias Harris": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Jayden Quaintance": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "Toronto Raptors": {
+   "Scottie Barnes": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Immanuel Quickley": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Kawhi Leonard": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Nate Bittle": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   }
+  },
+  "Utah Jazz": {
+   "Jusuf Nurkic": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Jaren Jackson Jr.": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   },
+   "Trey Alexander": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   }
+  },
+  "Washington Wizards": {
+   "Anthony Davis": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Reece Beekman": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Tristan Vukcevic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Justin Champagnie": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Jamir Watkins": {
+    "status": "Out",
+    "inj_date": "2026-07-30"
+   }
+  }
+ },
+ "2026-11-08": {
+  "Atlanta Hawks": {
+   "Keshon Gilbert": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Asa Newell": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Jock Landale": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Mouhamed Gueye": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Henri Veesaar": {
+    "status": "Out",
+    "inj_date": "2026-09-21"
+   }
+  },
+  "Brooklyn Nets": {
+   "Day'Ron Sharpe": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-05"
+   },
+   "Egor Demin": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Mikel Brown Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   }
+  },
+  "Charlotte Hornets": {
+   "Moussa Diabate": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Brandon Miller": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Dennis Schroder": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Kon Knueppel": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Grant Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Chicago Bulls": {
+   "Tobe Awaka": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Jalen Smith": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Nic Claxton": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Zach Collins": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   }
+  },
+  "Cleveland Cavaliers": {
+   "Jaylon Tyson": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Sam Merrill": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Jarrett Allen": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   }
+  },
+  "Dallas Mavericks": {
+   "Sergio de Larrea": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Tarik Biberovic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dereck Lively II": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Denver Nuggets": {
+   "Julian Strawther": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   }
+  },
+  "Detroit Pistons": {
+   "Isaiah Joe": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Isaac Jones": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Elijah Harkless": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Jalen Duren": {
+    "status": "Out",
+    "inj_date": "2026-10-25"
+   }
+  },
+  "Golden State Warriors": {
+   "Kristaps Porzingis": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Moses Moody": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Jimmy Butler III": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   }
+  },
+  "Houston Rockets": {
+   "Clint Capela": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Steven Adams": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Indiana Pacers": {
+   "Tyrese Haliburton": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Johnny Furphy": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Ben Sheppard": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "LA Clippers": {
+   "Brandon Ingram": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Isaiah Jackson": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Yanic Konan Niederhauser": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Bradley Beal": {
+    "status": "Out",
+    "inj_date": "2026-10-15"
+   },
+   "Jordan Miller": {
+    "status": "Out",
+    "inj_date": "2026-08-26"
+   }
+  },
+  "Los Angeles Lakers": {
+   "Luka Doncic": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   }
+  },
+  "Memphis Grizzlies": {
+   "Richie Saunders": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Isaiah Stewart": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Scotty Pippen Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Minnesota Timberwolves": {
+   "Joan Beringer": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Anthony Edwards": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Donte DiVincenzo": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "New Orleans Pelicans": {
+   "Yves Missi": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "New York Knicks": {
+   "Josh Hart": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   }
+  },
+  "Oklahoma City Thunder": {
+   "Jaylin Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Thomas Sorber": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Cason Wallace": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Chet Holmgren": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Jalen Williams": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "Orlando Magic": {
+   "Desmond Bane": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Jonathan Isaac": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Jalen Suggs": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Paolo Banchero": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Noah Penda": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   },
+   "Izaiyah Nelson": {
+    "status": "Out",
+    "inj_date": "2026-09-28"
+   }
+  },
+  "Philadelphia 76ers": {
+   "Joel Embiid": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Adem Bona": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Dominick Barlow": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Ariel Hukporti": {
+    "status": "Out",
+    "inj_date": "2026-10-06"
+   }
+  },
+  "Phoenix Suns": {
+   "Jordan Goodwin": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Mark Williams": {
+    "status": "Out",
+    "inj_date": "2026-09-11"
+   }
+  },
+  "Portland Trail Blazers": {
+   "Ja Morant": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Robert Williams III": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Vit Krejci": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Shaedon Sharpe": {
+    "status": "Out",
+    "inj_date": "2026-08-24"
+   }
+  },
+  "Sacramento Kings": {
+   "Keegan Murray": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Maxime Raynaud": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Ben Simmons": {
+    "status": "Out",
+    "inj_date": "2026-10-21"
+   }
+  },
+  "San Antonio Spurs": {
+   "Tobias Harris": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Jayden Quaintance": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "Toronto Raptors": {
+   "Scottie Barnes": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Immanuel Quickley": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Kawhi Leonard": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Nate Bittle": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   }
+  },
+  "Utah Jazz": {
+   "Lauri Markkanen": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-07"
+   },
+   "Jusuf Nurkic": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Jaren Jackson Jr.": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   }
+  },
+  "Washington Wizards": {
+   "Deandre Ayton": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Anthony Davis": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Reece Beekman": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Tristan Vukcevic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Justin Champagnie": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Jamir Watkins": {
+    "status": "Out",
+    "inj_date": "2026-07-30"
+   }
+  }
+ },
+ "2026-11-09": {
+  "Atlanta Hawks": {
+   "Asa Newell": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Keshon Gilbert": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Jock Landale": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Mouhamed Gueye": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Henri Veesaar": {
+    "status": "Out",
+    "inj_date": "2026-09-21"
+   }
+  },
+  "Brooklyn Nets": {
+   "Grant Nelson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Mikel Brown Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Egor Demin": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   }
+  },
+  "Charlotte Hornets": {
+   "Grant Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Kon Knueppel": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Moussa Diabate": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Dennis Schroder": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Brandon Miller": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   }
+  },
+  "Chicago Bulls": {
+   "Norman Powell": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Zach Collins": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   }
+  },
+  "Cleveland Cavaliers": {
+   "Sam Merrill": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Jarrett Allen": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Jaylon Tyson": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   }
+  },
+  "Dallas Mavericks": {
+   "Sergio de Larrea": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Tarik Biberovic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dereck Lively II": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Denver Nuggets": {
+   "Cameron Johnson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "DeMar DeRozan": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Christian Braun": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Jamal Murray": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Aaron Gordon": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Nikola Jokic": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Julian Strawther": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   }
+  },
+  "Detroit Pistons": {
+   "Jalen Duren": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Isaiah Joe": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   }
+  },
+  "Golden State Warriors": {
+   "Will Richard": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Gui Santos": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   },
+   "Kristaps Porzingis": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Moses Moody": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Jimmy Butler III": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   }
+  },
+  "Houston Rockets": {
+   "Clint Capela": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Steven Adams": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "Indiana Pacers": {
+   "T.J. McConnell": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Tyrese Haliburton": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Johnny Furphy": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Ben Sheppard": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "LA Clippers": {
+   "Brandon Ingram": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Isaiah Jackson": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Yanic Konan Niederhauser": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Bradley Beal": {
+    "status": "Out",
+    "inj_date": "2026-10-15"
+   },
+   "Jordan Miller": {
+    "status": "Out",
+    "inj_date": "2026-08-26"
+   }
+  },
+  "Los Angeles Lakers": {
+   "Quentin Grimes": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   },
+   "Luka Doncic": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   }
+  },
+  "Memphis Grizzlies": {
+   "Scotty Pippen Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Isaiah Stewart": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Richie Saunders": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   }
+  },
+  "Milwaukee Bucks": {
+   "Gary Trent Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   }
+  },
+  "Minnesota Timberwolves": {
+   "Anthony Edwards": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Donte DiVincenzo": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "New Orleans Pelicans": {
+   "Yves Missi": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "New York Knicks": {
+   "Josh Hart": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   }
+  },
+  "Oklahoma City Thunder": {
+   "Jaylin Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Thomas Sorber": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Cason Wallace": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Chet Holmgren": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Jalen Williams": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "Orlando Magic": {
+   "Desmond Bane": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Jonathan Isaac": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Jalen Suggs": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Paolo Banchero": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Noah Penda": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   },
+   "Izaiyah Nelson": {
+    "status": "Out",
+    "inj_date": "2026-09-28"
+   }
+  },
+  "Philadelphia 76ers": {
+   "Adem Bona": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Dominick Barlow": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Ariel Hukporti": {
+    "status": "Out",
+    "inj_date": "2026-10-06"
+   }
+  },
+  "Phoenix Suns": {
+   "Jordan Goodwin": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Mark Williams": {
+    "status": "Out",
+    "inj_date": "2026-09-11"
+   }
+  },
+  "Portland Trail Blazers": {
+   "Robert Williams III": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Ja Morant": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Vit Krejci": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Shaedon Sharpe": {
+    "status": "Out",
+    "inj_date": "2026-08-24"
+   }
+  },
+  "Sacramento Kings": {
+   "Domantas Sabonis": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Maxime Raynaud": {
+    "status": "Out",
+    "inj_date": "2026-10-26"
+   },
+   "Ben Simmons": {
+    "status": "Out",
+    "inj_date": "2026-10-21"
+   }
+  },
+  "San Antonio Spurs": {
+   "Tobias Harris": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Devin Vassell": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   },
+   "Jayden Quaintance": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "Toronto Raptors": {
+   "Nate Bittle": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Immanuel Quickley": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Scottie Barnes": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Kawhi Leonard": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Utah Jazz": {
+   "Keyonte George": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   },
+   "Lauri Markkanen": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Jusuf Nurkic": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Jaren Jackson Jr.": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   }
+  },
+  "Washington Wizards": {
+   "Tristan Vukcevic": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Anthony Davis": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Reece Beekman": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Justin Champagnie": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Jamir Watkins": {
+    "status": "Out",
+    "inj_date": "2026-07-30"
+   }
+  }
+ },
+ "2026-11-10": {
+  "Atlanta Hawks": {
+   "Asa Newell": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Keshon Gilbert": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Mouhamed Gueye": {
+    "status": "Out",
+    "inj_date": "2026-10-19"
+   },
+   "Henri Veesaar": {
+    "status": "Out",
+    "inj_date": "2026-09-21"
+   }
+  },
+  "Brooklyn Nets": {
+   "Mikel Brown Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   },
+   "Grant Nelson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-08"
+   },
+   "Egor Demin": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   }
+  },
+  "Charlotte Hornets": {
+   "Brandon Miller": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Moussa Diabate": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Grant Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Kon Knueppel": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Dennis Schroder": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   }
+  },
+  "Chicago Bulls": {
+   "Norman Powell": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   },
+   "Zach Collins": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   }
+  },
+  "Cleveland Cavaliers": {
+   "Sam Merrill": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Jaylon Tyson": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   }
+  },
+  "Dallas Mavericks": {
+   "Morez Johnson Jr.": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Sergio de Larrea": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Tarik Biberovic": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   },
+   "Dereck Lively II": {
+    "status": "Out",
+    "inj_date": "2026-11-01"
+   }
+  },
+  "Denver Nuggets": {
+   "Julian Strawther": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   }
+  },
+  "Detroit Pistons": {
+   "Isaiah Joe": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Jalen Duren": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   }
+  },
+  "Golden State Warriors": {
+   "Gary Payton II": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Will Richard": {
+    "status": "Out",
+    "inj_date": "2026-11-10"
+   },
+   "Kristaps Porzingis": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Moses Moody": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Jimmy Butler III": {
+    "status": "Out",
+    "inj_date": "2026-10-16"
+   },
+   "Brandon Williams": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   }
+  },
+  "Houston Rockets": {
+   "Clint Capela": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Steven Adams": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Oscar Tshiebwe": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   }
+  },
+  "Indiana Pacers": {
+   "Tyrese Haliburton": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   },
+   "Johnny Furphy": {
+    "status": "Out",
+    "inj_date": "2026-10-30"
+   },
+   "Ben Sheppard": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "LA Clippers": {
+   "Yanic Konan Niederhauser": {
+    "status": "Out",
+    "inj_date": "2026-11-10"
+   },
+   "Brandon Ingram": {
+    "status": "Out",
+    "inj_date": "2026-11-10"
+   },
+   "Cam Christie": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   },
+   "Bradley Beal": {
+    "status": "Out",
+    "inj_date": "2026-10-15"
+   },
+   "Jordan Miller": {
+    "status": "Out",
+    "inj_date": "2026-08-26"
+   }
+  },
+  "Los Angeles Lakers": {
+   "Austin Reaves": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Quentin Grimes": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   }
+  },
+  "Memphis Grizzlies": {
+   "Isaiah Stewart": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Quinten Post": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Scotty Pippen Jr.": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Richie Saunders": {
+    "status": "Out",
+    "inj_date": "2026-11-07"
+   }
+  },
+  "Miami Heat": {
+   "Giannis Antetokounmpo": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   }
+  },
+  "Milwaukee Bucks": {
+   "Tyler Herro": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   }
+  },
+  "Minnesota Timberwolves": {
+   "Anthony Edwards": {
+    "status": "Out",
+    "inj_date": "2026-10-29"
+   },
+   "Donte DiVincenzo": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "New Orleans Pelicans": {
+   "Zion Williamson": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Trendon Watford": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Trey Murphy III": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Yves Missi": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   }
+  },
+  "New York Knicks": {
+   "Josh Hart": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-09"
+   }
+  },
+  "Oklahoma City Thunder": {
+   "Jaylin Williams": {
+    "status": "Out",
+    "inj_date": "2026-11-10"
+   },
+   "Thomas Sorber": {
+    "status": "Out",
+    "inj_date": "2026-11-03"
+   },
+   "Cason Wallace": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Chet Holmgren": {
+    "status": "Out",
+    "inj_date": "2026-10-31"
+   },
+   "Jalen Williams": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   }
+  },
+  "Orlando Magic": {
+   "Jalen Suggs": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Jonathan Isaac": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Paolo Banchero": {
+    "status": "Out",
+    "inj_date": "2026-10-24"
+   },
+   "Noah Penda": {
+    "status": "Out",
+    "inj_date": "2026-10-17"
+   },
+   "Izaiyah Nelson": {
+    "status": "Out",
+    "inj_date": "2026-09-28"
+   }
+  },
+  "Philadelphia 76ers": {
+   "Adem Bona": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Dominick Barlow": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   },
+   "Ariel Hukporti": {
+    "status": "Out",
+    "inj_date": "2026-10-06"
+   }
+  },
+  "Phoenix Suns": {
+   "Jordan Goodwin": {
+    "status": "Out",
+    "inj_date": "2026-11-10"
+   },
+   "Mark Williams": {
+    "status": "Out",
+    "inj_date": "2026-09-11"
+   }
+  },
+  "Portland Trail Blazers": {
+   "Ja Morant": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Vit Krejci": {
+    "status": "Out",
+    "inj_date": "2026-11-05"
+   },
+   "Shaedon Sharpe": {
+    "status": "Out",
+    "inj_date": "2026-08-24"
+   }
+  },
+  "Sacramento Kings": {
+   "Maxime Raynaud": {
+    "status": "Out",
+    "inj_date": "2026-11-10"
+   },
+   "Keegan Murray": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Domantas Sabonis": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Ben Simmons": {
+    "status": "Out",
+    "inj_date": "2026-10-21"
+   }
+  },
+  "San Antonio Spurs": {
+   "Devin Vassell": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Tobias Harris": {
+    "status": "Out",
+    "inj_date": "2026-11-09"
+   },
+   "Jayden Quaintance": {
+    "status": "Out",
+    "inj_date": "2026-10-05"
+   }
+  },
+  "Toronto Raptors": {
+   "Immanuel Quickley": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Collin Murray-Boyles": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Scottie Barnes": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Nate Bittle": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Kawhi Leonard": {
+    "status": "Out",
+    "inj_date": "2026-11-04"
+   }
+  },
+  "Utah Jazz": {
+   "Keyonte George": {
+    "status": "Out",
+    "inj_date": "2026-11-10"
+   },
+   "Lauri Markkanen": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Jusuf Nurkic": {
+    "status": "Out",
+    "inj_date": "2026-11-06"
+   },
+   "Jaren Jackson Jr.": {
+    "status": "Out",
+    "inj_date": "2026-10-27"
+   }
+  },
+  "Washington Wizards": {
+   "Bilal Coulibaly": {
+    "status": "Day-To-Day",
+    "inj_date": "2026-11-10"
+   },
+   "Tristan Vukcevic": {
+    "status": "Out",
+    "inj_date": "2026-11-08"
+   },
+   "Reece Beekman": {
+    "status": "Out",
+    "inj_date": "2026-11-02"
+   },
+   "Justin Champagnie": {
+    "status": "Out",
+    "inj_date": "2026-10-28"
+   },
+   "Jamir Watkins": {
+    "status": "Out",
+    "inj_date": "2026-07-30"
+   }
+  }
+ }
+}

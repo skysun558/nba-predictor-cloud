@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA 收盘盘口与 ATS 数据分析报告</title>
+<style>
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { min-height: 100%; }
+body {
+  position: relative;
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Noto Sans SC", sans-serif;
+  color: #5c2d10;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  background: linear-gradient(160deg, #fef9f4 0%, #ffffff 45%, #f9d3ab 100%);
+  min-height: 100vh;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 35% at 18% 8%, rgba(255,255,255,0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 88% 90%, rgba(255,255,255,0.45) 0%, transparent 55%);
+}
+body > * { position: relative; z-index: 1; }
+
+/* ========== 封面 Hero ========== */
+.title {
+  position: relative;
+  overflow: hidden;
+  padding: 52px 40px;
+  text-align: center;
+  background: linear-gradient(135deg, #c7650e 0%, #f97316 50%, #fc9a45 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+.title::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 18% 82%, rgba(255,255,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 40% at 82% 18%, rgba(255,255,255,0.08) 0%, transparent 55%);
+  pointer-events: none;
+}
+.title > * { position: relative; z-index: 1; }
+.title h1 { font-size: 28px; font-weight: 800; margin: 0 0 14px 0; letter-spacing: 1px; color: #ffffff; }
+.title .accent-line { width: 48px; height: 3px; background: rgba(255,255,255,0.85); margin: 0 auto 18px; border-radius: 2px; }
+.title p { font-size: 15px; color: rgba(255,255,255,0.85); margin: 0; line-height: 1.7; }
+
+/* ========== 章节标题 ========== */
+h1.heading { font-size: 26px; color: #8c3a10; margin: 36px 0 16px 0; font-weight: 700; border-left: 4px solid #f97316; padding-left: 16px; }
+h2.heading { font-size: 20px; color: #8c3a10; margin: 28px 0 12px; padding-bottom: 8px; border-bottom: 2px solid #f2d3a6; font-weight: 600; }
+
+/* ========== 核心指标 ========== */
+.season-tag { display: inline-block; font-size: 12px; font-weight: 700; color: #8c3a10; background: #fdeedb; border: 1px solid #f4dcc4; border-radius: 20px; padding: 2px 14px; margin: 0 0 10px 0; }
+.stat-grid { display: flex; gap: 16px; margin: 0 0 8px 0; }
+.stat {
+  flex: 1;
+  text-align: center;
+  padding: 22px 16px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border-top: 3px solid #f97316;
+}
+.stat .num { font-size: 28px; color: #f97316; font-weight: 800; line-height: 1.1; }
+.stat .label { font-size: 12px; color: #a8826e; margin-top: 6px; }
+.stat .sub { font-size: 12px; color: #a8826e; margin-top: 4px; }
+.stat .sub b { color: #8c3a10; }
+
+/* ========== 卡片 ========== */
+.card { background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin: 0 0 16px 0; }
+.card h3 { font-size: 17px; color: #8c3a10; margin: 0 0 10px 0; font-weight: 700; }
+.card p { font-size: 14px; color: #5c2d10; margin: 0 0 8px 0; }
+
+/* ========== 图表组件（独立通用类） ========== */
+.chart-row { display: flex; gap: 6px; align-items: flex-end; height: 110px; margin: 0 0 6px 0; }
+.chart-row .bar { flex: 1; border-radius: 4px 4px 0 0; min-height: 4px; background: linear-gradient(180deg, #f97316, #fdeedb); position: relative; }
+.chart-row .bar .bar-val { position: absolute; top: -20px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 700; color: #8c3a10; }
+.chart-labels { display: flex; gap: 6px; margin-top: 2px; }
+.chart-labels span { flex: 1; text-align: center; font-size: 11px; color: #a8826e; }
+.stat-inline { display: flex; gap: 24px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #f4dcc4; }
+.stat-inline .item .v { font-size: 20px; font-weight: 800; color: #8c3a10; }
+.stat-inline .item .l { font-size: 11px; color: #a8826e; margin-top: 2px; }
+
+/* 双色对比条形 */
+.dual-legend { display: flex; gap: 18px; font-size: 12px; color: #a8826e; margin: 0 0 10px 0; }
+.dual-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+
+/* ========== 表格 ========== */
+.table-wrap { background: #ffffff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden; margin: 0 0 16px 0; }
+.table-caption { padding: 13px 16px; background: linear-gradient(135deg, #f2d3a6, #fdeedb); color: #8c3a10; font-size: 14px; font-weight: 600; text-align: center; border-bottom: 1px solid #f4dcc4; }
+table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; table-layout: fixed; }
+table.table thead th { padding: 10px 14px; text-align: left; background: #f2d3a6; color: #8c3a10; font-weight: 700; border-bottom: 2px solid #f4dcc4; word-break: break-word; }
+table.table tbody td { padding: 9px 14px; border-bottom: 1px solid #f4dcc4; color: #5c2d10; word-break: break-word; }
+table.table tbody tr:last-child td { border-bottom: none; }
+table.table tbody tr:nth-child(even) td { background: #fef9f4; }
+.up { color: #16a34a; font-weight: 700; }
+.down { color: #C62828; font-weight: 700; }
+.hi { background: #fef1e4 !important; }
+
+/* ========== callout ========== */
+.callout { margin: 0 0 16px 0; padding: 16px 24px; background: #fdeedb; border-left: 4px solid #f97316; border-radius: 8px; }
+.callout p { font-size: 14.5px; color: #5c2d10; margin: 0; line-height: 1.8; }
+
+/* ========== cite / source-list ========== */
+.cite { font-size: 11px; color: #ea580c; font-weight: 600; vertical-align: super; margin-left: 2px; text-decoration: none; cursor: pointer; }
+.cite:hover { color: #8c3a10; text-decoration: underline; }
+.source-list { margin: 0 0 16px 0; }
+.source-list ol { padding-left: 20px; font-size: 13px; color: #a8826e; line-height: 2.0; }
+.source-list ol li { margin-bottom: 6px; }
+.source-list ol li strong { color: #8c3a10; }
+.source-list .src-id { display: inline-block; width: 24px; font-weight: 700; color: #f97316; }
+.source-list .source-link { color: #ea580c; text-decoration: none; border-bottom: 1px solid rgba(234, 88, 12, 0.35); }
+.source-list .source-link:hover { color: #6f2c0b; border-bottom-color: #6f2c0b; }
+
+/* ========== list ========== */
+ul.list { padding-left: 24px; line-height: 1.9; }
+ul.list li { font-size: 14px; color: #5c2d10; margin-bottom: 4px; }
+ul.list li b { color: #8c3a10; }
+
+/* ========== 响应式 ========== */
+@media screen and (max-width: 600px) {
+  body { padding: 16px !important; }
+  h1 { font-size: 22px !important; }
+  h2 { font-size: 18px !important; }
+  h3 { font-size: 16px !important; }
+  .stat-grid { flex-direction: column; }
+}
+
+/* ========== 打印优化 ========== */
+@media print {
+  body { padding: 0 !important; margin: 0 !important; background: #fdf5ee; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body::before { display: none; }
+  .title { border-radius: 0; box-shadow: none; }
+  .stat, .card, .table-wrap { box-shadow: none; border: 1px solid #f4dcc4; }
+  section { break-inside: auto !important; }
+}
+</style>
+</head>
+<body class="mode-dashboard" data-palette="orange">
+
+  <!-- ===== 封面 ===== -->
+  <section class="title">
+    <h1>NBA 收盘盘口与 ATS 数据分析报告</h1>
+    <div class="accent-line"></div>
+    <p>2024-25 与 2025-26 双赛季全量对比 · 2,629 场比赛 · 让分 / 大小分 / 独赢三类盘口结算结果</p>
+  </section>
+
+  <!-- ===== 核心指标 ===== -->
+  <h1 class="heading">一、两个赛季总览</h1>
+  <p class="paragraph" style="font-size:14px;color:#a8826e;margin:0 0 14px 0;">大数字为 2025-26 赛季（完整已完赛），小字为 2024-25 赛季对照。ATS = Against The Spread（让分盘覆盖），即球队是否「赢过盘口」而非仅赢球。</p>
+
+  <div class="season-tag">2025-26 赛季（1,315 场）</div>
+  <div class="stat-grid" data-cols="4">
+    <div class="stat"><div class="num">1,315</div><div class="label">比赛场次</div><div class="sub">上季 <b>1,314</b></div></div>
+    <div class="stat"><div class="num">51.9%</div><div class="label">主队 ATS 覆盖率</div><div class="sub">上季 <b>50.1%</b></div></div>
+    <div class="stat"><div class="num">49.5%</div><div class="label">大分比例</div><div class="sub">上季 <b>52.6%</b></div></div>
+    <div class="stat"><div class="num">68.6%</div><div class="label">盘口热门赢球率</div><div class="sub">上季 <b>68.8%</b></div></div>
+  </div>
+
+  <div class="callout" data-variant="tip" style="margin-top:16px;">
+    <p><b>一句话读懂：</b>让分盘的设计目标就是五五开，两个赛季主队 ATS 覆盖率都稳在 50% 上下——盘口极准，几乎没有「稳赢」的一方；而热门球队约七成概率直接赢球，但换算成让分盘后优势被抹平。这正是 ATS 数据做回测的价值：找的不是「谁强」，而是「谁比市场预期更强」。</p>
+  </div>
+
+  <!-- ===== 数据字典 ===== -->
+  <h1 class="heading">二、先看懂：数据里的关键概念</h1>
+  <div class="card">
+    <h3>三个必须理解的概念</h3>
+    <ul class="list">
+      <li><b>让分（spread）：</b>开盘口给弱队的「虚拟得分补贴」。例如主队 -5.5 表示主队需赢 6 分以上才算「覆盖盘口」；主队赢 3 分，虽赢球但 ATS 输。</li>
+      <li><b>收盘价（closing line）：</b>临近开赛、市场充分博弈后的最终盘口，被业界视为对两队实力最准的共识预期。这份数据记录了开盘→收盘的完整变化。</li>
+      <li><b>去抽水概率（no-vig probability）：</b>剔除博彩公司利润后的真实概率。例如主队收盘独赢概率 0.67，即市场认为主队有 67% 概率赢球。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>34 列按用途分四组</h3>
+    <ul class="list">
+      <li><b>比赛信息：</b>game_id 编号、date_et 比赛日（美东）、season_type/stage/round（常规赛/附加赛/季后赛轮次）、home/away_team 主客队、比分与加时。</li>
+      <li><b>盘口数据：</b>open/close_home_win_prob 主队独赢概率、open/close_spread_home 主队让分、open/close_total 大小分盘口、bookmakers 报价公司数（中位 23 家）。</li>
+      <li><b>结果判定：</b>moneyline_winner 赢家、favorite/favorite_won 收盘热门及其是否赢球。</li>
+      <li><b>ATS 结算：</b>ats_result 覆盖让分的一方（home/away/push）、ats_margin 净胜分±让分、total_result 大分/小分及超出幅度（开盘口径另有对应列）。</li>
+    </ul>
+  </div>
+
+  <!-- ===== 盘口校准 ===== -->
+  <h1 class="heading">三、盘口到底准不准？——市场校准验证</h1>
+  <p class="paragraph" style="font-size:14px;color:#5c2d10;">把每场比赛的收盘独赢概率分成五档，再看各档里主队<b>实际</b>赢球的比例。若两者基本贴合，说明收盘价确实「说到做到」<a class="cite" href="#source-1">[1]</a>。</p>
+
+  <div class="card">
+    <h3>2025-26 赛季：市场预测 vs 实际结果</h3>
+    <div class="chart-row">
+      <div class="bar" style="height:31%;"><span class="bar-val">21.6%</span></div>
+      <div class="bar" style="height:60%;"><span class="bar-val">42.3%</span></div>
+      <div class="bar" style="height:72%;"><span class="bar-val">50.3%</span></div>
+      <div class="bar" style="height:84%;"><span class="bar-val">59.0%</span></div>
+      <div class="bar" style="height:100%;"><span class="bar-val">75.0%</span></div>
+    </div>
+    <div class="chart-labels">
+      <span>预测&lt;35%<br>(268场)</span><span>35–45%<br>(175场)</span><span>45–55%<br>(171场)</span><span>55–65%<br>(210场)</span><span>65–78%<br>(264场)</span>
+    </div>
+    <div class="stat-inline">
+      <div class="item"><div class="v">±3.6%</div><div class="l">最大偏离幅度</div></div>
+      <div class="item"><div class="v">1,088</div><div class="l">校准样本场次</div></div>
+      <div class="item"><div class="v">高度贴合</div><div class="l">校准结论</div></div>
+    </div>
+    <p class="note" style="font-size:12px;color:#a8826e;margin-top:10px;">条形高度 = 该档内主队实际赢球率，柱顶数字为实际值；若盘口完美，各档应接近档位中值（17.5/40/50/60/71.5%）。2024-25 赛季结论相同（最大偏离 7.1%，出现在强弱悬殊档）。</p>
+  </div>
+
+  <div class="callout" data-variant="tip">
+    <p><b>结论：</b>收盘价是「诚实的」。中间档位几乎完全贴合，只有极端强弱悬殊的比赛略有偏差（弱队偶尔爆冷、强队偶尔翻车），这正是博彩市场十余年定价能力的体现——想长期稳定赢过盘口极其困难。</p>
+  </div>
+
+  <!-- ===== 让分移动 ===== -->
+  <h1 class="heading">四、开盘→收盘：资金流向里藏着信号</h1>
+  <p class="paragraph" style="font-size:14px;color:#5c2d10;">让分从开盘到收盘的变化方向，反映大额资金押注方向（盘口被买方推动）。2025-26 赛季按移动方向分组后的主队 ATS 覆盖率：</p>
+
+  <div class="table-wrap">
+    <div class="table-caption">让分移动方向 vs 主队 ATS 覆盖率（2025-26）</div>
+    <table class="table" data-caption="让分移动方向 vs 主队 ATS 覆盖率">
+      <colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup>
+      <thead><tr><th>移动方向</th><th>场次</th><th>主队覆盖率</th><th>上季对照</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td>向主队移动（资金买主队）</td><td>493</td><td class="up">55.6%</td><td>51.5%</td></tr>
+        <tr><td>不变（开盘即收盘）</td><td>306</td><td>54.6%</td><td>49.0%</td></tr>
+        <tr><td>向客队移动（资金买客队）</td><td>516</td><td class="down">46.7%</td><td>49.6%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout" data-variant="tip">
+    <p><b>结论：</b>两季方向一致——跟着「聪明钱」走有正向收益：2025-26 赛季资金流向主队时主队覆盖率达 55.6%，反向时跌至 46.7%，落差约 9 个百分点（2024-25 落差约 2 个百分点，信号弱得多）。这只是统计倾向而非盈利策略，但足以说明收盘前的资金流向包含真实信息。</p>
+  </div>
+
+  <!-- ===== 30 队排行 ===== -->
+  <h1 class="heading">五、30 队 ATS 覆盖率排行：谁在「跑赢市场预期」</h1>
+  <p class="paragraph" style="font-size:14px;color:#5c2d10;">按 2025-26 赛季排名。变化列为两季差值：绿色 = 比上季更常「赢过盘口」，红色 = 退步。亮点已标色。</p>
+
+  <div class="table-wrap">
+    <div class="table-caption">30 队 ATS 覆盖率（push 平盘不计）</div>
+    <table class="table" data-caption="30 队 ATS 覆盖率">
+      <colgroup><col style="width:40%"><col style="width:20%"><col style="width:20%"><col style="width:20%"></colgroup>
+      <thead><tr><th>球队</th><th>2024-25</th><th>2025-26</th><th>变化</th></tr></thead>
+      <tbody>
+        <tr class="hi"><td>夏洛特黄蜂 Hornets</td><td>46.3%</td><td>59.5%（50-34）</td><td class="up">+13.2</td></tr>
+        <tr class="hi"><td>菲尼克斯太阳 Suns</td><td>37.8%</td><td>57.5%（50-37）</td><td class="up">+19.7</td></tr>
+        <tr><td>波士顿凯尔特人 Celtics</td><td>47.3%</td><td>57.3%（51-38）</td><td class="up">+10.0</td></tr>
+        <tr><td>迈阿密热火 Heat</td><td>47.1%</td><td>57.3%（47-35）</td><td class="up">+10.2</td></tr>
+        <tr><td>圣安东尼奥马刺 Spurs</td><td>47.6%</td><td>57.3%（59-44）</td><td class="up">+9.7</td></tr>
+        <tr><td>新奥尔良鹈鹕 Pelicans</td><td>41.5%</td><td>56.1%（46-36）</td><td class="up">+14.6</td></tr>
+        <tr><td>洛杉矶湖人 Lakers</td><td>54.0%</td><td>56.0%（51-40）</td><td>+2.0</td></tr>
+        <tr><td>纽约尼克斯 Knicks</td><td>51.5%</td><td>55.6%（55-44）</td><td>+4.1</td></tr>
+        <tr><td>费城 76 人 76ers</td><td>35.4%</td><td>53.2%（50-44）</td><td class="up">+17.8</td></tr>
+        <tr><td>亚特兰大老鹰 Hawks</td><td>48.8%</td><td>52.3%（46-42）</td><td>+3.5</td></tr>
+        <tr><td>丹佛掘金 Nuggets</td><td>49.0%</td><td>52.3%（46-42）</td><td>+3.3</td></tr>
+        <tr><td>波特兰开拓者 Trail Blazers</td><td>56.1%</td><td>52.3%（46-42）</td><td class="down">-3.8</td></tr>
+        <tr><td>多伦多猛龙 Raptors</td><td>59.8%</td><td>52.3%（46-42）</td><td class="down">-7.5</td></tr>
+        <tr><td>底特律活塞 Pistons</td><td>51.1%</td><td>52.1%（50-46）</td><td>+1.0</td></tr>
+        <tr><td>洛杉矶快船 Clippers</td><td>56.2%</td><td>50.6%（42-41）</td><td class="down">-5.6</td></tr>
+        <tr><td>犹他爵士 Jazz</td><td>51.2%</td><td>50.0%（41-41）</td><td>-1.2</td></tr>
+        <tr><td>印第安纳步行者 Pacers</td><td>48.6%</td><td>48.8%（40-42）</td><td>+0.2</td></tr>
+        <tr class="hi"><td>俄克拉荷马雷霆 Thunder</td><td>62.7%</td><td>48.4%（46-49）</td><td class="down">-14.3</td></tr>
+        <tr><td>芝加哥公牛 Bulls</td><td>53.0%</td><td>47.6%（39-43）</td><td class="down">-5.4</td></tr>
+        <tr><td>奥兰多魔术 Magic</td><td>49.4%</td><td>47.2%（42-47）</td><td>-2.2</td></tr>
+        <tr><td>布鲁克林篮网 Nets</td><td>51.2%</td><td>46.3%（38-44）</td><td class="down">-4.9</td></tr>
+        <tr><td>明尼苏达森林狼 Timberwolves</td><td>49.5%</td><td>45.7%（43-51）</td><td class="down">-3.8</td></tr>
+        <tr><td>孟菲斯灰熊 Grizzlies</td><td>51.1%</td><td>45.1%（37-45）</td><td class="down">-6.0</td></tr>
+        <tr><td>达拉斯独行侠 Mavericks</td><td>48.2%</td><td>43.9%（36-46）</td><td class="down">-4.3</td></tr>
+        <tr><td>密尔沃基雄鹿 Bucks</td><td>52.9%</td><td>43.9%（36-46）</td><td class="down">-9.0</td></tr>
+        <tr><td>萨克拉门托国王 Kings</td><td>43.4%</td><td>43.9%（36-46）</td><td>+0.5</td></tr>
+        <tr><td>休斯顿火箭 Rockets</td><td>54.0%</td><td>43.2%（38-50）</td><td class="down">-10.8</td></tr>
+        <tr><td>金州勇士 Warriors</td><td>50.0%</td><td>42.9%（36-48）</td><td class="down">-7.1</td></tr>
+        <tr><td>华盛顿奇才 Wizards</td><td>42.7%</td><td>40.2%（33-49）</td><td>-2.5</td></tr>
+        <tr class="hi"><td>克利夫兰骑士 Cavaliers</td><td>58.2%</td><td>39.0%（39-61）</td><td class="down">-19.2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout" data-variant="warning">
+    <p><b>值得注意：</b>2024-25 赛季 ATS 最强的雷霆（62.7%）与骑士（58.2%）在 2025-26 赛季双双跌入谷底（48.4% / 39.0%）——市场会迅速修正上季「低估」，让分随之变狠，上季红利消失。反之，太阳（+19.7）、76 人（+17.8）、鹈鹕（+14.6）、黄蜂（+13.2）的反弹则来自市场仍按旧印象定价。这印证了 ATS 分析的第一课：<b>均值回归比连胜更可靠</b>。</p>
+  </div>
+
+  <!-- ===== 赛季节奏 ===== -->
+  <h1 class="heading">六、赛季节奏：状态与盘口的月度波动（2025-26）</h1>
+
+  <div class="card">
+    <h3>各月主队 ATS 覆盖率（1,315 场常规赛 + 季后赛）</h3>
+    <div class="chart-row">
+      <div class="bar" style="height:87%;"><span class="bar-val">57.5%</span></div>
+      <div class="bar" style="height:75%;"><span class="bar-val">49.8%</span></div>
+      <div class="bar" style="height:78%;"><span class="bar-val">51.3%</span></div>
+      <div class="bar" style="height:74%;"><span class="bar-val">48.9%</span></div>
+      <div class="bar" style="height:66%;"><span class="bar-val">43.4%</span></div>
+      <div class="bar" style="height:87%;"><span class="bar-val">57.3%</span></div>
+      <div class="bar" style="height:90%;"><span class="bar-val">59.7%</span></div>
+      <div class="bar" style="height:80%;"><span class="bar-val">52.6%</span></div>
+    </div>
+    <div class="chart-labels">
+      <span>10月<br>80场</span><span>11月<br>219场</span><span>12月<br>191场</span><span>1月<br>233场</span><span>2月<br>166场</span><span>3月<br>239场</span><span>4月<br>144场</span><span>5-6月<br>43场</span>
+    </div>
+    <p class="note" style="font-size:12px;color:#a8826e;margin-top:10px;">5-6 月含季后赛与总决赛，样本小仅供参考；6 月总决赛 5 场主队 0 覆盖、大分率 20%，为小样本极端值。</p>
+  </div>
+
+  <div class="card">
+    <h3>同期大分比例</h3>
+    <div class="chart-row">
+      <div class="bar" style="height:86%;"><span class="bar-val">58.8%</span></div>
+      <div class="bar" style="height:71%;"><span class="bar-val">48.4%</span></div>
+      <div class="bar" style="height:73%;"><span class="bar-val">49.7%</span></div>
+      <div class="bar" style="height:58%;"><span class="bar-val">39.9%</span></div>
+      <div class="bar" style="height:82%;"><span class="bar-val">56.0%</span></div>
+      <div class="bar" style="height:71%;"><span class="bar-val">48.5%</span></div>
+      <div class="bar" style="height:75%;"><span class="bar-val">51.4%</span></div>
+      <div class="bar" style="height:100%;"><span class="bar-val">68.4%</span></div>
+    </div>
+    <div class="chart-labels">
+      <span>10月</span><span>11月</span><span>12月</span><span>1月</span><span>2月</span><span>3月</span><span>4月</span><span>5-6月</span>
+    </div>
+  </div>
+
+  <div class="callout" data-variant="tip">
+    <p><b>节奏解读：</b>1 月是全年「小分月」（大分率仅 39.9%，赛季最低）——典型原因：赛程密集、轮换疲劳、防守强度回升；2 月主队覆盖率跌到全年低谷（43.4%，全明星交易窗前后盘口最难定价）；5-6 月季后赛大分率飙到 68.4%，季后赛吹罚尺度与单点球星的进攻权重往往推高比分。</p>
+  </div>
+
+  <!-- ===== 冷门名场面 ===== -->
+  <h1 class="heading">七、名场面：两季最大冷门</h1>
+  <p class="paragraph" style="font-size:14px;color:#5c2d10;">按收盘独赢概率衡量（赢球一方赛前被市场看衰的程度），两个赛季各自的前三名：</p>
+
+  <div class="table-wrap">
+    <div class="table-caption">2025-26 赛季 Top 3 冷门</div>
+    <table class="table" data-caption="2025-26 冷门">
+      <colgroup><col style="width:15%"><col style="width:47%"><col style="width:18%"><col style="width:20%"></colgroup>
+      <thead><tr><th>日期</th><th>对阵（客 : 主）</th><th>赢家</th><th>赛前胜率</th></tr></thead>
+      <tbody>
+        <tr><td>2026-03-15</td><td>达拉斯独行侠 130 : 120 克利夫兰骑士</td><td>独行侠</td><td class="down">11.6%</td></tr>
+        <tr><td>2026-02-05</td><td>华盛顿奇才 126 : 117 底特律活塞</td><td>奇才</td><td class="down">11.9%</td></tr>
+        <tr><td>2026-01-05</td><td>夏洛特黄蜂 124 : 97 俄克拉荷马雷霆</td><td>黄蜂</td><td class="down">12.3%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-caption">2024-25 赛季 Top 3 冷门</div>
+    <table class="table" data-caption="2024-25 冷门">
+      <colgroup><col style="width:15%"><col style="width:47%"><col style="width:18%"><col style="width:20%"></colgroup>
+      <thead><tr><th>日期</th><th>对阵（客 : 主）</th><th>赢家</th><th>赛前胜率</th></tr></thead>
+      <tbody>
+        <tr><td>2025-04-09</td><td>圣安东尼奥马刺 114 : 111 金州勇士</td><td>马刺</td><td class="down">9.5%</td></tr>
+        <tr><td>2024-11-12</td><td>亚特兰大老鹰 117 : 116 波士顿凯尔特人</td><td>老鹰</td><td class="down">11.3%</td></tr>
+        <tr><td>2024-12-19</td><td>芝加哥公牛 117 : 108 波士顿凯尔特人</td><td>公牛</td><td class="down">12.2%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout" data-variant="tip">
+    <p><b>彩蛋：</b>2024-25 赛季凯尔特人两度成为「冷门受害者」；2025-26 赛季联盟头名雷霆同样在黄蜂身上翻车（净负 27 分）。低概率事件在 1,300 场的大样本里必然出现——这正是「单场结果不可信、长期统计才可靠」的直观注脚。</p>
+  </div>
+
+  <!-- ===== 尾页 ===== -->
+  <section class="title end_page">
+    <h1>数据说明与来源</h1>
+    <div class="accent-line"></div>
+    <p>口径：收盘盘口为各家博彩公司报价去除抽水后取中位数；结算含加时；让分/大小分按美国庄家规则判定；NBA 杯淘汰赛不计入本数据。两赛季 push 平盘极少（各 1 场 / 0 场），不影响统计结论。<a class="cite" href="#source-1">[1]</a><a class="cite" href="#source-2">[2]</a></p>
+  </section>
+
+  <div class="source-list">
+    <ol class="list">
+      <li id="source-1"><span class="src-id">[1]</span> 本报告全部统计由工作区文件 <strong>hf_ats_2024_25.csv</strong>（1,314 场）与 <strong>hf_ats_2025_26.csv</strong>（1,315 场）计算得出，分析脚本与统计中间结果保存于 .temp 目录。</li>
+      <li id="source-2"><span class="src-id">[2]</span> <a class="source-link" href="https://huggingface.co/datasets/minmaxxxer/nba-closing-lines-ats-2024-25" target="_blank">HuggingFace 数据集 minmaxxxer/nba-closing-lines-ats-2024-25</a> 与 <a class="source-link" href="https://huggingface.co/datasets/minmaxxxer/nba-closing-lines-ats-2025-26" target="_blank">minmaxxxer/nba-closing-lines-ats-2025-26</a>，许可证 CC-BY-4.0。</li>
+    </ol>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,1821 @@
+{
+ "401909088": {
+  "date": "2026-10-20",
+  "name": "Boston Celtics at Detroit Pistons",
+  "officials": [
+   "Ed Malloy",
+   "Kevin Scott",
+   "Aaron Smith"
+  ],
+  "away_score": 113,
+  "away_ftm": 16,
+  "away_fta": 21,
+  "away_fouls": 26,
+  "home_score": 121,
+  "home_ftm": 28,
+  "home_fta": 32,
+  "home_fouls": 22
+ },
+ "401909089": {
+  "date": "2026-10-20",
+  "name": "Philadelphia 76ers at New York Knicks",
+  "officials": [
+   "Josh Tiven",
+   "Matt Myers",
+   "Justin Van Duyne"
+  ],
+  "away_score": 106,
+  "away_ftm": 21,
+  "away_fta": 27,
+  "away_fouls": 23,
+  "home_score": 100,
+  "home_ftm": 19,
+  "home_fta": 27,
+  "home_fouls": 22
+ },
+ "401909090": {
+  "date": "2026-10-20",
+  "name": "Oklahoma City Thunder at San Antonio Spurs",
+  "officials": [
+   "Brian Forte",
+   "J.T. Orr",
+   "Ben Taylor"
+  ],
+  "away_score": 116,
+  "away_ftm": 16,
+  "away_fta": 20,
+  "away_fouls": 22,
+  "home_score": 104,
+  "home_ftm": 22,
+  "home_fta": 25,
+  "home_fouls": 24
+ },
+ "401909834": {
+  "date": "2026-10-21",
+  "name": "Atlanta Hawks at Orlando Magic",
+  "officials": [
+   "Pat Fraher",
+   "Eric Dalen",
+   "Jenna Reneau"
+  ],
+  "away_score": 132,
+  "away_ftm": 30,
+  "away_fta": 36,
+  "away_fouls": 30,
+  "home_score": 125,
+  "home_ftm": 30,
+  "home_fta": 39,
+  "home_fouls": 28
+ },
+ "401909835": {
+  "date": "2026-10-21",
+  "name": "Milwaukee Bucks at Washington Wizards",
+  "officials": [
+   "John Goble",
+   "CJ Washington",
+   "Natalie Sago"
+  ],
+  "away_score": 116,
+  "away_ftm": 19,
+  "away_fta": 23,
+  "away_fouls": 32,
+  "home_score": 128,
+  "home_ftm": 32,
+  "home_fta": 41,
+  "home_fouls": 23
+ },
+ "401909091": {
+  "date": "2026-10-21",
+  "name": "Minnesota Timberwolves at Miami Heat",
+  "officials": [
+   "Nick Buchert",
+   "Nate Green",
+   "Jonathan Sterling"
+  ],
+  "away_score": 131,
+  "away_ftm": 18,
+  "away_fta": 29,
+  "away_fouls": 26,
+  "home_score": 106,
+  "home_ftm": 20,
+  "home_fta": 26,
+  "home_fouls": 28
+ },
+ "401909836": {
+  "date": "2026-10-21",
+  "name": "Charlotte Hornets at Brooklyn Nets",
+  "officials": [
+   "Dedric Taylor",
+   "Scott Foster",
+   "Gina Catanzariti"
+  ],
+  "away_score": 110,
+  "away_ftm": 13,
+  "away_fta": 15,
+  "away_fouls": 23,
+  "home_score": 103,
+  "home_ftm": 19,
+  "home_fta": 25,
+  "home_fouls": 25
+ },
+ "401909837": {
+  "date": "2026-10-21",
+  "name": "Chicago Bulls at Toronto Raptors",
+  "officials": [
+   "Courtney Kirkland",
+   "Brandon Schwab",
+   "Sha'Rae Mitchell"
+  ],
+  "away_score": 92,
+  "away_ftm": 34,
+  "away_fta": 47,
+  "away_fouls": 34,
+  "home_score": 135,
+  "home_ftm": 37,
+  "home_fta": 46,
+  "home_fouls": 29
+ },
+ "401909838": {
+  "date": "2026-10-21",
+  "name": "Utah Jazz at Memphis Grizzlies",
+  "officials": [
+   "Tre Maddox",
+   "Andy Nagy",
+   "Ashley Moyer-Gleich"
+  ],
+  "away_score": 103,
+  "away_ftm": 22,
+  "away_fta": 33,
+  "away_fouls": 23,
+  "home_score": 123,
+  "home_ftm": 22,
+  "home_fta": 28,
+  "home_fouls": 26
+ },
+ "401909839": {
+  "date": "2026-10-21",
+  "name": "Indiana Pacers at New Orleans Pelicans",
+  "officials": [
+   "Eric Lewis",
+   "Kevin Cutler",
+   "Jason Goldenberg"
+  ],
+  "away_score": 123,
+  "away_ftm": 20,
+  "away_fta": 29,
+  "away_fouls": 26,
+  "home_score": 120,
+  "home_ftm": 34,
+  "home_fta": 37,
+  "home_fouls": 24
+ },
+ "401909840": {
+  "date": "2026-10-21",
+  "name": "Dallas Mavericks at Houston Rockets",
+  "officials": [
+   "James Williams",
+   "Gediminas Petraitis",
+   "Evan Scott"
+  ],
+  "away_score": 110,
+  "away_ftm": 17,
+  "away_fta": 26,
+  "away_fouls": 23,
+  "home_score": 128,
+  "home_ftm": 18,
+  "home_fta": 25,
+  "home_fouls": 20
+ },
+ "401909092": {
+  "date": "2026-10-21",
+  "name": "Golden State Warriors at Los Angeles Lakers",
+  "officials": [
+   "James Capers",
+   "Scott Twardoski",
+   "Mousa Dagher"
+  ],
+  "away_score": 105,
+  "away_ftm": 21,
+  "away_fta": 27,
+  "away_fouls": 19,
+  "home_score": 127,
+  "home_ftm": 24,
+  "home_fta": 27,
+  "home_fouls": 25
+ },
+ "401909841": {
+  "date": "2026-10-21",
+  "name": "Phoenix Suns at Portland Trail Blazers",
+  "officials": [
+   "Rodney Mott",
+   "Mitchell Ervin",
+   "John Butler"
+  ],
+  "away_score": 83,
+  "away_ftm": 17,
+  "away_fta": 23,
+  "away_fouls": 17,
+  "home_score": 124,
+  "home_ftm": 15,
+  "home_fta": 18,
+  "home_fouls": 18
+ },
+ "401909842": {
+  "date": "2026-10-21",
+  "name": "Sacramento Kings at LA Clippers",
+  "officials": [
+   "Mark Lindsay",
+   "Brett Nansel",
+   "Ray Acosta"
+  ],
+  "away_score": 96,
+  "away_ftm": 16,
+  "away_fta": 28,
+  "away_fouls": 23,
+  "home_score": 121,
+  "home_ftm": 21,
+  "home_fta": 31,
+  "home_fouls": 24
+ },
+ "401909093": {
+  "date": "2026-10-22",
+  "name": "Cleveland Cavaliers at Philadelphia 76ers",
+  "officials": [
+   "Curtis Blair",
+   "CJ Washington",
+   "Aaron Smith"
+  ],
+  "away_score": 106,
+  "away_ftm": 21,
+  "away_fta": 28,
+  "away_fouls": 23,
+  "home_score": 114,
+  "home_ftm": 23,
+  "home_fta": 30,
+  "home_fouls": 23
+ },
+ "401909094": {
+  "date": "2026-10-22",
+  "name": "Denver Nuggets at Oklahoma City Thunder",
+  "officials": [
+   "Zach Zarba",
+   "Sean Corbin",
+   "Robert Hussey"
+  ],
+  "away_score": 84,
+  "away_ftm": 14,
+  "away_fta": 22,
+  "away_fouls": 23,
+  "home_score": 96,
+  "home_ftm": 13,
+  "home_fta": 14,
+  "home_fouls": 22
+ },
+ "401909848": {
+  "date": "2026-10-23",
+  "name": "Chicago Bulls at Milwaukee Bucks",
+  "officials": [
+   "Ed Malloy",
+   "Ben Taylor",
+   "Intae Hwang"
+  ],
+  "away_score": 132,
+  "away_ftm": 28,
+  "away_fta": 30,
+  "away_fouls": 20,
+  "home_score": 125,
+  "home_ftm": 14,
+  "home_fta": 26,
+  "home_fouls": 26
+ },
+ "401909095": {
+  "date": "2026-10-23",
+  "name": "New York Knicks at Boston Celtics",
+  "officials": [
+   "Sean Wright",
+   "Brian Forte",
+   "Sha'Rae Mitchell"
+  ],
+  "away_score": 103,
+  "away_ftm": 15,
+  "away_fta": 21,
+  "away_fouls": 23,
+  "home_score": 107,
+  "home_ftm": 12,
+  "home_fta": 16,
+  "home_fouls": 22
+ },
+ "401909843": {
+  "date": "2026-10-23",
+  "name": "Atlanta Hawks at Charlotte Hornets",
+  "officials": [
+   "Eric Lewis",
+   "Kevin Scott",
+   "Pat O'Connell"
+  ],
+  "away_score": 128,
+  "away_ftm": 14,
+  "away_fta": 22,
+  "away_fouls": 21,
+  "home_score": 81,
+  "home_ftm": 10,
+  "home_fta": 12,
+  "home_fouls": 18
+ },
+ "401909844": {
+  "date": "2026-10-23",
+  "name": "Dallas Mavericks at Indiana Pacers",
+  "officials": [
+   "Pat Fraher",
+   "Brent Barnaky",
+   "Nate Green"
+  ],
+  "away_score": 121,
+  "away_ftm": 19,
+  "away_fta": 23,
+  "away_fouls": 27,
+  "home_score": 105,
+  "home_ftm": 20,
+  "home_fta": 28,
+  "home_fouls": 20
+ },
+ "401909845": {
+  "date": "2026-10-23",
+  "name": "Minnesota Timberwolves at Orlando Magic",
+  "officials": [
+   "Josh Tiven",
+   "Jason Goldenberg",
+   "Jenna Schroeder"
+  ],
+  "away_score": 115,
+  "away_ftm": 17,
+  "away_fta": 30,
+  "away_fouls": 19,
+  "home_score": 93,
+  "home_ftm": 11,
+  "home_fta": 19,
+  "home_fouls": 26
+ },
+ "401909846": {
+  "date": "2026-10-23",
+  "name": "Toronto Raptors at Washington Wizards",
+  "officials": [
+   "Marc Davis",
+   "Jonathan Sterling",
+   "Brent Haskill"
+  ],
+  "away_score": 112,
+  "away_ftm": 17,
+  "away_fta": 21,
+  "away_fouls": 31,
+  "home_score": 102,
+  "home_ftm": 30,
+  "home_fta": 35,
+  "home_fouls": 26
+ },
+ "401909847": {
+  "date": "2026-10-23",
+  "name": "Detroit Pistons at Miami Heat",
+  "officials": [
+   "Marat Kogut",
+   "Tony Brothers",
+   "J.T. Orr"
+  ],
+  "away_score": 128,
+  "away_ftm": 16,
+  "away_fta": 20,
+  "away_fouls": 24,
+  "home_score": 111,
+  "home_ftm": 18,
+  "home_fta": 28,
+  "home_fouls": 23
+ },
+ "401909096": {
+  "date": "2026-10-23",
+  "name": "Houston Rockets at San Antonio Spurs",
+  "officials": [
+   "Kevin Cutler",
+   "Brandon Adair",
+   "Ashley Moyer-Gleich"
+  ],
+  "away_score": 114,
+  "away_ftm": 28,
+  "away_fta": 31,
+  "away_fouls": 22,
+  "home_score": 110,
+  "home_ftm": 18,
+  "home_fta": 25,
+  "home_fouls": 26
+ },
+ "401909849": {
+  "date": "2026-10-23",
+  "name": "New Orleans Pelicans at Utah Jazz",
+  "officials": [
+   "James Capers",
+   "Leon Wood",
+   "Ray Acosta"
+  ],
+  "away_score": 119,
+  "away_ftm": 23,
+  "away_fta": 27,
+  "away_fouls": 29,
+  "home_score": 120,
+  "home_ftm": 25,
+  "home_fta": 33,
+  "home_fouls": 21
+ },
+ "401909850": {
+  "date": "2026-10-23",
+  "name": "Memphis Grizzlies at Golden State Warriors",
+  "officials": [
+   "Mark Lindsay",
+   "Che Flores",
+   "Brett Nansel"
+  ],
+  "away_score": 111,
+  "away_ftm": 16,
+  "away_fta": 22,
+  "away_fouls": 29,
+  "home_score": 108,
+  "home_ftm": 26,
+  "home_fta": 29,
+  "home_fouls": 26
+ },
+ "401909851": {
+  "date": "2026-10-23",
+  "name": "LA Clippers at Los Angeles Lakers",
+  "officials": [
+   "Bill Kennedy",
+   "Mitchell Ervin",
+   "Evan Scott"
+  ],
+  "away_score": 117,
+  "away_ftm": 19,
+  "away_fta": 25,
+  "away_fouls": 21,
+  "home_score": 125,
+  "home_ftm": 19,
+  "home_fta": 25,
+  "home_fouls": 22
+ },
+ "401909852": {
+  "date": "2026-10-23",
+  "name": "Portland Trail Blazers at Sacramento Kings",
+  "officials": [
+   "Michael Smith",
+   "J.B. DeRosa",
+   "Mousa Dagher"
+  ],
+  "away_score": 128,
+  "away_ftm": 22,
+  "away_fta": 30,
+  "away_fouls": 21,
+  "home_score": 120,
+  "home_ftm": 28,
+  "home_fta": 30,
+  "home_fouls": 23
+ },
+ "401909853": {
+  "date": "2026-10-24",
+  "name": "Miami Heat at Charlotte Hornets",
+  "officials": [
+   "James Williams",
+   "Simone Jelks",
+   "Natalie Sago"
+  ],
+  "away_score": 110,
+  "away_ftm": 23,
+  "away_fta": 25,
+  "away_fouls": 23,
+  "home_score": 115,
+  "home_ftm": 23,
+  "home_fta": 25,
+  "home_fouls": 22
+ },
+ "401909854": {
+  "date": "2026-10-24",
+  "name": "Brooklyn Nets at Cleveland Cavaliers",
+  "officials": [
+   "Courtney Kirkland",
+   "Eric Dalen",
+   "Suyash Mehta"
+  ],
+  "away_score": 121,
+  "away_ftm": 23,
+  "away_fta": 27,
+  "away_fouls": 30,
+  "home_score": 125,
+  "home_ftm": 29,
+  "home_fta": 38,
+  "home_fouls": 28
+ },
+ "401909855": {
+  "date": "2026-10-24",
+  "name": "Milwaukee Bucks at Philadelphia 76ers",
+  "officials": [
+   "Dedric Taylor",
+   "Tyler Ford",
+   "Robert Hussey"
+  ],
+  "away_score": 116,
+  "away_ftm": 21,
+  "away_fta": 28,
+  "away_fouls": 24,
+  "home_score": 127,
+  "home_ftm": 28,
+  "home_fta": 34,
+  "home_fouls": 23
+ },
+ "401909857": {
+  "date": "2026-10-24",
+  "name": "Washington Wizards at Chicago Bulls",
+  "officials": [
+   "Gediminas Petraitis",
+   "Justin Van Duyne",
+   "Matt Kallio"
+  ],
+  "away_score": 124,
+  "away_ftm": 24,
+  "away_fta": 28,
+  "away_fouls": 22,
+  "home_score": 120,
+  "home_ftm": 28,
+  "home_fta": 30,
+  "home_fouls": 22
+ },
+ "401909858": {
+  "date": "2026-10-24",
+  "name": "San Antonio Spurs at Dallas Mavericks",
+  "officials": [
+   "Phenizee Ransom",
+   "Tre Maddox",
+   "Karl Lane"
+  ],
+  "away_score": 122,
+  "away_ftm": 11,
+  "away_fta": 16,
+  "away_fouls": 15,
+  "home_score": 106,
+  "home_ftm": 5,
+  "home_fta": 8,
+  "home_fouls": 21
+ },
+ "401909856": {
+  "date": "2026-10-24",
+  "name": "Houston Rockets at Atlanta Hawks",
+  "officials": [
+   "CJ Washington",
+   "Nick Buchert",
+   "Andy Nagy"
+  ],
+  "away_score": 121,
+  "away_ftm": 21,
+  "away_fta": 23,
+  "away_fouls": 20,
+  "home_score": 114,
+  "home_ftm": 15,
+  "home_fta": 21,
+  "home_fouls": 22
+ },
+ "401909859": {
+  "date": "2026-10-24",
+  "name": "New Orleans Pelicans at Denver Nuggets",
+  "officials": [
+   "Scott Foster",
+   "John Butler",
+   "Nate Cearley"
+  ],
+  "away_score": 135,
+  "away_ftm": 24,
+  "away_fta": 30,
+  "away_fouls": 29,
+  "home_score": 141,
+  "home_ftm": 30,
+  "home_fta": 39,
+  "home_fouls": 28
+ },
+ "401909860": {
+  "date": "2026-10-24",
+  "name": "Golden State Warriors at Phoenix Suns",
+  "officials": [
+   "Derrick Collins",
+   "Sean Corbin",
+   "Ray Acosta"
+  ],
+  "away_score": 122,
+  "away_ftm": 23,
+  "away_fta": 32,
+  "away_fouls": 22,
+  "home_score": 131,
+  "home_ftm": 17,
+  "home_fta": 22,
+  "home_fouls": 22
+ },
+ "401909861": {
+  "date": "2026-10-25",
+  "name": "Los Angeles Lakers at Utah Jazz",
+  "officials": [
+   "Mark Lindsay",
+   "J.B. DeRosa",
+   "Brandon Adair"
+  ],
+  "away_score": 132,
+  "away_ftm": 32,
+  "away_fta": 38,
+  "away_fouls": 24,
+  "home_score": 123,
+  "home_ftm": 21,
+  "home_fta": 27,
+  "home_fouls": 33
+ },
+ "401909862": {
+  "date": "2026-10-25",
+  "name": "Indiana Pacers at Brooklyn Nets",
+  "officials": [
+   "Brian Forte",
+   "Tyler Ford",
+   "Dannica Baroody"
+  ],
+  "away_score": 136,
+  "away_ftm": 17,
+  "away_fta": 22,
+  "away_fouls": 24,
+  "home_score": 109,
+  "home_ftm": 26,
+  "home_fta": 37,
+  "home_fouls": 25
+ },
+ "401909863": {
+  "date": "2026-10-25",
+  "name": "Orlando Magic at New York Knicks",
+  "officials": [
+   "John Goble",
+   "Andy Nagy",
+   "JD Ralls"
+  ],
+  "away_score": 111,
+  "away_ftm": 17,
+  "away_fta": 21,
+  "away_fouls": 24,
+  "home_score": 102,
+  "home_ftm": 17,
+  "home_fta": 24,
+  "home_fouls": 22
+ },
+ "401909864": {
+  "date": "2026-10-25",
+  "name": "Toronto Raptors at Minnesota Timberwolves",
+  "officials": [
+   "Pat Fraher",
+   "Michael Smith",
+   "Ben Taylor"
+  ],
+  "away_score": 94,
+  "away_ftm": 14,
+  "away_fta": 21,
+  "away_fouls": 23,
+  "home_score": 117,
+  "home_ftm": 16,
+  "home_fta": 25,
+  "home_fouls": 23
+ },
+ "401909865": {
+  "date": "2026-10-25",
+  "name": "LA Clippers at Oklahoma City Thunder",
+  "officials": [
+   "James Capers",
+   "Jason Goldenberg",
+   "Brandon Schwab"
+  ],
+  "away_score": 101,
+  "away_ftm": 12,
+  "away_fta": 15,
+  "away_fouls": 19,
+  "home_score": 108,
+  "home_ftm": 16,
+  "home_fta": 17,
+  "home_fouls": 16
+ },
+ "401909866": {
+  "date": "2026-10-25",
+  "name": "Detroit Pistons at Philadelphia 76ers",
+  "officials": [
+   "Zach Zarba",
+   "Kevin Cutler",
+   "Sha'Rae Mitchell"
+  ],
+  "away_score": 106,
+  "away_ftm": 16,
+  "away_fta": 25,
+  "away_fouls": 19,
+  "home_score": 93,
+  "home_ftm": 14,
+  "home_fta": 23,
+  "home_fouls": 23
+ },
+ "401909867": {
+  "date": "2026-10-25",
+  "name": "Memphis Grizzlies at Sacramento Kings",
+  "officials": [
+   "Mitchell Ervin",
+   "Evan Scott",
+   "John Butler"
+  ],
+  "away_score": 123,
+  "away_ftm": 24,
+  "away_fta": 27,
+  "away_fouls": 22,
+  "home_score": 112,
+  "home_ftm": 14,
+  "home_fta": 22,
+  "home_fouls": 26
+ },
+ "401909868": {
+  "date": "2026-10-26",
+  "name": "Washington Wizards at Charlotte Hornets",
+  "officials": [
+   "Ed Malloy",
+   "Eric Dalen",
+   "Biniam Maru"
+  ],
+  "away_score": 103,
+  "away_ftm": 12,
+  "away_fta": 15,
+  "away_fouls": 24,
+  "home_score": 110,
+  "home_ftm": 14,
+  "home_fta": 17,
+  "home_fouls": 15
+ },
+ "401909869": {
+  "date": "2026-10-26",
+  "name": "Minnesota Timberwolves at Cleveland Cavaliers",
+  "officials": [
+   "Bill Kennedy",
+   "Sean Wright",
+   "Tyler Ricks"
+  ],
+  "away_score": 125,
+  "away_ftm": 14,
+  "away_fta": 23,
+  "away_fouls": 22,
+  "home_score": 127,
+  "home_ftm": 17,
+  "home_fta": 23,
+  "home_fouls": 24
+ },
+ "401909870": {
+  "date": "2026-10-26",
+  "name": "Chicago Bulls at Boston Celtics",
+  "officials": [
+   "Zach Zarba",
+   "Jacyn Goble",
+   "Klajdi Mulla"
+  ],
+  "away_score": 99,
+  "away_ftm": 21,
+  "away_fta": 31,
+  "away_fouls": 28,
+  "home_score": 134,
+  "home_ftm": 21,
+  "home_fta": 29,
+  "home_fouls": 28
+ },
+ "401909871": {
+  "date": "2026-10-26",
+  "name": "Dallas Mavericks at Miami Heat",
+  "officials": [
+   "Josh Tiven",
+   "Kevin Scott",
+   "Chelisa Painter"
+  ],
+  "away_score": 113,
+  "away_ftm": 13,
+  "away_fta": 14,
+  "away_fouls": 23,
+  "home_score": 109,
+  "home_ftm": 14,
+  "home_fta": 25,
+  "home_fouls": 14
+ },
+ "401909872": {
+  "date": "2026-10-26",
+  "name": "Indiana Pacers at Milwaukee Bucks",
+  "officials": [
+   "Marc Davis",
+   "Gediminas Petraitis",
+   "Julian Scott"
+  ],
+  "away_score": 102,
+  "away_ftm": 11,
+  "away_fta": 18,
+  "away_fouls": 19,
+  "home_score": 110,
+  "home_ftm": 15,
+  "home_fta": 21,
+  "home_fouls": 22
+ },
+ "401909873": {
+  "date": "2026-10-26",
+  "name": "Phoenix Suns at Oklahoma City Thunder",
+  "officials": [
+   "Eric Lewis",
+   "Tony Brothers",
+   "John Conley"
+  ],
+  "away_score": 114,
+  "away_ftm": 18,
+  "away_fta": 25,
+  "away_fouls": 24,
+  "home_score": 125,
+  "home_ftm": 25,
+  "home_fta": 29,
+  "home_fouls": 20
+ },
+ "401909874": {
+  "date": "2026-10-26",
+  "name": "Atlanta Hawks at Houston Rockets",
+  "officials": [
+   "Brent Barnaky",
+   "Ray Acosta",
+   "Mousa Dagher"
+  ],
+  "away_score": 110,
+  "away_ftm": 15,
+  "away_fta": 21,
+  "away_fouls": 25,
+  "home_score": 120,
+  "home_ftm": 26,
+  "home_fta": 32,
+  "home_fouls": 22
+ },
+ "401909875": {
+  "date": "2026-10-26",
+  "name": "Memphis Grizzlies at Utah Jazz",
+  "officials": [
+   "Scott Foster",
+   "Karl Lane",
+   "Nate Cearley"
+  ],
+  "away_score": 110,
+  "away_ftm": 20,
+  "away_fta": 22,
+  "away_fouls": 29,
+  "home_score": 105,
+  "home_ftm": 19,
+  "home_fta": 25,
+  "home_fouls": 21
+ },
+ "401909876": {
+  "date": "2026-10-26",
+  "name": "Golden State Warriors at Denver Nuggets",
+  "officials": [
+   "Marat Kogut",
+   "J.T. Orr",
+   "Tre Maddox"
+  ],
+  "away_score": 134,
+  "away_ftm": 20,
+  "away_fta": 21,
+  "away_fouls": 24,
+  "home_score": 114,
+  "home_ftm": 20,
+  "home_fta": 23,
+  "home_fouls": 17
+ },
+ "401909877": {
+  "date": "2026-10-27",
+  "name": "Brooklyn Nets at Boston Celtics",
+  "officials": [
+   "John Goble",
+   "Jonathan Sterling",
+   "JD Ralls"
+  ],
+  "away_score": 124,
+  "away_ftm": 17,
+  "away_fta": 22,
+  "away_fouls": 30,
+  "home_score": 125,
+  "home_ftm": 30,
+  "home_fta": 38,
+  "home_fouls": 24
+ },
+ "401909878": {
+  "date": "2026-10-27",
+  "name": "Detroit Pistons at New York Knicks",
+  "officials": [
+   "Dedric Taylor",
+   "Brett Nansel",
+   "Nick Buchert"
+  ],
+  "away_score": 97,
+  "away_ftm": 14,
+  "away_fta": 24,
+  "away_fouls": 28,
+  "home_score": 111,
+  "home_ftm": 23,
+  "home_fta": 28,
+  "home_fouls": 23
+ },
+ "401909879": {
+  "date": "2026-10-27",
+  "name": "Sacramento Kings at San Antonio Spurs",
+  "officials": [
+   "James Capers",
+   "Suyash Mehta",
+   "Natalie Sago"
+  ],
+  "away_score": 103,
+  "away_ftm": 10,
+  "away_fta": 13,
+  "away_fouls": 22,
+  "home_score": 130,
+  "home_ftm": 15,
+  "home_fta": 19,
+  "home_fouls": 18
+ },
+ "401909880": {
+  "date": "2026-10-27",
+  "name": "Portland Trail Blazers at Los Angeles Lakers",
+  "officials": [
+   "Scott Foster",
+   "Che Flores",
+   "Nate Cearley"
+  ],
+  "away_score": 136,
+  "away_ftm": 26,
+  "away_fta": 41,
+  "away_fouls": 23,
+  "home_score": 129,
+  "home_ftm": 22,
+  "home_fta": 30,
+  "home_fouls": 29
+ },
+ "401909881": {
+  "date": "2026-10-28",
+  "name": "Miami Heat at Atlanta Hawks",
+  "officials": [
+   "Ben Taylor",
+   "J.B. DeRosa",
+   "Brandon Schwab"
+  ],
+  "away_score": 129,
+  "away_ftm": 16,
+  "away_fta": 23,
+  "away_fouls": 17,
+  "home_score": 117,
+  "home_ftm": 9,
+  "home_fta": 14,
+  "home_fouls": 24
+ },
+ "401909882": {
+  "date": "2026-10-28",
+  "name": "Washington Wizards at Cleveland Cavaliers",
+  "officials": [
+   "Jason Goldenberg",
+   "Mitchell Ervin",
+   "Simone Jelks"
+  ],
+  "away_score": 111,
+  "away_ftm": 15,
+  "away_fta": 17,
+  "away_fouls": 19,
+  "home_score": 121,
+  "home_ftm": 21,
+  "home_fta": 22,
+  "home_fouls": 16
+ },
+ "401909883": {
+  "date": "2026-10-28",
+  "name": "Charlotte Hornets at Detroit Pistons",
+  "officials": [
+   "Bill Kennedy",
+   "Sean Wright",
+   "Tyler Ricks"
+  ],
+  "away_score": 89,
+  "away_ftm": 15,
+  "away_fta": 19,
+  "away_fouls": 23,
+  "home_score": 97,
+  "home_ftm": 16,
+  "home_fta": 20,
+  "home_fouls": 24
+ },
+ "401909884": {
+  "date": "2026-10-28",
+  "name": "Philadelphia 76ers at Indiana Pacers",
+  "officials": [
+   "Courtney Kirkland",
+   "Phenizee Ransom",
+   "Aaron Smith"
+  ],
+  "away_score": 114,
+  "away_ftm": 21,
+  "away_fta": 24,
+  "away_fouls": 30,
+  "home_score": 109,
+  "home_ftm": 28,
+  "home_fta": 35,
+  "home_fouls": 22
+ },
+ "401909885": {
+  "date": "2026-10-28",
+  "name": "Orlando Magic at Toronto Raptors",
+  "officials": [
+   "Ed Malloy",
+   "Eric Dalen",
+   "Scott Twardoski"
+  ],
+  "away_score": 99,
+  "away_ftm": 23,
+  "away_fta": 29,
+  "away_fouls": 26,
+  "home_score": 129,
+  "home_ftm": 26,
+  "home_fta": 31,
+  "home_fouls": 27
+ },
+ "401909886": {
+  "date": "2026-10-28",
+  "name": "New York Knicks at Chicago Bulls",
+  "officials": [
+   "Mark Lindsay",
+   "Marc Davis",
+   "Mousa Dagher"
+  ],
+  "away_score": 133,
+  "away_ftm": 17,
+  "away_fta": 20,
+  "away_fouls": 23,
+  "home_score": 127,
+  "home_ftm": 21,
+  "home_fta": 30,
+  "home_fouls": 21
+ },
+ "401909887": {
+  "date": "2026-10-28",
+  "name": "Houston Rockets at Milwaukee Bucks",
+  "officials": [
+   "Brian Forte",
+   "Sean Corbin",
+   "Kastine Evans"
+  ],
+  "away_score": 132,
+  "away_ftm": 23,
+  "away_fta": 26,
+  "away_fouls": 16,
+  "home_score": 100,
+  "home_ftm": 14,
+  "home_fta": 18,
+  "home_fouls": 20
+ },
+ "401909888": {
+  "date": "2026-10-28",
+  "name": "Golden State Warriors at Minnesota Timberwolves",
+  "officials": [
+   "Curtis Blair",
+   "Andy Nagy",
+   "Ashley Moyer-Gleich"
+  ],
+  "away_score": 119,
+  "away_ftm": 30,
+  "away_fta": 37,
+  "away_fouls": 24,
+  "home_score": 114,
+  "home_ftm": 19,
+  "home_fta": 27,
+  "home_fouls": 29
+ },
+ "401909889": {
+  "date": "2026-10-28",
+  "name": "Denver Nuggets at New Orleans Pelicans",
+  "officials": [
+   "Jacyn Goble",
+   "Justin Van Duyne",
+   "Jenna Schroeder"
+  ],
+  "away_score": 104,
+  "away_ftm": 18,
+  "away_fta": 19,
+  "away_fouls": 19,
+  "home_score": 91,
+  "home_ftm": 16,
+  "home_fta": 22,
+  "home_fouls": 21
+ },
+ "401909890": {
+  "date": "2026-10-28",
+  "name": "San Antonio Spurs at Utah Jazz",
+  "officials": [
+   "Tony Brothers",
+   "John Conley",
+   "John Butler"
+  ],
+  "away_score": 117,
+  "away_ftm": 17,
+  "away_fta": 21,
+  "away_fouls": 18,
+  "home_score": 111,
+  "home_ftm": 18,
+  "home_fta": 19,
+  "home_fouls": 18
+ },
+ "401909891": {
+  "date": "2026-10-28",
+  "name": "Oklahoma City Thunder at Dallas Mavericks",
+  "officials": [
+   "James Williams",
+   "Marat Kogut",
+   "Brandon Adair"
+  ],
+  "away_score": 96,
+  "away_ftm": 19,
+  "away_fta": 23,
+  "away_fouls": 19,
+  "home_score": 120,
+  "home_ftm": 12,
+  "home_fta": 15,
+  "home_fouls": 20
+ },
+ "401909892": {
+  "date": "2026-10-28",
+  "name": "Los Angeles Lakers at LA Clippers",
+  "officials": [
+   "Tre Maddox",
+   "Karl Lane",
+   "Brent Haskill"
+  ],
+  "away_score": 103,
+  "away_ftm": 24,
+  "away_fta": 33,
+  "away_fouls": 21,
+  "home_score": 87,
+  "home_ftm": 25,
+  "home_fta": 27,
+  "home_fouls": 24
+ },
+ "401909893": {
+  "date": "2026-10-29",
+  "name": "Cleveland Cavaliers at Atlanta Hawks",
+  "officials": [
+   "Jacyn Goble",
+   "Justin Van Duyne",
+   "Matt Kallio"
+  ],
+  "away_score": 111,
+  "away_ftm": 22,
+  "away_fta": 29,
+  "away_fouls": 19,
+  "home_score": 114,
+  "home_ftm": 13,
+  "home_fta": 18,
+  "home_fouls": 22
+ },
+ "401909894": {
+  "date": "2026-10-29",
+  "name": "Sacramento Kings at New Orleans Pelicans",
+  "officials": [
+   "Josh Tiven",
+   "Gediminas Petraitis",
+   "Chelisa Painter"
+  ],
+  "away_score": 120,
+  "away_ftm": 16,
+  "away_fta": 20,
+  "away_fouls": 22,
+  "home_score": 132,
+  "home_ftm": 22,
+  "home_fta": 32,
+  "home_fouls": 13
+ },
+ "401909895": {
+  "date": "2026-10-29",
+  "name": "Memphis Grizzlies at Portland Trail Blazers",
+  "officials": [
+   "Kevin Cutler",
+   "Tyler Ford",
+   "Catherine Chang"
+  ],
+  "away_score": 124,
+  "away_ftm": 12,
+  "away_fta": 12,
+  "away_fouls": 23,
+  "home_score": 103,
+  "home_ftm": 17,
+  "home_fta": 26,
+  "home_fouls": 14
+ },
+ "401909277": {
+  "date": "2026-10-30",
+  "name": "Charlotte Hornets at Washington Wizards",
+  "officials": [
+   "James Capers",
+   "Sean Corbin",
+   "Brandon Schwab"
+  ],
+  "away_score": 79,
+  "away_ftm": 7,
+  "away_fta": 12,
+  "away_fouls": 27,
+  "home_score": 95,
+  "home_ftm": 29,
+  "home_fta": 35,
+  "home_fouls": 17
+ },
+ "401909278": {
+  "date": "2026-10-30",
+  "name": "Chicago Bulls at Boston Celtics",
+  "officials": [
+   "Pat Fraher",
+   "Scott Twardoski",
+   "Nate Green"
+  ],
+  "away_score": 111,
+  "away_ftm": 26,
+  "away_fta": 40,
+  "away_fouls": 33,
+  "home_score": 125,
+  "home_ftm": 31,
+  "home_fta": 40,
+  "home_fouls": 27
+ },
+ "401909279": {
+  "date": "2026-10-30",
+  "name": "Detroit Pistons at Brooklyn Nets",
+  "officials": [
+   "Ed Malloy",
+   "Marc Davis",
+   "Biniam Maru"
+  ],
+  "away_score": 110,
+  "away_ftm": 22,
+  "away_fta": 28,
+  "away_fouls": 19,
+  "home_score": 94,
+  "home_ftm": 21,
+  "home_fta": 26,
+  "home_fouls": 23
+ },
+ "401909280": {
+  "date": "2026-10-30",
+  "name": "New York Knicks at Philadelphia 76ers",
+  "officials": [
+   "Bill Kennedy",
+   "Kevin Scott",
+   "Simone Jelks"
+  ],
+  "away_score": 93,
+  "away_ftm": 10,
+  "away_fta": 14,
+  "away_fouls": 15,
+  "home_score": 98,
+  "home_ftm": 12,
+  "home_fta": 16,
+  "home_fouls": 15
+ },
+ "401909281": {
+  "date": "2026-10-30",
+  "name": "Orlando Magic at Toronto Raptors",
+  "officials": [
+   "Sean Wright",
+   "Mitchell Ervin",
+   "Tyler Ricks"
+  ],
+  "away_score": 121,
+  "away_ftm": 25,
+  "away_fta": 29,
+  "away_fouls": 21,
+  "home_score": 114,
+  "home_ftm": 11,
+  "home_fta": 15,
+  "home_fouls": 33
+ },
+ "401909282": {
+  "date": "2026-10-30",
+  "name": "Indiana Pacers at Miami Heat",
+  "officials": [
+   "Brent Barnaky",
+   "Eric Lewis",
+   "Brett Nansel"
+  ],
+  "away_score": 125,
+  "away_ftm": 20,
+  "away_fta": 27,
+  "away_fouls": 21,
+  "home_score": 145,
+  "home_ftm": 19,
+  "home_fta": 23,
+  "home_fouls": 20
+ },
+ "401909283": {
+  "date": "2026-10-30",
+  "name": "Houston Rockets at Dallas Mavericks",
+  "officials": [
+   "Zach Zarba",
+   "Ashley Moyer-Gleich",
+   "Robert Hussey"
+  ],
+  "away_score": 111,
+  "away_ftm": 24,
+  "away_fta": 33,
+  "away_fouls": 23,
+  "home_score": 116,
+  "home_ftm": 20,
+  "home_fta": 27,
+  "home_fouls": 24
+ },
+ "401909284": {
+  "date": "2026-10-30",
+  "name": "LA Clippers at Minnesota Timberwolves",
+  "officials": [
+   "Marat Kogut",
+   "Che Flores",
+   "J.B. DeRosa"
+  ],
+  "away_score": 101,
+  "away_ftm": 19,
+  "away_fta": 22,
+  "away_fouls": 16,
+  "home_score": 127,
+  "home_ftm": 7,
+  "home_fta": 11,
+  "home_fouls": 20
+ },
+ "401909285": {
+  "date": "2026-10-30",
+  "name": "Los Angeles Lakers at Golden State Warriors",
+  "officials": [
+   "Tony Brothers",
+   "Jenna Schroeder",
+   "John Butler"
+  ],
+  "away_score": 95,
+  "away_ftm": 18,
+  "away_fta": 24,
+  "away_fouls": 21,
+  "home_score": 112,
+  "home_ftm": 14,
+  "home_fta": 17,
+  "home_fouls": 21
+ },
+ "401909286": {
+  "date": "2026-10-30",
+  "name": "Denver Nuggets at Phoenix Suns",
+  "officials": [
+   "Brian Forte",
+   "Tyler Ford",
+   "Mousa Dagher"
+  ],
+  "away_score": 127,
+  "away_ftm": 23,
+  "away_fta": 30,
+  "away_fouls": 13,
+  "home_score": 120,
+  "home_ftm": 10,
+  "home_fta": 11,
+  "home_fouls": 22
+ },
+ "401909896": {
+  "date": "2026-10-31",
+  "name": "Portland Trail Blazers at Utah Jazz",
+  "officials": [
+   "Jason Goldenberg",
+   "Tre Maddox",
+   "Brent Haskill"
+  ],
+  "away_score": 112,
+  "away_ftm": 34,
+  "away_fta": 41,
+  "away_fouls": 26,
+  "home_score": 90,
+  "home_ftm": 21,
+  "home_fta": 26,
+  "home_fouls": 26
+ },
+ "401909897": {
+  "date": "2026-10-31",
+  "name": "Philadelphia 76ers at Charlotte Hornets",
+  "officials": [
+   "Ben Taylor",
+   "Andy Nagy",
+   " Italo Araujo"
+  ],
+  "away_score": 109,
+  "away_ftm": 15,
+  "away_fta": 23,
+  "away_fouls": 19,
+  "home_score": 104,
+  "home_ftm": 14,
+  "home_fta": 16,
+  "home_fouls": 19
+ },
+ "401909898": {
+  "date": "2026-10-31",
+  "name": "Atlanta Hawks at New Orleans Pelicans",
+  "officials": [
+   "Scott Foster",
+   "Natalie Sago",
+   "Dannica Baroody"
+  ],
+  "away_score": 99,
+  "away_ftm": 21,
+  "away_fta": 23,
+  "away_fouls": 21,
+  "home_score": 121,
+  "home_ftm": 28,
+  "home_fta": 35,
+  "home_fouls": 21
+ },
+ "401909899": {
+  "date": "2026-10-31",
+  "name": "Sacramento Kings at Memphis Grizzlies",
+  "officials": [
+   "John Goble",
+   "Eric Dalen",
+   "CJ Washington"
+  ],
+  "away_score": 105,
+  "away_ftm": 24,
+  "away_fta": 29,
+  "away_fouls": 24,
+  "home_score": 136,
+  "home_ftm": 23,
+  "home_fta": 27,
+  "home_fouls": 26
+ },
+ "401909900": {
+  "date": "2026-10-31",
+  "name": "Cleveland Cavaliers at Milwaukee Bucks",
+  "officials": [
+   "Marat Kogut",
+   "Karl Lane",
+   "Evan Scott"
+  ],
+  "away_score": 136,
+  "away_ftm": 12,
+  "away_fta": 18,
+  "away_fouls": 17,
+  "home_score": 111,
+  "home_ftm": 12,
+  "home_fta": 18,
+  "home_fouls": 13
+ },
+ "401909901": {
+  "date": "2026-10-31",
+  "name": "Minnesota Timberwolves at San Antonio Spurs",
+  "officials": [
+   "Courtney Kirkland",
+   "Ray Acosta",
+   "Matt Kallio"
+  ],
+  "away_score": 111,
+  "away_ftm": 22,
+  "away_fta": 26,
+  "away_fouls": 22,
+  "home_score": 121,
+  "home_ftm": 25,
+  "home_fta": 31,
+  "home_fouls": 20
+ },
+ "401909902": {
+  "date": "2026-10-31",
+  "name": "Oklahoma City Thunder at Houston Rockets",
+  "officials": [
+   "Mark Lindsay",
+   "Aaron Smith",
+   "Sha'Rae Mitchell"
+  ],
+  "away_score": 98,
+  "away_ftm": 14,
+  "away_fta": 15,
+  "away_fouls": 20,
+  "home_score": 119,
+  "home_ftm": 19,
+  "home_fta": 23,
+  "home_fouls": 13
+ },
+ "401909903": {
+  "date": "2026-11-01",
+  "name": "Boston Celtics at Orlando Magic",
+  "officials": [
+   "Curtis Blair",
+   "Che Flores",
+   "Gediminas Petraitis"
+  ],
+  "away_score": 108,
+  "away_ftm": 22,
+  "away_fta": 26,
+  "away_fouls": 22,
+  "home_score": 97,
+  "home_ftm": 15,
+  "home_fta": 19,
+  "home_fouls": 22
+ },
+ "401909904": {
+  "date": "2026-11-01",
+  "name": "Brooklyn Nets at Indiana Pacers",
+  "officials": [
+   "Bill Kennedy",
+   "Matt Myers",
+   "Robert Hussey"
+  ],
+  "away_score": 98,
+  "away_ftm": 25,
+  "away_fta": 31,
+  "away_fouls": 26,
+  "home_score": 90,
+  "home_ftm": 21,
+  "home_fta": 30,
+  "home_fouls": 25
+ },
+ "401909905": {
+  "date": "2026-11-01",
+  "name": "LA Clippers at Golden State Warriors",
+  "officials": [
+   "Derrick Collins",
+   "Nick Buchert",
+   "Justin Van Duyne"
+  ],
+  "away_score": 112,
+  "away_ftm": 18,
+  "away_fta": 19,
+  "away_fouls": 17,
+  "home_score": 124,
+  "home_ftm": 10,
+  "home_fta": 14,
+  "home_fouls": 18
+ },
+ "401909906": {
+  "date": "2026-11-01",
+  "name": "Toronto Raptors at Los Angeles Lakers",
+  "officials": [
+   "Brian Forte",
+   "Tyler Ford",
+   "Catherine Chang"
+  ],
+  "away_score": 125,
+  "away_ftm": 18,
+  "away_fta": 25,
+  "away_fouls": 26,
+  "home_score": 131,
+  "home_ftm": 27,
+  "home_fta": 32,
+  "home_fouls": 21
+ },
+ "401909907": {
+  "date": "2026-11-02",
+  "name": "Oklahoma City Thunder at Cleveland Cavaliers",
+  "officials": [
+   "Dedric Taylor",
+   "Marc Davis",
+   "Sean Corbin"
+  ],
+  "away_score": 117,
+  "away_ftm": 21,
+  "away_fta": 23,
+  "away_fouls": 19,
+  "home_score": 112,
+  "home_ftm": 14,
+  "home_fta": 24,
+  "home_fouls": 19
+ },
+ "401909908": {
+  "date": "2026-11-02",
+  "name": "Detroit Pistons at Charlotte Hornets",
+  "officials": [
+   "Gediminas Petraitis",
+   "Jonathan Sterling",
+   "JD Ralls"
+  ],
+  "away_score": 124,
+  "away_ftm": 12,
+  "away_fta": 15,
+  "away_fouls": 19,
+  "home_score": 91,
+  "home_ftm": 14,
+  "home_fta": 19,
+  "home_fouls": 17
+ },
+ "401909909": {
+  "date": "2026-11-02",
+  "name": "Atlanta Hawks at Indiana Pacers",
+  "officials": [
+   "Zach Zarba",
+   "Marat Kogut",
+   "Jenna Schroeder"
+  ],
+  "away_score": 108,
+  "away_ftm": 5,
+  "away_fta": 8,
+  "away_fouls": 23,
+  "home_score": 104,
+  "home_ftm": 20,
+  "home_fta": 23,
+  "home_fouls": 14
+ },
+ "401909910": {
+  "date": "2026-11-02",
+  "name": "Brooklyn Nets at New York Knicks",
+  "officials": [
+   "James Capers",
+   "Rodney Mott",
+   "CJ Washington"
+  ],
+  "away_score": 90,
+  "away_ftm": 19,
+  "away_fta": 27,
+  "away_fouls": 20,
+  "home_score": 103,
+  "home_ftm": 24,
+  "home_fta": 29,
+  "home_fouls": 26
+ },
+ "401909911": {
+  "date": "2026-11-02",
+  "name": "Washington Wizards at Orlando Magic",
+  "officials": [
+   "James Williams",
+   "Suyash Mehta",
+   "Ashley Moyer-Gleich"
+  ],
+  "away_score": 103,
+  "away_ftm": 14,
+  "away_fta": 18,
+  "away_fouls": 17,
+  "home_score": 94,
+  "home_ftm": 9,
+  "home_fta": 10,
+  "home_fouls": 19
+ },
+ "401909912": {
+  "date": "2026-11-02",
+  "name": "Chicago Bulls at Philadelphia 76ers",
+  "officials": [
+   "Eric Lewis",
+   "Leon Wood",
+   "Mitchell Ervin"
+  ],
+  "away_score": 107,
+  "away_ftm": 21,
+  "away_fta": 32,
+  "away_fouls": 20,
+  "home_score": 126,
+  "home_ftm": 19,
+  "home_fta": 27,
+  "home_fouls": 23
+ },
+ "401909913": {
+  "date": "2026-11-02",
+  "name": "Sacramento Kings at Dallas Mavericks",
+  "officials": [
+   "Scott Foster",
+   "Ray Acosta",
+   "Evan Scott"
+  ],
+  "away_score": 115,
+  "away_ftm": 10,
+  "away_fta": 15,
+  "away_fouls": 24,
+  "home_score": 100,
+  "home_ftm": 29,
+  "home_fta": 35,
+  "home_fouls": 15
+ },
+ "401909914": {
+  "date": "2026-11-02",
+  "name": "New Orleans Pelicans at Memphis Grizzlies",
+  "officials": [
+   "Ed Malloy",
+   "Tony Brothers",
+   " Italo Araujo"
+  ],
+  "away_score": 135,
+  "away_ftm": 25,
+  "away_fta": 30,
+  "away_fouls": 21,
+  "home_score": 134,
+  "home_ftm": 22,
+  "home_fta": 27,
+  "home_fouls": 25
+ },
+ "401909915": {
+  "date": "2026-11-02",
+  "name": "Milwaukee Bucks at Minnesota Timberwolves",
+  "officials": [
+   "Kevin Scott",
+   "Brett Nansel",
+   "John Butler"
+  ],
+  "away_score": 100,
+  "away_ftm": 9,
+  "away_fta": 12,
+  "away_fouls": 21,
+  "home_score": 112,
+  "home_ftm": 14,
+  "home_fta": 26,
+  "home_fouls": 15
+ },
+ "401909916": {
+  "date": "2026-11-02",
+  "name": "Boston Celtics at Houston Rockets",
+  "officials": [
+   "Courtney Kirkland",
+   "Eric Dalen",
+   "Matt Kallio"
+  ],
+  "away_score": 93,
+  "away_ftm": 17,
+  "away_fta": 20,
+  "away_fouls": 19,
+  "home_score": 109,
+  "home_ftm": 9,
+  "home_fta": 13,
+  "home_fouls": 22
+ },
+ "401909917": {
+  "date": "2026-11-02",
+  "name": "Utah Jazz at San Antonio Spurs",
+  "officials": [
+   "Mark Lindsay",
+   "Aaron Smith",
+   "Sha'Rae Mitchell"
+  ],
+  "away_score": 97,
+  "away_ftm": 17,
+  "away_fta": 22,
+  "away_fouls": 17,
+  "home_score": 119,
+  "home_ftm": 24,
+  "home_fta": 30,
+  "home_fouls": 23
+ },
+ "401909918": {
+  "date": "2026-11-02",
+  "name": "Portland Trail Blazers at Denver Nuggets",
+  "officials": [
+   "Brent Barnaky",
+   "John Goble",
+   "Intae Hwang"
+  ],
+  "away_score": 118,
+  "away_ftm": 17,
+  "away_fta": 21,
+  "away_fouls": 25,
+  "home_score": 110,
+  "home_ftm": 29,
+  "home_fta": 34,
+  "home_fouls": 20
+ },
+ "401909919": {
+  "date": "2026-11-02",
+  "name": "Phoenix Suns at Golden State Warriors",
+  "officials": [
+   "Sean Wright",
+   "Kevin Cutler",
+   "J.T. Orr"
+  ],
+  "away_score": 113,
+  "away_ftm": 22,
+  "away_fta": 30,
+  "away_fouls": 29,
+  "home_score": 116,
+  "home_ftm": 31,
+  "home_fta": 37,
+  "home_fouls": 23
+ },
+ "401909920": {
+  "date": "2026-11-02",
+  "name": "Toronto Raptors at LA Clippers",
+  "officials": [
+   "Josh Tiven",
+   "Jason Goldenberg",
+   "Chelisa Painter"
+  ],
+  "away_score": 125,
+  "away_ftm": 31,
+  "away_fta": 48,
+  "away_fouls": 26,
+  "home_score": 118,
+  "home_ftm": 21,
+  "home_fta": 27,
+  "home_fouls": 34
+ },
+ "401909921": {
+  "date": "2026-11-02",
+  "name": "Miami Heat at Los Angeles Lakers",
+  "officials": [
+   "Jacyn Goble",
+   "Nick Buchert",
+   "Jenna Reneau"
+  ],
+  "away_score": 117,
+  "away_ftm": 25,
+  "away_fta": 35,
+  "away_fouls": 23,
+  "home_score": 138,
+  "home_ftm": 17,
+  "home_fta": 24,
+  "home_fouls": 28
+ }
+}

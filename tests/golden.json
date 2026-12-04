@@ -1,0 +1,36 @@
+{
+ "fixtures": [
+  [
+   "Phoenix Suns",
+   "Golden State Warriors",
+   "2026-11-02"
+  ],
+  [
+   "Los Angeles Clippers",
+   "Phoenix Suns",
+   "2026-11-02"
+  ],
+  [
+   "Oklahoma City Thunder",
+   "Cleveland Cavaliers",
+   "2026-11-02"
+  ]
+ ],
+ "baseline": {
+  "Phoenix Suns|Golden State Warriors": {
+   "margin": 5.4,
+   "p": 0.649,
+   "total": 226
+  },
+  "Los Angeles Clippers|Phoenix Suns": {
+   "margin": 2.6,
+   "p": 0.573,
+   "total": 222
+  },
+  "Oklahoma City Thunder|Cleveland Cavaliers": {
+   "margin": -0.6,
+   "p": 0.484,
+   "total": 232
+  }
+ }
+}
