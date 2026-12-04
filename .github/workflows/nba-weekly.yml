@@ -32,12 +32,18 @@ jobs:
         run: |
           python nba_daily_report.py --backtest 2>&1 | tee backtest_run.log
 
+      - name: Auto-calibrate (训练闭环: 回测→校准→调教模型)
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python nba_calibrate.py 2>&1 | tee calibrate_run.log
+
       - name: Auto-commit backtest report
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-          git add nba_backtest_report.md backtest_run.log 2>/dev/null
+          git add nba_backtest_report.md backtest_run.log nba_calibration.json calibrate_run.log 2>/dev/null
           git diff --cached --quiet || git commit -m "weekly backtest: $(date -u +%Y-%m-%d)"
           git push --force
 

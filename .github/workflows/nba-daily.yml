@@ -44,6 +44,12 @@ jobs:
           # nba_volume_bridge 自动从 GitHub API 拉取 nba-volume 仓库的预测市场数据
           python nba_daily_report.py --predict 2>&1 | tee daily_run.log
 
+      - name: Auto-calibrate (训练闭环: 进化→校准→调教模型)
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python nba_calibrate.py 2>&1 | tee calibrate_run.log
+
       - name: Auto-commit state files
         run: |
           git config --global user.name "github-actions[bot]"
@@ -59,7 +65,9 @@ jobs:
             nba_gate_rerun.json \
             nba_line_watch_log.json \
             nba_line_watch_state.json \
-            daily_run.log 2>/dev/null
+            nba_calibration.json \
+            daily_run.log \
+            calibrate_run.log 2>/dev/null
           git diff --cached --quiet || git commit -m "daily evolve: $(date -u +%Y-%m-%d)"
           git push --force
 

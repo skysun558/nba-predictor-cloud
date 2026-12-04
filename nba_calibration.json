@@ -1,0 +1,92 @@
+{
+  "asof": "2026-12-04 19:19",
+  "n_total": 105,
+  "n_hits": 75,
+  "hit_rate": 0.714,
+  "sigma_measured": 8.59,
+  "sigma_model": 14.0,
+  "sigma_adjusted": 14.0,
+  "confidence_buckets": {
+    "50%-60%": {
+      "model_prob": 0.5,
+      "actual_rate": 0.702,
+      "n": 57,
+      "calibration_factor": 1.404
+    },
+    "60%-70%": {
+      "model_prob": 0.6,
+      "actual_rate": 0.55,
+      "n": 20,
+      "calibration_factor": 0.917
+    },
+    "70%-80%": {
+      "model_prob": 0.7,
+      "actual_rate": 0.75,
+      "n": 12,
+      "calibration_factor": 1.071
+    },
+    "80%-90%": {
+      "model_prob": 0.8,
+      "actual_rate": 0.933,
+      "n": 15,
+      "calibration_factor": 1.167
+    },
+    "90%-100%": {
+      "model_prob": 0.9,
+      "actual_rate": 1.0,
+      "n": 1,
+      "calibration_factor": 1.111
+    }
+  },
+  "signal_tuning": {
+    "fade_home": {
+      "hit": 14,
+      "n": 24,
+      "rate": 0.583,
+      "weight": 1.0
+    },
+    "neutral": {
+      "hit": 39,
+      "n": 53,
+      "rate": 0.736,
+      "weight": 1.13
+    },
+    "fade": {
+      "hit": 10,
+      "n": 18,
+      "rate": 0.556,
+      "weight": 1.0
+    }
+  },
+  "market_divergence": {
+    "div_0": {
+      "hit": 54,
+      "n": 74,
+      "rate": 0.73
+    },
+    "div_1": {
+      "hit": 13,
+      "n": 18,
+      "rate": 0.722
+    },
+    "div_2": {
+      "hit": 3,
+      "n": 6,
+      "rate": 0.5
+    },
+    "div_3": {
+      "hit": 0,
+      "n": 2,
+      "rate": 0.0
+    }
+  },
+  "poly_signal_weight": 1.0,
+  "clv_feedback": {
+    "direction_weight": 1.2
+  },
+  "poly_signal_detail": {
+    "games": 98,
+    "agree": 35,
+    "rate": 0.357
+  }
+}

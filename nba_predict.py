@@ -88,6 +88,54 @@ DATASETS = {
     "hf_ats_2026_27.csv":  ("minmaxxxer/nba-odds-2026-27",              "nba_2026_27_odds.csv"),
 }
 
+# ---------------------------------------------------------------- 校准参数 (训练闭环)
+CALIB_FILE = os.path.join(BASE, "nba_calibration.json")
+_calib_cache = None
+
+
+def load_calibration():
+    """读 nba_calibration.json (校准引擎自动生成)"""
+    global _calib_cache
+    if _calib_cache is not None:
+        return _calib_cache
+    try:
+        with open(CALIB_FILE, encoding="utf-8") as f:
+            _calib_cache = json.load(f)
+    except Exception:
+        _calib_cache = {}
+    return _calib_cache
+
+
+def _apply_calibration(p_home_pct: float) -> float:
+    """按置信度分桶用校准因子修正概率 (训练闭环)。
+
+    校准因子 = 实际命中率 / 模型预测概率。
+    >1 = 模型低估 (上调), <1 = 模型高估 (下调)。
+    """
+    calib = load_calibration()
+    buckets = calib.get("confidence_buckets", {})
+    if not buckets:
+        return p_home_pct
+    # 找最匹配的桶
+    p = p_home_pct / 100.0
+    best_key = None
+    best_diff = 1.0
+    for key in buckets:
+        model_prob = buckets[key].get("model_prob", 0.5)
+        diff = abs(model_prob - p)
+        if diff < best_diff:
+            best_diff = diff
+            best_key = key
+    if best_key is None:
+        return p_home_pct
+    factor = buckets[best_key].get("calibration_factor", 1.0)
+    if not (0.5 <= factor <= 2.0):  # 安全边界
+        return p_home_pct
+    calibrated = p * factor
+    # 截断到 [1, 99]
+    return max(1.0, min(99.0, calibrated * 100))
+
+
 TEAM_CN = {
     "Atlanta Hawks": "亚特兰大老鹰", "Boston Celtics": "波士顿凯尔特人",
     "Brooklyn Nets": "布鲁克林篮网", "Charlotte Hornets": "夏洛特黄蜂",
@@ -5233,13 +5281,17 @@ def main():
                 r = predict(away, home, model, inj, rest, gdate, inj_audit)
                 fmt_game(away, home, r)  # 2026-11-05 评审: 修复双重预测(原实现 predict 与 predict_decompose 各跑一次)
             pick_results.append((away, home, r))
+            # 校准修正 (训练闭环): 读 nba_calibration.json, 按置信度分桶修正概率
+            p_raw = r["p"] * 100
+            p_cal = _apply_calibration(p_raw)
             e_entry = {"logged": datetime.datetime.now().isoformat(timespec="seconds"),
                         "model_version": MODEL_VERSION,
                         "game_date": str(gdate),
                         "away": away, "home": home,
                        "margin": round(r["margin"], 1),
-                       "p_home": round(r["p"] * 100, 1),
-                        "total": round(r["total"]) if r["total"] else None}
+                       "p_home": round(p_cal, 1),  # 校准后概率
+                       "p_home_raw": round(p_raw, 1),  # 原始概率 (供校准回归)
+                       "total": round(r["total"]) if r["total"] else None}
             # P1 线移审计入账 (解冻前 lm_applied 恒 False; 数值=解冻后将采用的修正量,
             # 供解冻后同场 A/B 复盘)
             if r.get("lm_margin_adj"):
