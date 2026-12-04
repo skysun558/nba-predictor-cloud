@@ -57,7 +57,7 @@ def generate(date_et, analyzed, evo_text="", bpi=None) -> str:
             fp = fused["fused"]
             srcs = fused.get("sources", {})
             ws = fused.get("weights", {})
-            src_names = {"jc": "竞彩", "dk": "DK", "poly": "预测市场"}
+            src_names = {"jc": "竞彩", "dk": "DraftKings", "poly": "预测市场"}
             dirs = [v >= 0.5 for v in srcs.values()]
             if len(dirs) >= 2 and len(set(dirs)) == 1:
                 consensus = "三源同向" if len(dirs) == 3 else "双源同向"
@@ -277,19 +277,19 @@ body {{
 <body>
 <div class="container">
   <div class="header">
-    <h1>NBA PREDICTION BRIEF</h1>
+    <h1>NBA 预测简报</h1>
     <div class="sub">北京 {bj} · 模型 v1.0 + 训练闭环校准 + σ动态化 + 多源融合</div>
   </div>
   <div class="stats-bar">
     <div class="stat"><div class="num">{len(analyzed)}</div><div class="label">预测场次</div></div>
     <div class="stat"><div class="num">σ动态</div><div class="label">11/13/16</div></div>
-    <div class="stat"><div class="num">3源</div><div class="label">竞彩+DK+预测市场</div></div>
+    <div class="stat"><div class="num">3源</div><div class="label">竞彩+DraftKings+预测市场</div></div>
     <div class="stat"><div class="num">训练闭环</div><div class="label">每日进化</div></div>
   </div>
   {best_html}
   {''.join(game_cards)}
   <div class="footer">
-    预测仅供研究参考，不构成投注建议 · 自动生成 · 数据源: HF+ESPN+balldontlie+500网+预测市场
+    预测仅供研究参考，不构成投注建议 · 自动生成 · 数据源: 历史数据集+ESPN+balldontlie+500网+预测市场
   </div>
 </div>
 </body>
