@@ -5284,6 +5284,34 @@ def main():
             # 校准修正 (训练闭环): 读 nba_calibration.json, 按置信度分桶修正概率
             p_raw = r["p"] * 100
             p_cal = _apply_calibration(p_raw)
+            # 预测比分: total + margin → 主客得分
+            _total = r.get("total") or 230
+            _margin = r["margin"]
+            _home_score = round((_total + _margin) / 2)
+            _away_score = round((_total - _margin) / 2)
+            # 信心程度: 按分差绝对值分桶 (大分差=高置信, 小分差=低置信)
+            _abs_margin = abs(_margin)
+            if _abs_margin >= 10:
+                _confidence = "高"   # 大分差, σ 实际更小
+                _conf_sigma = 11.0
+            elif _abs_margin >= 5:
+                _confidence = "中"
+                _conf_sigma = 13.0
+            else:
+                _confidence = "低"   # 均势场, σ 大, 方向难判
+                _conf_sigma = 16.0
+            # 盘口差值: 模型 margin vs 市场让分线
+            _line_cmp = None
+            try:
+                _line = espn_odds_for(away, home, str(gdate))
+                if _line:
+                    _mkt_spread = _line[0]
+                    _line_cmp = {"market_spread": round(_mkt_spread, 1),
+                                "model_margin": round(_margin, 1),
+                                "delta": round(_margin - (-_mkt_spread), 1),
+                                "provider": _line[2]}
+            except Exception:
+                pass
             e_entry = {"logged": datetime.datetime.now().isoformat(timespec="seconds"),
                         "model_version": MODEL_VERSION,
                         "game_date": str(gdate),
@@ -5291,7 +5319,11 @@ def main():
                        "margin": round(r["margin"], 1),
                        "p_home": round(p_cal, 1),  # 校准后概率
                        "p_home_raw": round(p_raw, 1),  # 原始概率 (供校准回归)
-                       "total": round(r["total"]) if r["total"] else None}
+                       "total": round(r["total"]) if r["total"] else None,
+                       # 新增三字段
+                       "home_score": _home_score, "away_score": _away_score,
+                       "confidence": _confidence, "conf_sigma": _conf_sigma,
+                       "line_cmp": _line_cmp}
             # P1 线移审计入账 (解冻前 lm_applied 恒 False; 数值=解冻后将采用的修正量,
             # 供解冻后同场 A/B 复盘)
             if r.get("lm_margin_adj"):
