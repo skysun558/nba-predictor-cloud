@@ -66,6 +66,9 @@ jobs:
             nba_line_watch_log.json \
             nba_line_watch_state.json \
             nba_calibration.json \
+            nba_report_*.md \
+            nba_report_*.html \
+            nba_report_*_card.html \
             daily_run.log \
             calibrate_run.log 2>/dev/null
           git diff --cached --quiet || git commit -m "daily evolve: $(date -u +%Y-%m-%d)"
@@ -81,11 +84,11 @@ jobs:
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
         run: |
           REPORT=$(ls -t nba_report_*.md 2>/dev/null | head -1)
-          HTML_REPORT=$(ls -t nba_report_*.html 2>/dev/null | head -1)
+          CARD_HTML=$(ls -t nba_report_*_card.html 2>/dev/null | head -1)
           if [ -n "$REPORT" ] && [ -n "$SMTP_HOST" ]; then
             SUBJECT="NBA 每日简报 $(date -u +%Y-%m-%d)"
-            if [ -n "$HTML_REPORT" ]; then
-              python send_email.py --subject "$SUBJECT" --body-file "$REPORT" --html-file "$HTML_REPORT"
+            if [ -n "$CARD_HTML" ]; then
+              python send_email.py --subject "$SUBJECT" --body-file "$REPORT" --html-file "$CARD_HTML"
             else
               python send_email.py --subject "$SUBJECT" --body-file "$REPORT"
             fi
