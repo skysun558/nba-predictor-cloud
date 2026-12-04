@@ -44,7 +44,7 @@ jobs:
           # nba_volume_bridge 自动从 GitHub API 拉取 nba-volume 仓库的预测市场数据
           python nba_daily_report.py --predict 2>&1 | tee daily_run.log
 
-      - name: Auto-calibrate (训练闭环: 进化→校准→调教模型)
+      - name: Auto-calibrate (training loop)
         env:
           PYTHONUTF8: '1'
         run: |
