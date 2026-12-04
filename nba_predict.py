@@ -4196,10 +4196,19 @@ def predict(away, home, model, inj=None, rest=None, date=None, inj_audit=None):
         if lm_applied:
             margin += lm_margin_adj
 
-    p = phi(margin / model["sd"])
+    # P0: σ 动态化 — 按分差绝对值分桶（大分差σ小更准, 均势场σ大更诚实）
+    abs_margin = abs(margin)
+    if abs_margin >= 10:
+        sd_dyn = 11.0   # 大分差: 模型更确定, σ 收紧
+    elif abs_margin >= 5:
+        sd_dyn = 13.0   # 中分差
+    else:
+        sd_dyn = 16.0  # 均势场: 方向难判, σ 放宽
+    p = phi(margin / sd_dyn)
     total = model["mu"] + model["o"][away] + model["o"][home] + model["d"][away] + model["d"][home]
     return {"margin": margin, "p": p, "total": total, "rest_adj": rest_adj,
             "rest_desc": rest_desc, "ia": ia, "ih": ih,
+            "sd_dynamic": sd_dyn, "sd_model": model["sd"],
             "roster_adj": roster_adj, "roster_desc": roster_desc,
             "roster_home": r_h, "roster_away": r_a,
             "travel_adj": travel_adj, "travel_desc": travel_desc,
@@ -5312,6 +5321,13 @@ def main():
                                 "provider": _line[2]}
             except Exception:
                 pass
+            # P1: 多源赔率融合 (竞彩+DK+预测市场)
+            _fused = None
+            try:
+                from nba_odds_fusion import fuse_prob
+                _fused = fuse_prob(str(gdate), home, away)
+            except Exception:
+                pass
             e_entry = {"logged": datetime.datetime.now().isoformat(timespec="seconds"),
                         "model_version": MODEL_VERSION,
                         "game_date": str(gdate),
@@ -5323,7 +5339,9 @@ def main():
                        # 新增三字段
                        "home_score": _home_score, "away_score": _away_score,
                        "confidence": _confidence, "conf_sigma": _conf_sigma,
-                       "line_cmp": _line_cmp}
+                       "line_cmp": _line_cmp,
+                       "sd_dynamic": r.get("sd_dynamic"),
+                       "fused_prob": _fused}  # P1: 多源融合概率
             # P1 线移审计入账 (解冻前 lm_applied 恒 False; 数值=解冻后将采用的修正量,
             # 供解冻后同场 A/B 复盘)
             if r.get("lm_margin_adj"):
