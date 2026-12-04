@@ -702,11 +702,14 @@ def generate_visual_card(date_et, analyzed):
         except Exception:
             pass
 
+        _t = total if isinstance(total, (int, float)) else 230
+        _as = round((_t - margin) / 2)
+        _hs = round((_t + margin) / 2)
         best_html = f"""
   <h3>最优选择</h3>
   <p><strong>{away_cn} @ {home_cn}</strong> → 推荐 <strong>{fav}</strong></p>
   <p>【方向】{fav} 胜率 {max(p_home, p_away):.0f}%</p>
-  <p>【幅度】预测让分 {margin:+.1f}｜预测比分 {away_cn} {round((total if isinstance(total,(int,float)) else 230 - margin)/2)}:{round((total if isinstance(total,(int,float)) else 230 + margin)/2)} {home_cn}</p>
+  <p>【幅度】预测让分 {margin:+.1f}｜预测比分 {away_cn} {_as}:{_hs} {home_cn}</p>
   <p>【信心】{'高' if abs(margin)>=10 else '中' if abs(margin)>=5 else '低'}</p>
   <p>【多源共识】{fused_s if best.get('fused_prob') else '待接入'}</p>
   <p>理由：{reason_text}</p>
