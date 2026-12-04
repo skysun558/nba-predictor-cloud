@@ -32,7 +32,7 @@ jobs:
         run: |
           python nba_daily_report.py --backtest 2>&1 | tee backtest_run.log
 
-      - name: Auto-calibrate (训练闭环: 回测→校准→调教模型)
+      - name: Auto-calibrate (training loop)
         env:
           PYTHONUTF8: '1'
         run: |
