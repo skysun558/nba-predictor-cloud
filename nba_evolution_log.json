@@ -26,7 +26,7 @@
   },
   "daily": [],
   "fade_monitor": {
-    "asof": "2026-12-04 12:49",
+    "asof": "2026-12-04 12:58",
     "fade": {
       "n": 18,
       "hit": 10,
@@ -146,7 +146,7 @@
     "disagree": 2
   },
   "stats": {
-    "asof": "2026-12-04 12:49",
+    "asof": "2026-12-04 12:58",
     "scored": 105,
     "hit": 75,
     "rate": 0.714,
@@ -163,7 +163,7 @@
   },
   "clv_shadow": {
     "spread_avg": -0.049,
-    "ml_avg": 0.0001,
+    "ml_avg": -0.0,
     "n": 127
   },
   "external_audits": [
@@ -208,7 +208,7 @@
     "n": 10,
     "spread_avg": 3.0,
     "total_avg": null,
-    "ml_avg": 0.0003
+    "ml_avg": -0.0002
   },
   "post_thaw_candidates": [
     {
