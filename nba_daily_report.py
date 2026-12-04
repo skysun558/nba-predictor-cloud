@@ -548,7 +548,12 @@ def enrich(games, ledger_day, rows, rec26, injuries, sigma, inj_audit=None, espn
                     "roster_txt": roster_txt,
                     "dk_open": eo.get("open_spread"), "dk_cur": eo.get("spread"),
                     "home_rec": f"{hw}胜{hl}负 净胜{hd:+d}", "away_rec": f"{aw}胜{al}负 净胜{ad:+d}",
-                    "h2h": hw2})
+                    "h2h": hw2,
+                    # 四维度字段
+                    "home_score": rec.get("home_score"), "away_score": rec.get("away_score"),
+                    "confidence": rec.get("confidence"), "sd_dynamic": rec.get("sd_dynamic"),
+                    "fused_prob": rec.get("fused_prob"),
+                    "conf_sigma": rec.get("conf_sigma")})
     return out
 
 
@@ -594,22 +599,46 @@ def generate_visual_card(date_et, analyzed):
     # 排序: 按置信分降序
     sorted_games = sorted(analyzed, key=lambda x: -x.get("conf_score", 0) if isinstance(x.get("conf_score"), (int, float)) else 0)
 
-    # 表格行
+    # 表格行（四维度）
     rows_html = []
     for x in sorted_games:
         away_cn = x.get("away_cn", x.get("away", ""))
         home_cn = x.get("home_cn", x.get("home", ""))
-        p_home = x.get("p_home", 50)
+        p_home = x.get("p_home", 50) or 50
         p_away = 100 - p_home
-        margin = x.get("margin", 0)
-        total = x.get("total", "~230")
-        stars = x.get("stars", "")
+        margin = x.get("margin", 0) or 0
+        total = x.get("pred_total") or x.get("mkt_total") or "—"
+        # 预测比分
+        t = total if isinstance(total, (int, float)) else 230
+        hs = round((t + margin) / 2)
+        as_ = round((t - margin) / 2)
+        # 信心
+        abs_m = abs(margin)
+        if abs_m >= 10: conf = "高"
+        elif abs_m >= 5: conf = "中"
+        else: conf = "低"
+        # 多源共识
+        fused = x.get("fused_prob")
+        if fused:
+            consensus = "三源同向" if len(fused.get("sources", {})) == 3 else "双源"
+            for v in fused.get("sources", {}).values():
+                if v < 0.5:
+                    pass
+            dirs = [v >= 0.5 for v in fused.get("sources", {}).values()]
+            if len(dirs) >= 2 and len(set(dirs)) == 1:
+                consensus = "三源同向" if len(dirs) == 3 else "双源同向"
+            else:
+                consensus = "源间分歧"
+            fused_s = f"{fused['fused']:.0%}"
+        else:
+            consensus = "待接入"
+            fused_s = "—"
         rows_html.append(
             f"<tr><td>{away_cn} @ {home_cn}</td>"
-            f"<td>主{p_home:.0f}% / 客{p_away:.0f}%</td>"
+            f"<td>{away_cn} {as_}:{hs} {home_cn}</td>"
             f"<td>{margin:+.1f}</td>"
-            f"<td>{total}</td>"
-            f"<td>{stars}</td></tr>"
+            f"<td>{conf}</td>"
+            f"<td>{fused_s}（{consensus}）</td></tr>"
         )
 
     # 最优选择: 置信分最高的一场
@@ -675,8 +704,12 @@ def generate_visual_card(date_et, analyzed):
 
         best_html = f"""
   <h3>最优选择</h3>
-  <p><strong>{away_cn} @ {home_cn}</strong> → 推荐 <strong>{fav}</strong>（校准后胜率 {max(p_home, p_away):.0f}%，{stars}）</p>
-  <p>预测让分 {margin:+.1f} | 理由：{reason_text}</p>
+  <p><strong>{away_cn} @ {home_cn}</strong> → 推荐 <strong>{fav}</strong></p>
+  <p>【方向】{fav} 胜率 {max(p_home, p_away):.0f}%</p>
+  <p>【幅度】预测让分 {margin:+.1f}｜预测比分 {away_cn} {round((total if isinstance(total,(int,float)) else 230 - margin)/2)}:{round((total if isinstance(total,(int,float)) else 230 + margin)/2)} {home_cn}</p>
+  <p>【信心】{'高' if abs(margin)>=10 else '中' if abs(margin)>=5 else '低'}</p>
+  <p>【多源共识】{fused_s if best.get('fused_prob') else '待接入'}</p>
+  <p>理由：{reason_text}</p>
   {pool_html}
 """
 
@@ -728,7 +761,7 @@ body {{ margin: 0; padding: 24px; background: var(--vc-page); }}
   <h2>NBA 预测简报 · 北京 {bj}</h2>
   <p>模型 v1.0 + 训练闭环校准</p>
   <table>
-    <tr><th>对阵</th><th>胜率(主/客)</th><th>预测让分</th><th>预测总分</th><th>星级</th></tr>
+    <tr><th>对阵</th><th>预测比分</th><th>让分</th><th>信心</th><th>多源共识</th></tr>
     {''.join(rows_html)}
   </table>
   {best_html}
@@ -782,76 +815,117 @@ def build_report(date_et, rows_analyzed, evo_text, injuries, bpi=None):
                  f'| {x["away_cn"]} {x["h2h"][0][0]}-{x["h2h"][0][1]} {x["home_cn"]} | {rec_direction(x)} {x["stars"]} |')
     L.append("")
 
-    # ---- ② 逐场简析
-    L.append("## ② 逐场优劣势简析\n")
+    # ---- ② 逐场简析（四维度：方向+幅度+信心+多源共识）
+    L.append("## ② 逐场简析（四维度）\n")
     for x in sorted(rows_analyzed, key=lambda r: r["num"]):
-        div_txt = ""
-        if x["div"] is not None:
-            if x["div"] <= -3:
-                div_txt = f"模型比机构更看好{x['away_cn']} {abs(x['div']):.1f} 分（看低{x['home_cn']}盘口，回测最强信号）"
-            elif x["div"] >= 3:
-                div_txt = f"模型比机构更看好{x['home_cn']} {abs(x['div']):.1f} 分（看高方向，需打折）"
+        # ---- 维度1: 方向 ----
+        p_home = x.get("p_home", 50) or 50
+        p_away = 100 - p_home
+        if p_home >= 65:
+            direction = f"主队 {x['home_cn']}（{p_home:.0f}%）"
+        elif p_away >= 65:
+            direction = f"客队 {x['away_cn']}（{p_away:.0f}%）"
+        elif p_home >= 55:
+            direction = f"主队 {x['home_cn']} 偏热（{p_home:.0f}%）"
+        elif p_away >= 55:
+            direction = f"客队 {x['away_cn']} 偏热（{p_away:.0f}%）"
+        else:
+            direction = f"均势（主{p_home:.0f}% / 客{p_away:.0f}%）"
+
+        # ---- 维度2: 幅度 ----
+        margin = x.get("margin", 0) or 0
+        total = x.get("pred_total") or x.get("mkt_total") or "—"
+        hs = x.get("home_score")
+        as_ = x.get("away_score")
+        if hs is not None and as_ is not None:
+            score_s = f"预测比分 {x['away_cn']} {as_} : {hs} {x['home_cn']}"
+        else:
+            # 从 margin+total 推算
+            t = total if isinstance(total, (int, float)) else 230
+            m = margin
+            _hs = round((t + m) / 2)
+            _as = round((t - m) / 2)
+            score_s = f"预测比分 {x['away_cn']} {_as} : {_hs} {x['home_cn']}"
+        margin_s = f"预测让分 {x['away_cn']}{'赢' if margin < 0 else '输'} {abs(margin):.1f} 分"
+
+        # ---- 维度3: 信心 ----
+        conf = x.get("confidence")
+        sd_dyn = x.get("sd_dynamic")
+        if conf == "高":
+            conf_s = f"信心 高（σ={sd_dyn or 11:.0f}，大分差方向明确）"
+        elif conf == "中":
+            conf_s = f"信心 中（σ={sd_dyn or 13:.0f}，方向较明确）"
+        elif conf == "低":
+            conf_s = f"信心 低（σ={sd_dyn or 16:.0f}，均势场方向模糊）"
+        else:
+            abs_m = abs(margin)
+            if abs_m >= 10:
+                conf_s = f"信心 高（σ=11，大分差方向明确）"
+            elif abs_m >= 5:
+                conf_s = f"信心 中（σ=13，方向较明确）"
             else:
-                div_txt = "模型与机构定价基本一致"
-        edge_txt = ""
-        if x["edge"] <= -0.08 and x["sig"] != "fade":
-            fav = x["home_cn"] if x["p_fair_home"] > x["p_home"] else x["away_cn"]
-            edge_txt = f"模型与机构对{fav}的定价严重相反，属于博冷候选"
-        elif x["edge"] >= 0.08:
-            fav = x["home_cn"] if x["p_home"] > x["p_fair_home"] else x["away_cn"]
-            edge_txt = f"赔率低估{fav}，有超额价值"
-        h2hw, h2hd = x["h2h"]
+                conf_s = f"信心 低（σ=16，均势场方向模糊）"
+
+        # ---- 维度4: 多源共识 ----
+        fused = x.get("fused_prob")
+        if fused:
+            fp = fused["fused"]
+            srcs = fused.get("sources", {})
+            ws = fused.get("weights", {})
+            src_names = {"jc": "竞彩", "dk": "DK", "poly": "预测市场"}
+            src_parts = [f"{src_names.get(k,k)} {v:.0%}" for k, v in srcs.items()]
+            w_parts = [f"{src_names.get(k,k)} {v:.0%}" for k, v in ws.items()]
+            consensus = "共识" if len(srcs) >= 2 else "单源"
+            # 三源方向一致性
+            if len(srcs) >= 2:
+                dirs = [v >= 0.5 for v in srcs.values()]
+                if len(set(dirs)) == 1:
+                    consensus = "三源同向（强共识）" if len(srcs) == 3 else "双源同向"
+                else:
+                    consensus = "源间分歧（谨慎）"
+            fused_s = f"多源共识 {consensus}（融合主胜 {fp:.0%}｜{' '.join(src_parts)}｜权重 {' '.join(w_parts)}）"
+        else:
+            fused_s = "多源共识 待接入（下次入账填充）"
+
+        # ---- 汇总输出 ----
         L.append(f'**{x["num"]} {x["away_cn"]} @ {x["home_cn"]}**（开球 {x["time"]}）')
+        L.append(f'- 【方向】{direction}')
+        L.append(f'- 【幅度】{margin_s}｜{score_s}')
+        L.append(f'- 【信心】{conf_s}')
+        L.append(f'- 【多源共识】{fused_s}')
+        # 补充信息
+        h2hw, h2hd = x["h2h"]
         L.append(f'- 近况：{x["away_en"]} {x["away_rec"]}；{x["home_en"]} {x["home_rec"]}')
         L.append(f'- 近两季交手：{x["away_en"]} {h2hw[0]} 胜 - {x["home_en"]} {h2hw[1]} 胜'
-                 + (f"（最近：{'；'.join(h2hd)}）" if h2hd else "（近两季无交手）"))
+                 + (f"（最近：{'；'.join(h2hd)}）" if h2hd else ""))
         L.append(f'- 伤停/赛程：{x["inj_txt"]}')
         if x.get("roster_txt"):
             L.append(f'- {x["roster_txt"]}')
+        # 盘口 + 线移
         line_s = f'让分线 {x["home_cn"]} {"-" if x["line_home"] < 0 else "+"}{abs(x["line_home"])}，' \
             if x["line_home"] is not None else ""
-        # 收盘线跟踪: DK 开盘 → 当前 (盘口移动方向有信息量)
-        # 2026-11-04 吸收自外部项目体检(展示层, 不进模型): 线移方向 vs 模型分歧方向对照
-        # div>0 = 模型更看好主队; DK 线移向主队 = dmv<0; 同向即市场朝模型方向收敛
         move_s = ""
         if x.get("dk_open") is not None and x.get("dk_cur") is not None:
             dmv = x["dk_cur"] - x["dk_open"]
             if abs(dmv) >= 0.5:
-                direction = "线向主队移动(市场更看好主队)" if dmv < 0 else "线向客队移动(市场更看好客队)"
-                align = ""
-                if x.get("div") is not None and abs(x["div"]) >= 1.0:
-                    if (dmv < 0) == (x["div"] > 0):
-                        align = "，市场朝模型方向收敛"
-                    else:
-                        align = "，市场反向偏离模型"
-                move_s = f'；DK 开盘 {x["dk_open"]:+.1f} → 当前 {x["dk_cur"]:+.1f}（{direction}{align}）'
+                direction_m = "线向主队移动" if dmv < 0 else "线向客队移动"
+                move_s = f'；DK 开盘 {x["dk_open"]:+.1f} → 当前 {x["dk_cur"]:+.1f}（{direction_m}）'
             else:
                 move_s = f'；DK 开盘 {x["dk_open"]:+.1f} → 当前 {x["dk_cur"]:+.1f}（无明显移动）'
         tot_s = f'预设总分 {x["total"]}' if x.get("total") else ""
-        if x.get("total") and x.get("pred_total"):
-            p_over = norm_cdf((x["pred_total"] - x["total"]) / 18.0)
-            tot_s += f'（模型 P(大分)={p_over:.0%}, σ=18 校准）'
-        L.append(f'- 盘口：{line_s}{tot_s}{move_s}；模型预测 {x["away_cn"]}{"赢" if x["margin"] < 0 else "输"}'
-                 f' {abs(x["margin"]):.1f} 分')
-        bpi_line = bpi_note(x, bpi)
-        if bpi_line:
-            L.append(bpi_line)
-        # 预测市场信号（nba-volume: Kalshi/Polymarket 成交量 + 隐含胜率）
-        if vol_data:
-            _ds = x.get("date_et", bt)
-            _vf = volume_features_for_game(x["away_en"], x["home_en"], _ds, vol_data)
-            _vs = format_volume_signal(_vf, x["away_en"], x["home_en"])
-            if _vs:
-                # 模型 vs 预测市场分歧
-                _div_note = ""
-                if _vf and _vf.get("poly_home_prob") is not None:
-                    _pm = _vf["poly_home_prob"]
-                    _md = x["p_home"]
-                    if abs(_pm - _md) >= 0.08:
-                        _fav = "主队" if _pm > _md else "客队"
-                        _div_note = f"（模型{_md:.0%} vs 预测市场{_pm:.0%}，分歧{abs(_pm-_md):.0%}）"
-                L.append(f'- 预测市场：{_vs}{_div_note}')
-        L.append(f'- 定价：{div_txt}。{edge_txt}\n')
+        L.append(f'- 盘口：{line_s}{tot_s}{move_s}')
+        # 定价分歧
+        div_txt = ""
+        if x["div"] is not None:
+            if x["div"] <= -3:
+                div_txt = f"模型比机构更看好{x['away_cn']} {abs(x['div']):.1f} 分（看低热门，强信号）"
+            elif x["div"] >= 3:
+                div_txt = f"模型比机构更看好{x['home_cn']} {abs(x['div']):.1f} 分（看高方向）"
+            else:
+                div_txt = "模型与机构定价基本一致"
+        if div_txt:
+            L.append(f'- 定价：{div_txt}')
+        L.append("")
 
     # ---- ②b 分池台账（甜点区/逆行区/让分delta/盘口比对）
     try:
