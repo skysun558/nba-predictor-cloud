@@ -77,6 +77,19 @@ def generate(date_et, analyzed) -> str:
         # 盘口
         lh = x.get("line_home")
         line_s = f"让分 {home} {'-' if lh and lh < 0 else '+'}{abs(lh) if lh else '—'}"
+        # DK 线移
+        dk_o = x.get("dk_open")
+        dk_c = x.get("dk_cur")
+        move_s = ""
+        if dk_o is not None and dk_c is not None:
+            dmv = dk_c - dk_o
+            if abs(dmv) >= 0.5:
+                move_s = f"｜DraftKings {dk_o:+.1f}→{dk_c:+.1f}（{'线向主队移' if dmv<0 else '线向客队移'}）"
+            else:
+                move_s = f"｜DraftKings {dk_o:+.1f}→{dk_c:+.1f}（无明显移动）"
+        # 总分
+        mkt_t = x.get("mkt_total")
+        tot_s = f"预设总分 {mkt_t}" if mkt_t else ""
         # 近况
         away_rec = x.get("away_rec", "")
         home_rec = x.get("home_rec", "")
@@ -113,13 +126,14 @@ def generate(date_et, analyzed) -> str:
         <div class="dim"><div class="dl">多源共识</div><div class="dv" style="color:{ccol}">{fused_s}（{consensus}）</div><div class="ds">{src_parts}</div></div>
       </div>
       <div class="meta">
-        <span>{line_s}</span>
+        <span>{line_s}{move_s}{tot_s}</span>
         <span>{away_rec}｜{home_rec}</span>
       </div>
       <div class="meta">
         <span>交手 {h2h_s}</span>
         <span>伤停 {inj}</span>
       </div>
+      {f'<div class="meta"><span>阵容 {x.get("roster_txt","")}</span></div>' if x.get("roster_txt") else ''}
       {f'<div class="meta"><span>定价 {div_s}</span></div>' if div_s else ''}
     </div>""")
 
