@@ -37,6 +37,22 @@ jobs:
           git diff --cached --quiet || git commit -m "weekly backtest: $(date -u +%Y-%m-%d)"
           git push
 
+      - name: Send email (if SMTP configured)
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+        run: |
+          if [ -n "$SMTP_HOST" ] && [ -f nba_backtest_report.md ]; then
+            SUBJECT="NBA 每周严谨回测 $(date -u +%Y-%m-%d)"
+            python send_email.py --subject "$SUBJECT" --body-file nba_backtest_report.md
+          else
+            echo "[email] no SMTP config or no report, skip"
+          fi
+
       - name: Upload backtest report
         uses: actions/upload-artifact@v4
         if: always()

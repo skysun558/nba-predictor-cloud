@@ -59,6 +59,24 @@ jobs:
           git diff --cached --quiet || git commit -m "daily evolve: $(date -u +%Y-%m-%d)"
           git push
 
+      - name: Send email (if SMTP configured)
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+        run: |
+          # 找最新的简报文件
+          REPORT=$(ls -t nba_report_*.md 2>/dev/null | head -1)
+          if [ -n "$REPORT" ] && [ -n "$SMTP_HOST" ]; then
+            SUBJECT="NBA 每日简报 $(date -u +%Y-%m-%d)"
+            python send_email.py --subject "$SUBJECT" --body-file "$REPORT"
+          else
+            echo "[email] no report or no SMTP config, skip"
+          fi
+
       - name: Upload report artifact
         uses: actions/upload-artifact@v4
         if: always()
