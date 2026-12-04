@@ -2077,6 +2077,13 @@ def main():
     fn = os.path.join(BASE, f'nba_report_{date_et.strftime("%Y%m%d")}.md')
     with open(fn, "w", encoding="utf-8") as f:
         f.write(md)
+    # 保存 analyzed 数据供 HTML 报告生成（含近况/交手/伤停/盘口/定价/融合概率）
+    try:
+        analyzed_fn = os.path.join(BASE, f'nba_analyzed_{date_et.strftime("%Y%m%d")}.json')
+        with open(analyzed_fn, "w", encoding="utf-8") as f:
+            json.dump(analyzed, f, ensure_ascii=False)
+    except Exception:
+        pass
     # 深色网页版简报 (2026-11-10 用户选定: md 为唯一事实源, html 仅渲染; 每日自动, 失败不影响主流程)
     try:
         fn_html = fn[:-3] + ".html"
