@@ -93,6 +93,17 @@ if __name__ == "__main__":
     if ALIYUN_URL:
         print(f"[aliyun] 端点: {ALIYUN_URL}")
         odds = fetch_aliyun_odds()
-        print(f"[aliyun] 赔率数据: {len(odds) if isinstance(odds, (list, dict)) else 0} 场")
+        n = len(odds) if isinstance(odds, (list, dict)) else 0
+        print(f"[aliyun] 赔率数据: {n} 场")
+        if n > 0:
+            sample = odds[0] if isinstance(odds, list) else list(odds.values())[0]
+            print(f"[aliyun] 样本类型: {type(sample).__name__}")
+            if isinstance(sample, dict):
+                print(f"[aliyun] 样本 keys: {list(sample.keys())}")
+                print(f"[aliyun] 样本内容: {json.dumps(sample, ensure_ascii=False)[:800]}")
+            else:
+                print(f"[aliyun] 样本内容: {str(sample)[:800]}")
+        else:
+            print("[aliyun] 无数据（端点不可达或返回空）")
     else:
         print("[aliyun] ALIYUN_URL 未设置")
