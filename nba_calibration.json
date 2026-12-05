@@ -1,9 +1,9 @@
 {
-  "asof": "2026-12-05 03:56",
-  "n_total": 105,
-  "n_hits": 75,
-  "hit_rate": 0.714,
-  "sigma_measured": 8.59,
+  "asof": "2026-12-05 04:03",
+  "n_total": 106,
+  "n_hits": 76,
+  "hit_rate": 0.717,
+  "sigma_measured": 8.56,
   "sigma_model": 14.0,
   "sigma_adjusted": 14.0,
   "confidence_buckets": {
@@ -21,9 +21,9 @@
     },
     "70%-80%": {
       "model_prob": 0.7,
-      "actual_rate": 0.75,
-      "n": 12,
-      "calibration_factor": 1.071
+      "actual_rate": 0.769,
+      "n": 13,
+      "calibration_factor": 1.099
     },
     "80%-90%": {
       "model_prob": 0.8,
