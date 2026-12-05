@@ -1,4 +1,4 @@
-[aliyun] 状态: ok=True http=200 matches=8 hist_games=8 (状态接口，无比赛明细，赔率比对用竞彩+DK+预测市场)
+[aliyun] 状态探针失败: The read operation timed out
 [compare] 赔率比对: 2 场 (便宜 0 / 贵 1)
 [pick] already logged for this date, skip pick
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205.html
