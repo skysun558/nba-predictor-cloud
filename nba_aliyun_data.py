@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""nba_aliyun_data — 阿里云函数计算赔率数据接入。
+"""nba_aliyun_data 鈥?闃块噷浜戝嚱鏁拌绠楄禂鐜囨暟鎹帴鍏ャ€?
 
-端点：https://jc-official-zgcdfjncsh.cn-hangzhou.fcapp.run（HTTP 触发器，无需认证）
-数据：从阿里云函数 jc-official 拉取竞彩官方赔率（让分线/独赢/大小分）
+绔偣锛歨ttps://jc-official-zgcdfjncsh.cn-hangzhou.fcapp.run锛圚TTP 瑙﹀彂鍣紝鏃犻渶璁よ瘉锛?
+鏁版嵁锛氫粠闃块噷浜戝嚱鏁?jc-official 鎷夊彇绔炲僵瀹樻柟璧旂巼锛堣鍒嗙嚎/鐙耽/澶у皬鍒嗭級
 
 GitHub Secrets: ALIYUN_URL / ALIYUN_ACCOUNT / ALIYUN_PASSWORD
 """
@@ -39,10 +39,10 @@ def _save_cache(data):
 
 
 def fetch_aliyun_odds(date_str=None):
-    """拉取阿里云赔率数据。
+    """鎷夊彇闃块噷浜戣禂鐜囨暟鎹€?
 
-    返回 {game_key: {spread, total, odds_home, odds_away, mkt_spread}} 或 {}。
-    端点未配置或失败返回缓存。
+    杩斿洖 {game_key: {spread, total, odds_home, odds_away, mkt_spread}} 鎴?{}銆?
+    绔偣鏈厤缃垨澶辫触杩斿洖缂撳瓨銆?
     """
     if not ALIYUN_URL:
         return _load_cache()
@@ -54,6 +54,10 @@ def fetch_aliyun_odds(date_str=None):
         })
         with urllib.request.urlopen(req, timeout=30) as r:
             data = json.load(r)
+        # 闃块噷浜戣繑鍥?{date, err_get, hist_games, http, matches, ok}
+        # 鎻愬彇 matches 瀛楁锛堟瘮璧涙暟鎹級
+        if isinstance(data, dict) and "matches" in data:
+            data = data["matches"]
         if isinstance(data, dict) and "data" in data:
             data = data["data"]
         _save_cache(data)
@@ -63,19 +67,19 @@ def fetch_aliyun_odds(date_str=None):
 
 
 def get_game_odds(date_str, home_en, away_en):
-    """获取单场赔率。
+    """鑾峰彇鍗曞満璧旂巼銆?
 
-    返回 {spread, total, odds_home, odds_away} 或 None。
+    杩斿洖 {spread, total, odds_home, odds_away} 鎴?None銆?
     """
     all_odds = fetch_aliyun_odds(date_str)
     if not all_odds:
         return None
-    # 阿里云数据可能是 list 或 dict
+    # 闃块噷浜戞暟鎹彲鑳芥槸 list 鎴?dict
     games = all_odds if isinstance(all_odds, list) else list(all_odds.values())
     for g in games:
         if not isinstance(g, dict):
             continue
-        # 按队名匹配
+        # 鎸夐槦鍚嶅尮閰?
         home = g.get("home", g.get("home_team", g.get("home_en", "")))
         away = g.get("away", g.get("away_team", g.get("away_en", "")))
         if (home_en.lower() in home.lower() or away_en.lower() in away.lower()) or            (home.lower() in home_en.lower() or away.lower() in away_en.lower()):
@@ -91,19 +95,19 @@ def get_game_odds(date_str, home_en, away_en):
 
 if __name__ == "__main__":
     if ALIYUN_URL:
-        print(f"[aliyun] 端点: {ALIYUN_URL}")
+        print(f"[aliyun] 绔偣: {ALIYUN_URL}")
         odds = fetch_aliyun_odds()
         n = len(odds) if isinstance(odds, (list, dict)) else 0
-        print(f"[aliyun] 赔率数据: {n} 场")
+        print(f"[aliyun] 璧旂巼鏁版嵁: {n} 鍦?)
         if n > 0:
             sample = odds[0] if isinstance(odds, list) else list(odds.values())[0]
-            print(f"[aliyun] 样本类型: {type(sample).__name__}")
+            print(f"[aliyun] 鏍锋湰绫诲瀷: {type(sample).__name__}")
             if isinstance(sample, dict):
-                print(f"[aliyun] 样本 keys: {list(sample.keys())}")
-                print(f"[aliyun] 样本内容: {json.dumps(sample, ensure_ascii=False)[:800]}")
+                print(f"[aliyun] 鏍锋湰 keys: {list(sample.keys())}")
+                print(f"[aliyun] 鏍锋湰鍐呭: {json.dumps(sample, ensure_ascii=False)[:800]}")
             else:
-                print(f"[aliyun] 样本内容: {str(sample)[:800]}")
+                print(f"[aliyun] 鏍锋湰鍐呭: {str(sample)[:800]}")
         else:
-            print("[aliyun] 无数据（端点不可达或返回空）")
+            print("[aliyun] 鏃犳暟鎹紙绔偣涓嶅彲杈炬垨杩斿洖绌猴級")
     else:
-        print("[aliyun] ALIYUN_URL 未设置")
+        print("[aliyun] ALIYUN_URL 鏈缃?)
