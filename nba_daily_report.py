@@ -1909,13 +1909,23 @@ def main():
         _an = len(_ao) if isinstance(_ao, (list, dict)) else 0
         print(f"[aliyun-probe] 美东 {date_et}: {_an} 场, 顶层类型={type(_ao).__name__}")
         if _an > 0:
-            _s = _ao[0] if isinstance(_ao, list) else list(_ao.values())[0]
-            print(f"[aliyun-probe] 样本类型: {type(_s).__name__}")
-            if isinstance(_s, dict):
-                print(f"[aliyun-probe] 样本 keys: {list(_s.keys())}")
-                print(f"[aliyun-probe] 样本内容: {json.dumps(_s, ensure_ascii=False)[:1200]}")
+            if isinstance(_ao, dict):
+                print(f"[aliyun-probe] keys: {list(_ao.keys())[:10]}")
+                _v0 = list(_ao.values())[0]
+                print(f"[aliyun-probe] 第一个value类型: {type(_v0).__name__}")
+                print(f"[aliyun-probe] 第一个value repr: {repr(_v0)[:2000]}")
+                if isinstance(_v0, list) and _v0:
+                    _g0 = _v0[0]
+                    print(f"[aliyun-probe] 第一个game类型: {type(_g0).__name__}")
+                    if isinstance(_g0, dict):
+                        print(f"[aliyun-probe] game keys: {list(_g0.keys())}")
+                        print(f"[aliyun-probe] game内容: {json.dumps(_g0, ensure_ascii=False)[:1500]}")
+                    else:
+                        print(f"[aliyun-probe] game内容: {repr(_g0)[:1500]}")
             else:
-                print(f"[aliyun-probe] 样本内容: {str(_s)[:1200]}")
+                _s = _ao[0]
+                print(f"[aliyun-probe] 样本类型: {type(_s).__name__}")
+                print(f"[aliyun-probe] 样本内容: {repr(_s)[:1500]}")
     except Exception as _e:
         print(f"[aliyun-probe] 失败: {_e}")
     ledger = load_json(LEDGER, [])
