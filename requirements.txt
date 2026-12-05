@@ -1,0 +1,7 @@
+# NBA 工具链运行依赖 (2026-12 审计后新增)
+# 说明: 这是兼容范围; 生产建议用 pip freeze 生成 requirements.lock 并提交。
+numpy>=1.26,<3
+pandas>=2.1,<4
+scikit-learn>=1.4,<2
+requests>=2.31,<3
+openpyxl>=3.1,<4
