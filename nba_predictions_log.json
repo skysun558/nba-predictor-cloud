@@ -6896,7 +6896,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.2 / 客队 +0.2 (衰减后)",
     "stars": "⭐",
     "sig": "fade_home",
-    "bpi_home": 41.2
+    "bpi_home": 41.8
   },
   {
     "logged": "2026-12-05T05:17:14",
@@ -6947,6 +6947,6 @@
     "mkt_total": 224.5,
     "stars": "⭐⭐",
     "sig": "neutral",
-    "bpi_home": 59.7
+    "bpi_home": 60.7
   }
 ]

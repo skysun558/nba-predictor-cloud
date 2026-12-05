@@ -1,30 +1,6 @@
-[aliyun-probe] 美东 2026-12-05: 6 场, 顶层类型=dict
-[aliyun-probe] keys: ['date', 'err_get', 'hist_games', 'http', 'matches', 'ok']
-[aliyun-probe] 第一个value类型: str
-[aliyun-probe] 第一个value repr: '2026-12-05'
+[aliyun-probe] 顶层类型=int
 [pick] already logged for this date, skip pick
-Traceback (most recent call last):
-  File "/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_daily_report.py", line 2219, in <module>
-    main()
-  File "/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_daily_report.py", line 2025, in main
-    note, evo_md = evolve(load_json(LEDGER, []), rows)
-                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_daily_report.py", line 1500, in evolve
-    evo = load_json(EVO, {"daily": [], "changes": []})
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_daily_report.py", line 107, in load_json
-    return json.load(f)
-           ^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py", line 293, in load
-    return loads(fp.read(),
-           ^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/__init__.py", line 346, in loads
-    return _default_decoder.decode(s)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 338, in decode
-    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/json/decoder.py", line 354, in raw_decode
-    obj, end = self.scan_once(s, idx)
-               ^^^^^^^^^^^^^^^^^^^^^^
-json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 29 column 1 (char 1228)
+[report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205.html
+[report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205_card.html
+[report] 2 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205.md
+[jc-track] 竞彩快照+追踪表已更新
