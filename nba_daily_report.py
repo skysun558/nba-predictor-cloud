@@ -1909,20 +1909,36 @@ def main():
         return
 
     # --- 简报模式（--predict / --report）
-    # 阿里云数据源探测（裸拉原始响应完整 dump，确认真实数据结构，结果进 daily_run.log）
+    # 阿里云数据源探测 v3：根路径返回的是状态摘要（ok/http/matches/hist_games），无实际数据。
+    # 系统性试探候选路径与 POST 方法，寻找真正的数据端点。
     try:
         import urllib.request as _ur
-        _url = os.environ.get("ALIYUN_URL", "")
+        _url = os.environ.get("ALIYUN_URL", "").rstrip("/")
         if _url:
-            _req = _ur.Request(f"{_url}?date={date_et.strftime('%Y-%m-%d')}", headers={
+            _d = date_et.strftime("%Y-%m-%d")
+            _hdr = {
                 "Authorization": f"Basic {os.environ.get('ALIYUN_ACCOUNT', '')}:{os.environ.get('ALIYUN_PASSWORD', '')}",
                 "User-Agent": "Mozilla/5.0",
-            })
-            with _ur.urlopen(_req, timeout=30) as _r:
-                _raw = _r.read().decode("utf-8", errors="replace")
-            print(f"[aliyun-probe] 原始响应长度={len(_raw)}")
-            print(f"[aliyun-probe] 原始响应前4000字符:")
-            print(_raw[:4000])
+                "Content-Type": "application/json",
+            }
+            def _probe(tag, url, method="GET", body=None):
+                try:
+                    _req = _ur.Request(url, headers=_hdr, method=method,
+                                       data=(body.encode() if body else None))
+                    with _ur.urlopen(_req, timeout=20) as _r:
+                        _raw = _r.read().decode("utf-8", errors="replace")
+                    print(f"[aliyun-probe] {tag} [{method}] HTTP={_r.status} len={len(_raw)}")
+                    print(f"[aliyun-probe] {tag} 内容前500: {_raw[:500]}")
+                except Exception as _e2:
+                    print(f"[aliyun-probe] {tag} [{method}] 失败: {str(_e2)[:150]}")
+            # 候选路径矩阵
+            for _p in ("/", "/matches", "/odds", "/games", "/data", "/list", "/today", "/jc"):
+                _probe(f"GET {_p}", f"{_url}{_p}?date={_d}")
+            # POST 根路径（带 date 参数）
+            _probe("POST /", f"{_url}", method="POST", body=json.dumps({"date": _d}))
+            _probe("POST /?date", f"{_url}?date={_d}", method="POST", body="{}")
+            # PUT 根路径
+            _probe("PUT /", f"{_url}", method="PUT", body=json.dumps({"date": _d}))
         else:
             print("[aliyun-probe] ALIYUN_URL 未设置")
     except Exception as _e:
