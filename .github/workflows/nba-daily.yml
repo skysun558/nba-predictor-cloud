@@ -115,7 +115,7 @@ jobs:
         run: |
           python generate_html_from_report.py --date $(date -u +%Y-%m-%d) 2>&1 | tee html_run.log
 
-      - name: Send email with HTML attachment
+      - name: Send email (tech HTML as body)
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -124,17 +124,12 @@ jobs:
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
         run: |
-          REPORT=$(ls -t nba_report_*.md 2>/dev/null | head -1)
           TECH_HTML=$(ls -t nba_report_*_tech.html 2>/dev/null | head -1)
-          if [ -n "$REPORT" ] && [ -n "$SMTP_HOST" ]; then
+          if [ -n "$TECH_HTML" ] && [ -n "$SMTP_HOST" ]; then
             SUBJECT="NBA 每日简报 $(date -u +%Y-%m-%d)"
-            if [ -n "$TECH_HTML" ]; then
-              python send_email.py --subject "$SUBJECT" --body-file "$REPORT" --attach "$TECH_HTML"
-            else
-              python send_email.py --subject "$SUBJECT" --body-file "$REPORT"
-            fi
+            python send_email.py --subject "$SUBJECT" --body-file "$TECH_HTML" --html
           else
-            echo "[email] no report or no SMTP config, skip"
+            echo "[email] no tech HTML or no SMTP config, skip"
           fi
 
       - name: Upload report artifact
