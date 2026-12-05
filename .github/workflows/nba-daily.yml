@@ -47,6 +47,13 @@ jobs:
             echo "No BDL_API_KEY secret; balldontlie fallback disabled"
           fi
 
+      - name: Write aliyun secrets
+        run: |
+          echo "ALIYUN_URL=${{ secrets.ALIYUN_URL }}" >> $GITHUB_ENV
+          echo "ALIYUN_ACCOUNT=${{ secrets.ALIYUN_ACCOUNT }}" >> $GITHUB_ENV
+          echo "ALIYUN_PASSWORD=${{ secrets.ALIYUN_PASSWORD }}" >> $GITHUB_ENV
+          echo "aliyun secrets configured"
+
       - name: Compile + test (fail fast)
         env:
           PYTHONUTF8: '1'
