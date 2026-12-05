@@ -1,4 +1,13 @@
-[aliyun-probe] 顶层类型=int
+[aliyun-probe] 原始响应长度=121
+[aliyun-probe] 原始响应前4000字符:
+{
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
 [pick] already logged for this date, skip pick
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205_card.html
