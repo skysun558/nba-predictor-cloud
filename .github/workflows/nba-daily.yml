@@ -1,5 +1,9 @@
 name: NBA Daily Evolution
 
+concurrency:
+  group: nba-daily
+  cancel-in-progress: false
+
 on:
   schedule:
     # 北京时间 14:00 = 06:00 UTC
@@ -30,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pandas numpy scikit-learn requests
+          pip install -r requirements.txt
 
       - name: Write balldontlie API key (if secret set)
         run: |
@@ -43,6 +47,13 @@ jobs:
             echo "No BDL_API_KEY secret; balldontlie fallback disabled"
           fi
 
+      - name: Compile + test (fail fast)
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python -m py_compile *.py
+          python tests/run_all.py 2>&1 | tee tests_run.log
+
       - name: Daily prediction + evolution
         env:
           PYTHONUTF8: '1'
@@ -54,7 +65,7 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: |
-          python nba_daily_report.py --score 2>&1 | tee score_run.log
+          python nba_predict.py --score 2>&1 | tee score_run.log
 
       - name: Auto-calibrate (training loop)
         env:
@@ -74,6 +85,7 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git pull --rebase --autostash origin main || true
           git add \
             nba_predictions_log.json \
             nba_evolution_log.json \
@@ -95,7 +107,7 @@ jobs:
             calibrate_run.log \
             pool_run.log 2>/dev/null
           git diff --cached --quiet || git commit -m "daily evolve: $(date -u +%Y-%m-%d)"
-          git push --force
+          git push
 
       - name: Generate tech-style HTML report
         env:
