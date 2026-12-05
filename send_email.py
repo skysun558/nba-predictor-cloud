@@ -14,7 +14,7 @@ from email import encoders
 from email.utils import formatdate
 
 
-def send(subject: str, body: str, attachments: list | None = None) -> bool:
+def send(subject: str, body: str, subtype: str = "plain", attachments: list | None = None) -> bool:
     host = os.environ.get("SMTP_HOST", "")
     port = int(os.environ.get("SMTP_PORT", "465"))
     user = os.environ.get("SMTP_USER", "")
@@ -30,8 +30,8 @@ def send(subject: str, body: str, attachments: list | None = None) -> bool:
     msg["From"] = sender
     msg["To"] = ", ".join(to_list)
     msg["Date"] = formatdate(localtime=True)
-    # 纯文本正文
-    msg.attach(MIMEText(body, "plain", "utf-8"))
+    # 正文（plain 或 html）
+    msg.attach(MIMEText(body, subtype, "utf-8"))
 
     # 附件
     if attachments:
@@ -69,10 +69,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--subject", required=True)
     ap.add_argument("--body-file", required=True, help="邮件正文文件路径")
+    ap.add_argument("--html", action="store_true", help="正文是 HTML 格式")
     ap.add_argument("--attach", help="附件文件路径（可多次传）", action="append")
     args = ap.parse_args()
 
     with open(args.body_file, encoding="utf-8") as f:
         body = f.read()
-
-    send(args.subject, body, args.attach or [])
+    subtype = "html" if args.html else "plain"
+    send(args.subject, body, subtype, args.attach or [])
