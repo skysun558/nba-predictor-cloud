@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""generate_html_from_report — 从 analyzed JSON 生成科技风 HTML。
+"""generate_html_from_report — 从 analyzed JSON 或台账生成科技风 HTML。
 
 工作流调用：python generate_html_from_report.py --date 2026-12-04
-读取 nba_analyzed_YYYYMMDD.json（含近况/交手/伤停/盘口/定价/融合概率），
-生成科技风 HTML 报告。
+优先读 nba_analyzed_YYYYMMDD.json（含丰富内容），
+不存在时从台账 nba_predictions_log.json 兜底构建。
 """
 import os, sys, json, argparse
 from datetime import datetime
@@ -15,6 +15,42 @@ os.chdir(BASE)
 from generate_report_html import generate, TEAM_CN
 
 
+def build_from_ledger(date_et):
+    """从台账兜底构建 analyzed 数据。"""
+    led = json.load(open("nba_predictions_log.json", encoding="utf-8"))
+    today = [r for r in led if r.get("game_date") == date_et]
+    if not today:
+        return []
+    analyzed = []
+    for r in today:
+        away_en = r.get("away", "")
+        home_en = r.get("home", "")
+        analyzed.append({
+            "away_cn": TEAM_CN.get(away_en, away_en),
+            "home_cn": TEAM_CN.get(home_en, home_en),
+            "away_en": away_en, "home_en": home_en,
+            "p_home": r.get("p_home", 50) or 50,
+            "margin": r.get("margin", 0) or 0,
+            "pred_total": r.get("total") or 230,
+            "total": r.get("total") or 230,
+            "stars": r.get("stars", ""),
+            "conf_score": 0.5,
+            "div": r.get("div"), "sig": r.get("sig", ""),
+            "home_score": r.get("home_score"), "away_score": r.get("away_score"),
+            "confidence": r.get("confidence"),
+            "sd_dynamic": r.get("sd_dynamic"),
+            "fused_prob": r.get("fused_prob"),
+            "line_home": r.get("line_home"), "dk_open": r.get("dk_open"),
+            "dk_cur": r.get("dk_cur"), "time": r.get("time", ""),
+            "num": r.get("num", ""),
+            "away_rec": r.get("away_rec", ""), "home_rec": r.get("home_rec", ""),
+            "h2h": r.get("h2h", ([0, 0], [])),
+            "inj_txt": r.get("inj_txt", ""),
+            "roster_txt": r.get("roster_txt", ""),
+        })
+    return analyzed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True, help="美东日期 YYYY-MM-DD")
@@ -24,13 +60,18 @@ def main():
     date_obj = datetime.strptime(date_et, "%Y-%m-%d")
     analyzed_fn = f"nba_analyzed_{date_et.replace('-', '')}.json"
 
-    if not os.path.exists(analyzed_fn):
-        print(f"[html] analyzed 数据不存在: {analyzed_fn}，跳过")
+    if os.path.exists(analyzed_fn):
+        analyzed = json.load(open(analyzed_fn, encoding="utf-8"))
+        print(f"[html] 从 analyzed JSON 读取: {analyzed_fn}")
+    else:
+        analyzed = build_from_ledger(date_et)
+        print(f"[html] 从台账兜底构建: {len(analyzed)} 场")
+
+    if not analyzed:
+        print(f"[html] 无数据，跳过")
         return
 
-    analyzed = json.load(open(analyzed_fn, encoding="utf-8"))
-
-    # 补充融合概率（analyzed 里可能没有，回填）
+    # 补充融合概率
     from nba_odds_fusion import fuse_prob
     for x in analyzed:
         if not x.get("fused_prob"):
