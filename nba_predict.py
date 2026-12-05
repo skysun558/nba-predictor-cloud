@@ -4160,6 +4160,7 @@ def predict(away, home, model, inj=None, rest=None, date=None, inj_audit=None):
 
     # === 数据层融合: 交易影响 + 球员状态 + 轮休 ===
     tx_adj, tx_desc = 0.0, ""
+    lm_adj = 0.0
     try:
         from nba_transactions import get_recent_transactions, transaction_impact
         from nba_data_input import load_manual
@@ -4178,7 +4179,6 @@ def predict(away, home, model, inj=None, rest=None, date=None, inj_audit=None):
         # 轮休
         lm_h = [l for l in manual.get("load_management", []) if home.lower() in l["team"].lower()]
         lm_a = [l for l in manual.get("load_management", []) if away.lower() in l["team"].lower()]
-        lm_adj = 0.0
         if lm_h or lm_a:
             # 轮休影响：每个轮休球员约 -1.5 分（保守）
             lm_adj = (len(lm_h) * -1.5) - (len(lm_a) * -1.5)
