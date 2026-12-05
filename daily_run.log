@@ -1,6 +1,95 @@
-[aliyun-probe] 原始响应长度=121
-[aliyun-probe] 原始响应前4000字符:
-{
+[aliyun-probe] GET / [GET] HTTP=200 len=121
+[aliyun-probe] GET / 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] GET /matches [GET] HTTP=200 len=121
+[aliyun-probe] GET /matches 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] GET /odds [GET] HTTP=200 len=121
+[aliyun-probe] GET /odds 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] GET /games [GET] HTTP=200 len=121
+[aliyun-probe] GET /games 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] GET /data [GET] HTTP=200 len=121
+[aliyun-probe] GET /data 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] GET /list [GET] HTTP=200 len=121
+[aliyun-probe] GET /list 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] GET /today [GET] HTTP=200 len=121
+[aliyun-probe] GET /today 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] GET /jc [GET] HTTP=200 len=121
+[aliyun-probe] GET /jc 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] POST / [POST] HTTP=200 len=121
+[aliyun-probe] POST / 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] POST /?date [POST] HTTP=200 len=121
+[aliyun-probe] POST /?date 内容前500: {
+    "date": "2026-12-05",
+    "err_get": null,
+    "hist_games": 8,
+    "http": 200,
+    "matches": 8,
+    "ok": true
+}
+[aliyun-probe] PUT / [PUT] HTTP=200 len=121
+[aliyun-probe] PUT / 内容前500: {
     "date": "2026-12-05",
     "err_get": null,
     "hist_games": 8,
