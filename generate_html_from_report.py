@@ -90,6 +90,14 @@ def main():
             except Exception:
                 pass
 
+    # 三源赔率比对（竞彩 vs DK vs 预测市场 → 竞彩贵贱判定），供 HTML 比对板块
+    try:
+        from nba_odds_compare import compare_odds
+        cmp = compare_odds(date_et)
+        print(f"[html] 赔率比对完成: {len(cmp.get('games', []))} 场 → nba_odds_compare.json")
+    except Exception as e:
+        print(f"[html] 赔率比对失败(不阻塞): {e}")
+
     html = generate(date_obj, analyzed)
     fn = f"nba_report_{date_et.replace('-', '')}_tech.html"
     with open(fn, "w", encoding="utf-8") as f:
