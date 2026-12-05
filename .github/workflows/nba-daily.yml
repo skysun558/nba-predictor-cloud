@@ -54,14 +54,14 @@ jobs:
           python -m py_compile *.py
           python tests/run_all.py 2>&1 | tee tests_run.log
 
-      - name: Daily prediction + evolution (预测明天美东比赛)
+      - name: Daily prediction + evolution (预测今晚美东比赛=北京明天)
         env:
           PYTHONUTF8: '1'
         run: |
-          # 取美东明天日期（UTC 12-05 下午 = 美东 12-04 早上，明天 = 12-05）
-          ET_TOMORROW=$(TZ=America/New_York date -d "+1 day" +%Y-%m-%d)
-          echo "预测美东日期: $ET_TOMORROW"
-          python nba_daily_report.py --predict --date "$ET_TOMORROW" 2>&1 | tee daily_run.log
+          # 美东今天 = 北京明天早上（美东12-05晚场=北京12-06早场）
+          ET_TODAY=$(TZ=America/New_York date +%Y-%m-%d)
+          echo "预测美东日期: $ET_TODAY"
+          python nba_daily_report.py --predict --date "$ET_TODAY" 2>&1 | tee daily_run.log
 
       - name: Score + evolve (对账结算 + 进化引擎)
         env:
@@ -79,8 +79,8 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: |
-          ET_TOMORROW=$(TZ=America/New_York date -d "+1 day" +%Y-%m-%d)
-          python nba_pool_ledger.py add --date "$ET_TOMORROW" 2>&1 | tee pool_run.log
+          ET_TODAY=$(TZ=America/New_York date +%Y-%m-%d)
+          python nba_pool_ledger.py add --date "$ET_TODAY" 2>&1 | tee pool_run.log
           python nba_pool_ledger.py settle 2>&1
 
       - name: Auto-commit state files
@@ -116,8 +116,8 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: |
-          ET_TOMORROW=$(TZ=America/New_York date -d "+1 day" +%Y-%m-%d)
-          python generate_html_from_report.py --date "$ET_TOMORROW" 2>&1 | tee html_run.log
+          ET_TODAY=$(TZ=America/New_York date +%Y-%m-%d)
+          python generate_html_from_report.py --date "$ET_TODAY" 2>&1 | tee html_run.log
 
       - name: Send email (tech HTML as body)
         env:
