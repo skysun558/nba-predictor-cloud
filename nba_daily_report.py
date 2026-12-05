@@ -1,25 +1,25 @@
 # -*- coding: utf-8 -*-
 """
-nba_daily_report.py 鈥?NBA 绔炲僵棰勬祴姣忔棩绠€鎶ユ墦鍖呭櫒 + 杩涘寲鏃ュ織
+nba_daily_report.py — NBA 竞彩预测每日简报打包器 + 进化日志
 ================================================================
-鎶婃瘡鏃ユ祦绋嬫墦鍖呬负涓€鏉″懡浠わ紙閰嶅悎 nba_predict.py 浣跨敤锛夛細
+把每日流程打包为一条命令（配合 nba_predict.py 使用）：
 
-  # 鏅ㄩ棿/14:00 瀵硅处 + 杩涘寲缁熻锛堣嚜鍔ㄨ皟 nba_predict.py --score锛?
+  # 晨间/14:00 对账 + 进化统计（自动调 nba_predict.py --score）
   python nba_daily_report.py
 
-  # 涓嬪崍锛氭悳浼ょ梾鍚庯紝涓€鏉″懡浠ゅ叆璐?鐢熸垚涓夋寮忕畝鎶?
-  python nba_daily_report.py --predict --injury "闆烽渾:8.5,榄旀湳:5"
+  # 下午：搜伤病后，一条命令入账+生成三段式简报
+  python nba_daily_report.py --predict --injury "雷霆:8.5,魔术:5"
 
-  # 浠呯敤鍙拌处宸叉湁鏁版嵁閲嶆柊鐢熸垚绠€鎶ワ紙涓嶉噸澶嶅叆璐︼級
+  # 仅用台账已有数据重新生成简报（不重复入账）
   python nba_daily_report.py --report --date 2026-10-28
 
-  # 寮哄埗杩涘寲鍒嗘瀽锛堟牎鍑?淇″彿婊氬姩缁熻锛屽啓 nba_evolution_log.json锛?
+  # 强制进化分析（校准+信号滚动统计，写 nba_evolution_log.json）
   python nba_daily_report.py --evolve
 
-  # 浠呮姄鍙?鏌ョ湅 ESPN BPI 瀵圭収鑳滅巼锛堝閮ㄦā鍨嬶紝涓嶈繘鏈ā鍨嬶級
+  # 仅抓取/查看 ESPN BPI 对照胜率（外部模型，不进本模型）
   python nba_daily_report.py --bpi --date 2026-10-30
 
-杈撳嚭锛氬伐浣滃尯 nba_report_YYYYMMDD.md锛堜笁娈靛紡锛氭€昏〃/閫愬満绠€鏋?鏈€缁堟帹鑽?+ 杩涘寲绠€鎶ワ級
+输出：工作区 nba_report_YYYYMMDD.md（三段式：总表/逐场简析/最终推荐 + 进化简报）
 """
 import argparse
 import csv
@@ -32,21 +32,21 @@ import sys
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
-import nba_predict as NP   # 澶嶇敤鐞冨憳绾т激鐥呭紩鎿?ESPN 宸ュ叿 (2026-10-28 浼樺寲)
-from nba_gate_core import value_signal, ev_pure, ev_tag, calib_ml, EV_LINE_ADMIT, EV_LINE_BREAK, MIN_ODDS, SPREAD_ODDS_ASSUME  # 鍗曚竴浜嬪疄婧?(2026-10-29 鎶藉彇; 2026-11-10 澧?calib_ml P 鏄犲皠)
+import nba_predict as NP   # 复用球员级伤病引擎/ESPN 工具 (2026-10-28 优化)
+from nba_gate_core import value_signal, ev_pure, ev_tag, calib_ml, EV_LINE_ADMIT, EV_LINE_BREAK, MIN_ODDS, SPREAD_ODDS_ASSUME  # 单一事实源 (2026-10-29 抽取; 2026-11-10 增 calib_ml P 映射)
 
-# 渚挎惡鍖栦慨澶?(2026-11-04, 鍐荤粨鍚堣路鍩虹璁炬柦): 鐩爣鐢佃剳鑻ユ棤 tzdata/IANA 鏁版嵁,
-# ZoneInfo 涓嶅彲鐢ㄣ€傚師鍥為€€鍐欐 -4(澶忎护鏃?, 鍐护鏃?11鏈垀3鏈?浼氬樊 1 灏忔椂,
-# 瀵艰嚧缇庝笢姣旇禌鏃ュ垽瀹氬彲鑳介敊涓€澶┿€傛敼涓烘寜缇庡浗 DST 瑙勫垯鍔ㄦ€佹崲绠?
-#   澶忎护鏃?= 3 鏈堢 2 涓懆鏃?2:00 ~ 11 鏈堢 1 涓懆鏃?2:00
+# 便携化修复 (2026-11-04, 冻结合规·基础设施): 目标电脑若无 tzdata/IANA 数据,
+# ZoneInfo 不可用。原回退写死 -4(夏令时), 冬令时(11月~3月)会差 1 小时,
+# 导致美东比赛日判定可能错一天。改为按美国 DST 规则动态换算:
+#   夏令时 = 3 月第 2 个周日 2:00 ~ 11 月第 1 个周日 2:00
 from datetime import tzinfo as _tzinfo, date as _date
 
 class _ETDST(_tzinfo):
     @staticmethod
     def _dst_dates(y):
         mar1, nov1 = _date(y, 3, 1), _date(y, 11, 1)
-        start = mar1 + timedelta(days=(6 - mar1.weekday()) % 7 + 7)  # 3鏈堢2涓懆鏃?
-        end = nov1 + timedelta(days=(6 - nov1.weekday()) % 7)        # 11鏈堢1涓懆鏃?
+        start = mar1 + timedelta(days=(6 - mar1.weekday()) % 7 + 7)  # 3月第2个周日
+        end = nov1 + timedelta(days=(6 - nov1.weekday()) % 7)        # 11月第1个周日
         return start, end
 
     def utcoffset(self, dt):
@@ -78,29 +78,29 @@ EVO = os.path.join(BASE, "nba_evolution_log.json")
 ODDS_HISTORY = os.path.join(BASE, "nba_odds_history.json")
 SEASONS = ["hf_ats_2024_25.csv", "hf_ats_2025_26.csv", "hf_ats_2026_27.csv"]
 SIGMA_DEFAULT = 14.0
-LIVE_CAL_N = 75   # 2026-11-04: 瀹炵洏缃俊搴﹀垎妗惰揪鍒版鏍锋湰鎵嶈繘鍏?鍙牎鍑?鍒ゅ畾(浠呭睍绀? 瑙ｅ喕鍚庢墠鍔?蟽/P)
+LIVE_CAL_N = 75   # 2026-11-04: 实盘置信度分桶达到此样本才进入"可校准"判定(仅展示, 解冻后才动 σ/P)
 ESPN_SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=%s"
 BPI_CACHE = os.path.join(BASE, "nba_bpi_cache.json")
-GATE_RERUN_LOG = os.path.join(BASE, "nba_gate_rerun.json")   # 2026-11-10: 鏅氶棿闂ㄧ瀹炰环澶嶈窇鏃ュ織
-JT_TRACK_MD = os.path.join(BASE, "绔炲僵100鍏冭拷韪?md")          # 2026-11-10: 鎶曡祫鏀剁泭妯″潡鏁版嵁婧?(nba_jc_track 鐢熸垚)
+GATE_RERUN_LOG = os.path.join(BASE, "nba_gate_rerun.json")   # 2026-11-10: 晚间门禁实价复跑日志
+JT_TRACK_MD = os.path.join(BASE, "竞彩100元追踪.md")          # 2026-11-10: 投资收益模块数据源 (nba_jc_track 生成)
 
-# 绔炲僵涓枃绠€绉?-> 鍙拌处/CSV 鑻辨枃鍚?
+# 竞彩中文简称 -> 台账/CSV 英文名
 CN2EN = {
-    "鐑伀": "Miami Heat", "鑰侀拱": "Atlanta Hawks", "濂囨墠": "Washington Wizards",
-    "楠戝＋": "Cleveland Cavaliers", "榛勮渹": "Charlotte Hornets", "娲诲": "Detroit Pistons",
-    "76浜?: "Philadelphia 76ers", "姝ヨ鑰?: "Indiana Pacers", "榄旀湳": "Orlando Magic",
-    "鐚涢緳": "Toronto Raptors", "灏煎厠鏂?: "New York Knicks", "鍏墰": "Chicago Bulls",
-    "鐏": "Houston Rockets", "闆勯箍": "Milwaukee Bucks", "鍕囧＋": "Golden State Warriors",
-    "妫灄鐙?: "Minnesota Timberwolves", "鎺橀噾": "Denver Nuggets", "楣堥箷": "New Orleans Pelicans",
-    "椹埡": "San Antonio Spurs", "鐖靛＋": "Utah Jazz", "闆烽渾": "Oklahoma City Thunder",
-    "鐙渚?: "Dallas Mavericks", "婀栦汉": "Los Angeles Lakers", "蹇埞": "Los Angeles Clippers",
-    "鍥界帇": "Sacramento Kings", "鐏扮唺": "Memphis Grizzlies", "寮€鎷撹€?: "Portland Trail Blazers",
-    "澶槼": "Phoenix Suns", "绡綉": "Brooklyn Nets", "鍑皵鐗逛汉": "Boston Celtics",
+    "热火": "Miami Heat", "老鹰": "Atlanta Hawks", "奇才": "Washington Wizards",
+    "骑士": "Cleveland Cavaliers", "黄蜂": "Charlotte Hornets", "活塞": "Detroit Pistons",
+    "76人": "Philadelphia 76ers", "步行者": "Indiana Pacers", "魔术": "Orlando Magic",
+    "猛龙": "Toronto Raptors", "尼克斯": "New York Knicks", "公牛": "Chicago Bulls",
+    "火箭": "Houston Rockets", "雄鹿": "Milwaukee Bucks", "勇士": "Golden State Warriors",
+    "森林狼": "Minnesota Timberwolves", "掘金": "Denver Nuggets", "鹈鹕": "New Orleans Pelicans",
+    "马刺": "San Antonio Spurs", "爵士": "Utah Jazz", "雷霆": "Oklahoma City Thunder",
+    "独行侠": "Dallas Mavericks", "湖人": "Los Angeles Lakers", "快船": "Los Angeles Clippers",
+    "国王": "Sacramento Kings", "灰熊": "Memphis Grizzlies", "开拓者": "Portland Trail Blazers",
+    "太阳": "Phoenix Suns", "篮网": "Brooklyn Nets", "凯尔特人": "Boston Celtics",
 }
 EN2CN = {v: k for k, v in CN2EN.items()}
 
 
-# ---------------------------------------------------------------- 鍩虹宸ュ叿
+# ---------------------------------------------------------------- 基础工具
 def load_json(path, default):
     if os.path.exists(path):
         try:
@@ -125,21 +125,21 @@ def norm_cdf(x):
 
 
 def fair_probs(oa, oh):
-    """鍘绘按褰掍竴锛氳繑鍥?(瀹㈤槦姒傜巼, 涓婚槦姒傜巼)"""
+    """去水归一：返回 (客队概率, 主队概率)"""
     ra, rh = 1.0 / oa, 1.0 / oh
     s = ra + rh
     return ra / s, rh / s
 
 
 def run_predict(args):
-    """璋?nba_predict.py 瀛愬懡浠わ紝杩斿洖 (returncode, stdout)"""
+    """调 nba_predict.py 子命令，返回 (returncode, stdout)"""
     cmd = [sys.executable, os.path.join(BASE, "nba_predict.py")] + args
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
                        cwd=BASE, timeout=300)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
-# ---------------------------------------------------------------- 鏁版嵁閲囬泦
+# ---------------------------------------------------------------- 数据采集
 def load_csv_rows():
     rows = []
     for fn in SEASONS:
@@ -152,7 +152,7 @@ def load_csv_rows():
 
 
 def fetch_jingcai():
-    """鎶?500 缃戠珵褰╃鐞冮〉锛圙BK锛夛紝杩斿洖 list[game]锛涘け璐ヨ繑鍥?[]"""
+    """抓 500 网竞彩篮球页（GBK），返回 list[game]；失败返回 []"""
     import urllib.request
     url = "https://trade.500.com/jclq/"
     req = urllib.request.Request(url, headers={
@@ -184,8 +184,8 @@ def fetch_jingcai():
 
 
 def _jc_leg_odds(num, side):
-    """绔炲僵璁╁垎鑳滆礋瀹炰环 (500缃戝疄鏃? 鍗曡繘绋嬬紦瀛?; 鏈紑鍞?鏈敹褰曢€€鍥?SPREAD_ODDS_ASSUME
-    2026-11-07 鐢ㄦ埛闇€姹? 缁勫悎涓茶禂鐜囬』涓虹珵褰╁疄浠疯€岄潪 1.75 鍋囪"""
+    """竞彩让分胜负实价 (500网实时, 单进程缓存); 未开售/未收录退回 SPREAD_ODDS_ASSUME
+    2026-11-07 用户需求: 组合串赔率须为竞彩实价而非 1.75 假设"""
     try:
         import nba_jc_track as JT
         pair = JT.rfsf_for(num) if num else (None, None)
@@ -198,8 +198,8 @@ def _jc_leg_odds(num, side):
 
 
 def fetch_espn_odds_full(date_et, archive=True):
-    """ESPN 鐩樺彛蹇収(鍚?DK 寮€鐩樼嚎) 鈫?{(away_en, home_en): {...}}锛沘rchive=True 鏃跺綊妗ｅ埌
-    nba_odds_history.json (鏀剁洏绾胯窡韪? 寮€鐩樷啋褰撳墠绉诲姩鏂瑰悜鐨勭爺绌舵暟鎹? 姣忔鎶撳彇瀛樹竴鏉?"""
+    """ESPN 盘口快照(含 DK 开盘线) → {(away_en, home_en): {...}}；archive=True 时归档到
+    nba_odds_history.json (收盘线跟踪: 开盘→当前移动方向的研究数据, 每次抓取存一条)"""
     import urllib.request
     d = date_et.strftime("%Y%m%d")
     url = ("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + d)
@@ -283,7 +283,7 @@ ESPN_ABBR_FULL = {
 
 
 def fetch_espn_odds(date_et):
-    """澶囩敤锛欵SPN 璁板垎鏉垮彇 DraftKings 绾匡紙鍥介檯鐩橈級"""
+    """备用：ESPN 记分板取 DraftKings 线（国际盘）"""
     import urllib.request
     d = date_et.strftime("%Y%m%d")
     url = ("https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=" + d)
@@ -294,7 +294,7 @@ def fetch_espn_odds(date_et):
     except Exception:
         return []
     games = []
-    abbr_map = {  # ESPN abbreviation -> 鑻辨枃鍏ㄥ悕锛堜笌鍙拌处涓€鑷达級
+    abbr_map = {  # ESPN abbreviation -> 英文全名（与台账一致）
         "ATL": "Atlanta Hawks", "BOS": "Boston Celtics", "BKN": "Brooklyn Nets",
         "CHA": "Charlotte Hornets", "CHI": "Chicago Bulls", "CLE": "Cleveland Cavaliers",
         "DAL": "Dallas Mavericks", "DEN": "Denver Nuggets", "DET": "Detroit Pistons",
@@ -311,10 +311,10 @@ def fetch_espn_odds(date_et):
     for ev in data.get("events", []):
         comp = ev["competitions"][0]
         odds = comp.get("odds") or []
-        # 2026-11-10 淇(鍦烘婧愪笌璧旂巼瑙ｈ€? 鐢ㄦ埛鎵瑰噯): 姝ゅ墠 odds 涓虹┖鐩存帴 continue, 鏈寕鐩樺彛
-        # 鍦烘琚潤榛樹涪寮?鈫?11-09 鐨?304/306/309 涓夊満姘镐箙缂鸿处(婊＄櫨棰勬湡钀界┖鏍瑰洜)銆備慨澶嶅悗
-        # 鏃犵洏鍙ｅ満娆＄収甯歌繑鍥?line/total=None), 鐩樺彛鐢?--pick 渚?espn_odds_for 鐙珛鏌ヨ,
-        # 璧涘悗缂虹嚎鐢?backfill_mkt_spread 浠?HF/蹇収鍥炲～
+        # 2026-11-10 修复(场次源与赔率解耦, 用户批准): 此前 odds 为空直接 continue, 未挂盘口
+        # 场次被静默丢弃 → 11-09 的 304/306/309 三场永久缺账(满百预期落空根因)。修复后
+        # 无盘口场次照常返回(line/total=None), 盘口由 --pick 侧 espn_odds_for 独立查询,
+        # 赛后缺线由 backfill_mkt_spread 从 HF/快照回填
         det, ou = "", None
         if odds:
             o = odds[0]
@@ -330,10 +330,10 @@ def fetch_espn_odds(date_et):
                 away = nm
         if not home or not away:
             continue
-        # details 濡?"ATL -3.5"锛堣鍒嗘柟缂╁啓, 鏁板€?璇ラ槦鑷韩璁╁垎绾? 璐?璇ラ槦璁╁垎锛?
-        # 2026-11-03 淇: 鍘熶袱鍒嗘敮绗﹀彿鍐欏弽鈥斺€斾富闃?璁╁垎鏂规椂 line_home 搴斿彇 val(璐? 鑰岄潪 -val,
-        # 瀹㈤槦=璁╁垎鏂规椂涓婚槦鍙楄搴斿彇 -val(姝?; 淇鍓?espn 鍏滃簳婧愮殑璁╁垎绾垮叏鍙?绔炲僵鏈寕鐩樻椂棣栨鍚敤鏆撮湶),
-        # 涓?nba_predict.espn_odds_for 鍚屽彛寰? 鍙?fav 鍖归厤鏀?in home_ab 瀹瑰繊鍚岄槦澶氱缉鍐?SA/SAS)
+        # details 如 "ATL -3.5"（让分方缩写, 数值=该队自身让分线, 负=该队让分）
+        # 2026-11-03 修复: 原两分支符号写反——主队=让分方时 line_home 应取 val(负) 而非 -val,
+        # 客队=让分方时主队受让应取 -val(正); 修复前 espn 兜底源的让分线全反(竞彩未挂盘时首次启用暴露),
+        # 与 nba_predict.espn_odds_for 同口径; 另 fav 匹配改 in home_ab 容忍同队多缩写(SA/SAS)
         mm = re.match(r"^(\w+)\s+([+-]?\d+\.5)$", det.strip())
         line_home = None
         if mm and mm.group(1):
@@ -341,9 +341,9 @@ def fetch_espn_odds(date_et):
             val = float(mm.group(2))
             home_ab = [k for k, v in abbr_map.items() if v == home]
             if home_ab and fav in home_ab:
-                line_home = val       # 涓婚槦涓鸿鍒嗘柟: details 鍗充富闃熺嚎(璐?璁?
+                line_home = val       # 主队为让分方: details 即主队线(负=让)
             else:
-                line_home = -val      # 瀹㈤槦涓鸿鍒嗘柟: 涓婚槦鍙楄(姝?
+                line_home = -val      # 客队为让分方: 主队受让(正)
         games.append({"num": "-", "date": d, "time": "", "home_cn": EN2CN.get(home, home),
                       "away_cn": EN2CN.get(away, away), "home_en": home, "away_en": away,
                       "rangfen": line_home, "total": ou,
@@ -351,7 +351,7 @@ def fetch_espn_odds(date_et):
     return games
 
 
-# ---------------------------------------------------------------- 鍒嗘瀽
+# ---------------------------------------------------------------- 分析
 def season_records(rows26):
     rec = defaultdict(lambda: [0, 0, 0])
     for r in rows26:
@@ -377,9 +377,9 @@ def h2h(team_a, team_b, rows, max_det=3):
             w[idx] += 1
             margin = (hs - as_) if h == team_a else (as_ - hs)
             det.append((r.get("season", ""), r["date_et"][5:10],
-                        "涓? if h == team_a else "瀹?, margin))
+                        "主" if h == team_a else "客", margin))
     det.sort(key=lambda t: (t[0], t[1]), reverse=True)
-    return w, [f"{d[1]} {d[2]}鍦?{d[3]:+d}" for d in det[:max_det]]
+    return w, [f"{d[1]} {d[2]}场 {d[3]:+d}" for d in det[:max_det]]
 
 
 def match_ledger(ledger, date_et):
@@ -387,11 +387,11 @@ def match_ledger(ledger, date_et):
 
 
 def fetch_espn_bpi(date_et, force=False):
-    """ESPN BPI 瀵圭収鏁版嵁 (2026-10-31): 鍗曞満 summary 绔偣 predictor.gameProjection
-    = ESPN Matchup Predictor 妯″瀷鑳滅巼%锛堜笌涓枃濯掍綋鎼繍鐨?ESPN 棰勬祴鑳滅巼"鍚屾簮锛夈€?
-    鐢ㄩ€旓細绠€鎶モ憼鎬昏〃/鈶＄畝鏋愮殑澶栭儴妯″瀷瀵圭収鍒楋紝涓嶈繘鏈ā鍨?闂ㄧ锛堝弬鏁板喕缁撲护涓嶅彈褰卞搷锛夈€?
-    缂撳瓨 nba_bpi_cache.json: {缇庝笢鏃ユ湡: {"瀹|涓?: {away,home,ts}}}锛?
-    鍚屾棩姣忓満 1 灏忔椂鍐呭鐢紱鍗曞満鎶撳彇澶辫触淇濈暀鏃у€硷紝鍏ㄥけ璐ヤ笉瑕嗙洊缂撳瓨銆?""
+    """ESPN BPI 对照数据 (2026-10-31): 单场 summary 端点 predictor.gameProjection
+    = ESPN Matchup Predictor 模型胜率%（与中文媒体搬运的"ESPN 预测胜率"同源）。
+    用途：简报①总表/②简析的外部模型对照列，不进本模型/门禁（参数冻结令不受影响）。
+    缓存 nba_bpi_cache.json: {美东日期: {"客||主": {away,home,ts}}}，
+    同日每场 1 小时内复用；单场抓取失败保留旧值，全失败不覆盖缓存。"""
     key = date_et.isoformat()
     cache = load_json(BPI_CACHE, {})
     day = cache.get(key) or {}
@@ -422,7 +422,7 @@ def fetch_espn_bpi(date_et, force=False):
             if not (anm and hnm):
                 continue
             pred = comp.get("predictor")
-            if not pred:      # 璁板垎鏉块€氬父鏃?predictor, 閫€鍥炲崟鍦?summary 绔偣
+            if not pred:      # 记分板通常无 predictor, 退回单场 summary 端点
                 pred = NP.espn_get(ESPN_SUMMARY % e["id"]).get("predictor")
             if not pred:
                 continue
@@ -436,36 +436,36 @@ def fetch_espn_bpi(date_et, force=False):
         except Exception:
             continue
     if out:
-        day.update(out)      # 鍗曞満澶辫触鏃朵繚鐣欐棫鍊?
+        day.update(out)      # 单场失败时保留旧值
         cache[key] = day
-        for k in sorted(cache.keys())[:-10]:   # 鍙暀鏈€杩?10 涓瘮璧涙棩
+        for k in sorted(cache.keys())[:-10]:   # 只留最近 10 个比赛日
             del cache[k]
         save_json(BPI_CACHE, cache)
     return day
 
 
 def bpi_note(x, bpi):
-    """鈶¤妭 ESPN BPI 瀵圭収鍙ワ細涓夋柟锛堟ā鍨?鏈烘瀯/ESPN锛夋柟鍚戜笌鍋忓樊鐨勫ぇ鐧借瘽鏍囨敞"""
+    """②节 ESPN BPI 对照句：三方（模型/机构/ESPN）方向与偏差的大白话标注"""
     b = (bpi or {}).get(f'{x["away_en"]}||{x["home_en"]}')
     if not b:
         return None
     bph = b["home"] / 100.0
     fav = lambda t: x["home_cn"] if t >= 0.5 else x["away_cn"]
-    d_me = x["p_home"] - bph          # 妯″瀷 - ESPN (涓婚槦瑙嗚)
-    d_ei = bph - x["p_fair_home"]     # ESPN - 鏈烘瀯
+    d_me = x["p_home"] - bph          # 模型 - ESPN (主队视角)
+    d_ei = bph - x["p_fair_home"]     # ESPN - 机构
     if fav(x["p_home"]) != fav(bph):
-        note = f'ESPN 绔檣fav(bph)}涓€杈癸紝涓庢ā鍨嬬浉宸︼紙宸?{abs(d_me) * 100:.0f}pp锛夆€斺€斾笁鏂瑰垎姝э紝璋ㄦ厧鍙傝€?
+        note = f'ESPN 站{fav(bph)}一边，与模型相左（差 {abs(d_me) * 100:.0f}pp）——三方分歧，谨慎参考'
     elif abs(d_ei) >= 0.10:
-        note = f'ESPN 姣旀満鏋勬洿鐪嬪ソ{fav(bph)}锛堝樊 {abs(d_ei) * 100:.0f}pp锛?
+        note = f'ESPN 比机构更看好{fav(bph)}（差 {abs(d_ei) * 100:.0f}pp）'
     elif abs(d_me) >= 0.10:
-        note = f'ESPN 姣旀ā鍨嬫洿鐪嬪ソ{fav(bph)}锛堝樊 {abs(d_me) * 100:.0f}pp锛?
+        note = f'ESPN 比模型更看好{fav(bph)}（差 {abs(d_me) * 100:.0f}pp）'
     else:
-        note = "涓夋柟鍚屽悜"
-    return f'- ESPN BPI锛歿x["away_cn"]} {b["away"]:.0f}% / {x["home_cn"]} {b["home"]:.0f}%鈥斺€攞note}'
+        note = "三方同向"
+    return f'- ESPN BPI：{x["away_cn"]} {b["away"]:.0f}% / {x["home_cn"]} {b["home"]:.0f}%——{note}'
 
 
 def enrich(games, ledger_day, rows, rec26, injuries, sigma, inj_audit=None, espn_open=None):
-    """鍚堝苟 绔炲僵/ESPN 鏁版嵁 + 鍙拌处棰勬祴 + H2H/鎴樼哗锛岃緭鍑哄垎鏋愯"""
+    """合并 竞彩/ESPN 数据 + 台账预测 + H2H/战绩，输出分析行"""
     inj_audit = inj_audit or {}
     espn_open = espn_open or {}
     out = []
@@ -476,9 +476,9 @@ def enrich(games, ledger_day, rows, rec26, injuries, sigma, inj_audit=None, espn
                     if r.get("home") == home_en and r.get("away") == away_en), None)
         if not rec:
             continue
-        margin = rec.get("margin", 0.0)                      # 妯″瀷锛氫富闃熷噣鑳滐紙涓昏瑙掞級
+        margin = rec.get("margin", 0.0)                      # 模型：主队净胜（主视角）
         p_home = rec.get("p_home", 50.0) / 100.0
-        line_home = g.get("rangfen")                          # 绔炲僵璁╁垎绾匡紙涓昏瑙掞紝璐?璁╋級
+        line_home = g.get("rangfen")                          # 竞彩让分线（主视角，负=让）
         mkt_margin = -line_home if line_home is not None else None
         div = (margin - mkt_margin) if mkt_margin is not None else None
         oa, oh = g.get("odds_away"), g.get("odds_home")
@@ -486,62 +486,62 @@ def enrich(games, ledger_day, rows, rec26, injuries, sigma, inj_audit=None, espn
             pa, ph = fair_probs(oa, oh)
         else:
             pa, ph = 1 - p_home, p_home
-        edge = p_home - ph                                    # 妯″瀷-鏈烘瀯锛堜富闃熻瑙? pp/100锛?
-        # 璁╁垎瑕嗙洊锛堟帹鑽愭柟鍚戦偅渚э級
+        edge = p_home - ph                                    # 模型-机构（主队视角, pp/100）
+        # 让分覆盖（推荐方向那侧）
         cov_home = norm_cdf((margin + line_home) / sigma) if line_home is not None else None
         cov_away = (1 - cov_home) if cov_home is not None else None
-        # 淇″彿鍒嗙被
+        # 信号分类
         if div is not None and div <= -3:
-            sig = "fade"       # 妯″瀷鐪嬩綆涓婚槦锛堝闃熻鐩栧己淇″彿锛?
+            sig = "fade"       # 模型看低主队（客队覆盖强信号）
         elif div is not None and div >= 3:
-            sig = "fade_home"  # 妯″瀷鐪嬮珮涓婚槦
+            sig = "fade_home"  # 模型看高主队
         else:
             sig = "neutral"
-        # 2026-12 瀹¤: 鍒犻櫎 脳1.10/脳0.75/灏侀《 绛夋媿鑴戣涔樺瓙銆?
-        # cov_adj 蹇呴』鏄閫変晶鐨勭湡瀹炴鎬佽鐩栨鐜? 鏂瑰悜鍋忓ソ鍙繘鏄熺骇灞曠ず, 涓嶈繘 EV銆?
+        # 2026-12 审计: 删除 ×1.10/×0.75/封顶 等拍脑袋乘子。
+        # cov_adj 必须是被选侧的真实正态覆盖概率; 方向偏好只进星级展示, 不进 EV。
         cov_adj = max(cov_home, cov_away) if cov_home is not None else None
-        # 鏄熺骇锛氱湅浣庝俊鍙锋渶寮哄彲缁欎笁鏄燂紱鐪嬮珮鏂瑰悜鎵撴姌鏈€澶氫袱鏄燂紱妯″瀷缈诲悜鍐烽棬鏂?鍗氬喎馃幉
+        # 星级：看低信号最强可给三星；看高方向打折最多两星；模型翻向冷门方=博冷🎲
         mkt_fav_home = ph >= 0.5
         model_fav_home = p_home >= 0.5
         if sig == "fade":
-            stars = "猸愨瓙猸? if (cov_adj or 0) >= 0.60 else "猸愨瓙"
+            stars = "⭐⭐⭐" if (cov_adj or 0) >= 0.60 else "⭐⭐"
         elif sig == "fade_home":
-            # 2026-11-10 瑙ｅ皝鏍″噯鈶?鐢ㄦ埛鎵瑰噯): 鐪嬮珮妗ｆ亽 猸愩€傚疄鐩樹緷鎹?n=24): |edge|鈮?.08 鐨?
-            # "寮虹湅楂?猸愨瓙瀛愰泦瑕嗙洊浠?9/18(50%), 寮辩湅楂樷瓙瀛愰泦鍙嶈€?5/6(83%) 鈥?妯″瀷 edge 瓒婂ぇ
-            # 瓒婅繃搴﹁嚜淇?涓庤冻鐞冧晶鍚屾瀯); 猸愨瓙 妗?90% 鐢辩湅楂樻瀯鎴愯嚧鍏ㄦ。 10/20=50%銆?
-            # 闄嶆槦鍚?猸愨瓙 浠呭墿 fade 浣庤鐩?瓒呴浠峰€煎満, 鏄熺骇涓庝俊鍙锋《鑰﹀悎瑙ｈ€︺€?00 鍦哄妫€
-            stars = "猸?
+            # 2026-11-10 解封校准③(用户批准): 看高档恒 ⭐。实盘依据(n=24): |edge|≥0.08 的
+            # "强看高"⭐⭐子集覆盖仅 9/18(50%), 弱看高⭐子集反而 5/6(83%) — 模型 edge 越大
+            # 越过度自信(与足球侧同构); ⭐⭐ 档 90% 由看高构成致全档 10/20=50%。
+            # 降星后 ⭐⭐ 仅剩 fade 低覆盖/超额价值场, 星级与信号桶耦合解耦。200 场复检
+            stars = "⭐"
         elif abs(edge) >= 0.08 and mkt_fav_home != model_fav_home:
-            stars = "馃幉"     # 妯″瀷绔欏埌鏈烘瀯鍐烽棬鏂?= 鐪熷崥鍐?
+            stars = "🎲"     # 模型站到机构冷门方 = 真博冷
         elif edge >= 0.08:
-            # 妯″瀷姣旀満鏋勬洿鐪嬪ソ鐑棬涓婚槦 鈫?瓒呴浠峰€?鐑棬鏂瑰悜)
-            stars = "猸愨瓙猸? if p_home >= 0.75 else "猸愨瓙"
+            # 模型比机构更看好热门主队 → 超额价值(热门方向)
+            stars = "⭐⭐⭐" if p_home >= 0.75 else "⭐⭐"
         elif edge <= -0.08:
-            # 妯″瀷姣旀満鏋勬洿鐪嬪ソ鐑棬瀹㈤槦 鈫?瓒呴浠峰€?
-            stars = "猸愨瓙猸? if p_home <= 0.25 else "猸愨瓙"
+            # 模型比机构更看好热门客队 → 超额价值
+            stars = "⭐⭐⭐" if p_home <= 0.25 else "⭐⭐"
         else:
-            stars = "猸?
+            stars = "⭐"
         hw, hl, hd = rec26.get(home_en, [0, 0, 0])
         aw, al, ad = rec26.get(away_en, [0, 0, 0])
         hw2 = h2h(away_en, home_en, rows)
-        # 浼ゅ仠鏂囨湰: 浼樺厛璇诲彴璐﹂殢棰勬祴鍏ヨ处鐨勭悆鍛樼骇瀹¤(鏁版嵁璺熼娴嬭蛋), 鍛戒护琛屽弬鏁板厬搴?
+        # 伤停文本: 优先读台账随预测入账的球员级审计(数据跟预测走), 命令行参数兑底
         e_audit = rec.get("inj_audit") or {}
         inj_bits = []
-        for side, team_en in (("瀹?, away_en), ("涓?, home_en)):
-            key = "away" if side == "瀹? else "home"
+        for side, team_en in (("客", away_en), ("主", home_en)):
+            key = "away" if side == "客" else "home"
             det = e_audit.get(key) or inj_audit.get(team_en)
             if det:
                 def _f(d):
                     if isinstance(d, dict):
-                        tag = "锛?s锛? % d["src"] if d.get("src") and d.get("src") != "鎵嬪伐" else ""
+                        tag = "（%s）" % d["src"] if d.get("src") and d.get("src") != "手工" else ""
                         return "%s[%s]%.1f%s" % (d.get("player", ""), d.get("status", ""), d.get("pts", 0.0), tag)
                     return "%s[%s]%.1f" % (d[0], d[1], d[3])
-                inj_bits.append("%s闃熶激鍋? %s" % (side, ", ".join(_f(d) for d in det)))
+                inj_bits.append("%s队伤停: %s" % (side, ", ".join(_f(d) for d in det)))
             elif injuries.get(team_en):
-                inj_bits.append("%s闃熶激鐥呰皟鏁?-%.1f" % (side, injuries[team_en]))
-        inj_txt = "锛?.join(inj_bits) if inj_bits else "鏃犻噸澶ф柊澧?
+                inj_bits.append("%s队伤病调整 -%.1f" % (side, injuries[team_en]))
+        inj_txt = "；".join(inj_bits) if inj_bits else "无重大新增"
         roster_txt = rec.get("roster_desc") or ""
-        # 鏀剁洏绾胯窡韪? DK 寮€鐩?褰撳墠 (ESPN), 涓庣珵褰╃嚎骞跺垪灞曠ず
+        # 收盘线跟踪: DK 开盘/当前 (ESPN), 与竞彩线并列展示
         eo = (espn_open or {}).get((away_en, home_en)) or {}
         out.append({**g, "home_en": home_en, "away_en": away_en, "margin": margin,
                     "p_home": p_home, "p_fair_home": ph, "edge": edge, "div": div,
@@ -552,9 +552,9 @@ def enrich(games, ledger_day, rows, rec26, injuries, sigma, inj_audit=None, espn
                     "pred_total": rec.get("total"), "inj_txt": inj_txt,
                     "roster_txt": roster_txt,
                     "dk_open": eo.get("open_spread"), "dk_cur": eo.get("spread"),
-                    "home_rec": f"{hw}鑳渰hl}璐?鍑€鑳渰hd:+d}", "away_rec": f"{aw}鑳渰al}璐?鍑€鑳渰ad:+d}",
+                    "home_rec": f"{hw}胜{hl}负 净胜{hd:+d}", "away_rec": f"{aw}胜{al}负 净胜{ad:+d}",
                     "h2h": hw2,
-                    # 鍥涚淮搴﹀瓧娈?
+                    # 四维度字段
                     "home_score": rec.get("home_score"), "away_score": rec.get("away_score"),
                     "confidence": rec.get("confidence"), "sd_dynamic": rec.get("sd_dynamic"),
                     "fused_prob": rec.get("fused_prob"),
@@ -566,45 +566,45 @@ def p_model_high(p_home, edge):
     return (p_home >= 0.75) or (p_home < 0.5 and edge <= -0.08)
 
 
-CN2EN_T = CN2EN  # 閫忎紶鍒悕
+CN2EN_T = CN2EN  # 透传别名
 
 
 def rec_direction(x):
-    """鎬昏〃'鎺ㄨ崘'鍒楋細pick 鍦哄甫猸愬墠缂€锛涚湅楂樻柟鍚戞敞鏄庢墦鎶橈紱鍗氬喎=妯″瀷缈诲悜鍐烽棬鏂?""
+    """总表'推荐'列：pick 场带⭐前缀；看高方向注明打折；博冷=模型翻向冷门方"""
     side = x["home_cn"] if x["p_home"] >= 0.5 else x["away_cn"]
     if x["pick"] and x.get("pick_dir"):
-        # 2026-11-05 淇(鑷敓浜х増绉绘): 璁╁垎鎺ㄨ崘鏂瑰悜浠?pick_desc 瀹為檯鏂瑰悜涓哄噯鈥斺€攆ade 鍦烘ā鍨嬭儨鐜囩珯涓婚槦
-        # 浣嗘帹鑽愬闃熻鍒嗚鐩? 鍘?p_home 闃堝€间細鎶婃柟鍚戞樉绀哄弽 (鎬昏〃猸愬媷澹儨 vs 鈶㈢儹鐏?6.5 鐭涚浘, 璇涓嬫敞)
-        d = (x.get("pick_desc") or "").split("瑕嗙洊鐩樺彛")[0].strip()
-        if x["pick_dir"] == "璁╁垎" and d:
-            return f'猸恵d}[璁╁垎]'
-        return f'猸恵side}鑳淸{x["pick_dir"]}]'
+        # 2026-11-05 修复(自生产版移植): 让分推荐方向以 pick_desc 实际方向为准——fade 场模型胜率站主队
+        # 但推荐客队让分覆盖, 原 p_home 阈值会把方向显示反 (总表⭐勇士胜 vs ③热火+6.5 矛盾, 误导下注)
+        d = (x.get("pick_desc") or "").split("覆盖盘口")[0].strip()
+        if x["pick_dir"] == "让分" and d:
+            return f'⭐{d}[让分]'
+        return f'⭐{side}胜[{x["pick_dir"]}]'
     if x["sig"] == "fade_home":
-        return f'鍊惧悜{side}鑳?鐪嬮珮)'
-    if x["stars"] == "馃幉":
-        return f'馃幉{side}鑳?妯″瀷鍙嶈浆)'
-    return f'{side}鑳?
+        return f'倾向{side}胜(看高)'
+    if x["stars"] == "🎲":
+        return f'🎲{side}胜(模型反转)'
+    return f'{side}胜'
 
 
-# ---------------------------------------------------------------- 绠€鎶ョ敓鎴?
+# ---------------------------------------------------------------- 简报生成
 def star_sort_key(x):
-    order = {"猸愨瓙猸?: 0, "猸愨瓙": 1, "馃幉": 3, "猸?: 2}
+    order = {"⭐⭐⭐": 0, "⭐⭐": 1, "🎲": 3, "⭐": 2}
     return (order.get(x["stars"], 9), -abs(x["edge"]))
 
 
 def generate_visual_card(date_et, analyzed):
-    """鐢熸垚绾告湰绾簨椋庢牸瑙嗚鍗＄墖 (HTML)銆?
+    """生成纸本纪事风格视觉卡片 (HTML)。
 
-    涓?md 绠€鎶ヤ簰琛? md 鏄敮涓€浜嬪疄婧? 姝ゅ崱鐗囨槸瑙嗚鍛堢幇灞傘€?
-    鍖呭惈: 棰勬祴鎬昏〃 + 鏈€浼橀€夋嫨琛?(鎺ㄨ崘 + 鐞嗙敱)銆?
+    与 md 简报互补: md 是唯一事实源, 此卡片是视觉呈现层。
+    包含: 预测总表 + 最优选择行 (推荐 + 理由)。
     """
     bt = date_et.strftime("%Y-%m-%d")
     bj = (date_et + timedelta(days=1)).strftime("%m-%d")
 
-    # 鎺掑簭: 鎸夌疆淇″垎闄嶅簭
+    # 排序: 按置信分降序
     sorted_games = sorted(analyzed, key=lambda x: -x.get("conf_score", 0) if isinstance(x.get("conf_score"), (int, float)) else 0)
 
-    # 琛ㄦ牸琛岋紙鍥涚淮搴︼級
+    # 表格行（四维度）
     rows_html = []
     for x in sorted_games:
         away_cn = x.get("away_cn", x.get("away", ""))
@@ -612,41 +612,41 @@ def generate_visual_card(date_et, analyzed):
         p_home = x.get("p_home", 50) or 50
         p_away = 100 - p_home
         margin = x.get("margin", 0) or 0
-        total = x.get("pred_total") or x.get("mkt_total") or "鈥?
-        # 棰勬祴姣斿垎
+        total = x.get("pred_total") or x.get("mkt_total") or "—"
+        # 预测比分
         t = total if isinstance(total, (int, float)) else 230
         hs = round((t + margin) / 2)
         as_ = round((t - margin) / 2)
-        # 淇″績
+        # 信心
         abs_m = abs(margin)
-        if abs_m >= 10: conf = "楂?
-        elif abs_m >= 5: conf = "涓?
-        else: conf = "浣?
-        # 澶氭簮鍏辫瘑
+        if abs_m >= 10: conf = "高"
+        elif abs_m >= 5: conf = "中"
+        else: conf = "低"
+        # 多源共识
         fused = x.get("fused_prob")
         if fused:
-            consensus = "涓夋簮鍚屽悜" if len(fused.get("sources", {})) == 3 else "鍙屾簮"
+            consensus = "三源同向" if len(fused.get("sources", {})) == 3 else "双源"
             for v in fused.get("sources", {}).values():
                 if v < 0.5:
                     pass
             dirs = [v >= 0.5 for v in fused.get("sources", {}).values()]
             if len(dirs) >= 2 and len(set(dirs)) == 1:
-                consensus = "涓夋簮鍚屽悜" if len(dirs) == 3 else "鍙屾簮鍚屽悜"
+                consensus = "三源同向" if len(dirs) == 3 else "双源同向"
             else:
-                consensus = "婧愰棿鍒嗘"
+                consensus = "源间分歧"
             fused_s = f"{fused['fused']:.0%}"
         else:
-            consensus = "寰呮帴鍏?
-            fused_s = "鈥?
+            consensus = "待接入"
+            fused_s = "—"
         rows_html.append(
             f"<tr><td>{away_cn} @ {home_cn}</td>"
             f"<td>{away_cn} {as_}:{hs} {home_cn}</td>"
             f"<td>{margin:+.1f}</td>"
             f"<td>{conf}</td>"
-            f"<td>{fused_s}锛坽consensus}锛?/td></tr>"
+            f"<td>{fused_s}（{consensus}）</td></tr>"
         )
 
-    # 鏈€浼橀€夋嫨: 缃俊鍒嗘渶楂樼殑涓€鍦?
+    # 最优选择: 置信分最高的一场
     best = sorted_games[0] if sorted_games else None
     best_html = ""
     if best:
@@ -658,25 +658,25 @@ def generate_visual_card(date_et, analyzed):
         stars = best.get("stars", "")
         sig = best.get("sig", "")
         div = best.get("div")
-        # 鎺ㄨ崘鏂瑰悜
+        # 推荐方向
         fav = home_cn if p_home > 50 else away_cn
         fav_en = best.get("home_en", "") if p_home > 50 else best.get("away_en", "")
-        # 鐞嗙敱
+        # 理由
         reasons = []
         if p_home >= 65 or p_away >= 65:
-            reasons.append(f"鏍″噯鍚庤儨鐜?{max(p_home, p_away):.0f}%锛岄珮缃俊")
+            reasons.append(f"校准后胜率 {max(p_home, p_away):.0f}%，高置信")
         if div is not None and abs(div) >= 3:
             if div <= -3:
-                reasons.append(f"妯″瀷姣斿競鍦烘洿鐪嬪ソ{fav} {abs(div):.1f} 鍒嗭紙鐪嬩綆鐑棬锛屽己淇″彿锛?)
+                reasons.append(f"模型比市场更看好{fav} {abs(div):.1f} 分（看低热门，强信号）")
             elif div >= 3:
-                reasons.append(f"妯″瀷姣斿競鍦烘洿鐪嬪ソ{fav} {abs(div):.1f} 鍒嗭紙鐪嬮珮鏂瑰悜锛?)
+                reasons.append(f"模型比市场更看好{fav} {abs(div):.1f} 分（看高方向）")
         if sig == "fade":
-            reasons.append("fade 淇″彿锛堝洖娴?76% 鍛戒腑鐜囷級")
+            reasons.append("fade 信号（回测 76% 命中率）")
         if not reasons:
-            reasons.append(f"涓庡競鍦烘柟鍚戜竴鑷达紝缃俊鍒?{best.get('conf_score', 0):.2f}")
-        reason_text = "锛?.join(reasons)
+            reasons.append(f"与市场方向一致，置信分 {best.get('conf_score', 0):.2f}")
+        reason_text = "；".join(reasons)
 
-        # 鍒嗘睜鍙拌处淇℃伅锛堢敎鐐瑰尯/閫嗚鍖?璁╁垎delta/鐩樺彛姣斿锛?
+        # 分池台账信息（甜点区/逆行区/让分delta/盘口比对）
         pool_html = ""
         try:
             from nba_pool_ledger import load as _pl_load, brief_lines as _pl_brief
@@ -687,23 +687,23 @@ def generate_visual_card(date_et, analyzed):
             _contra = [l for l in _pl_today if l.get("contra")]
             _spr = [l for l in _pl_today if l.get("spread_pool") == "bet" and not l.get("sweet")]
             if _sweet or _contra or _spr:
-                pool_html = '<h3>鍒嗘睜鍙拌处</h3>'
+                pool_html = '<h3>分池台账</h3>'
                 if _sweet:
-                    pool_html += f'<p><strong>鐢滅偣鍖?/strong> {len(_sweet)} 鑵匡紙鏂瑰悜鍛戒腑 75.6%锛岄噸鐐规帹鑽愶級</p>'
+                    pool_html += f'<p><strong>甜点区</strong> {len(_sweet)} 腿（方向命中 75.6%，重点推荐）</p>'
                     for l in _sweet[:3]:
                         nm = l["home"] if l["side"] == "home" else l["away"]
                         gap = l.get("dk_gap")
                         gap_s = ""
                         if gap:
                             if gap[1] > 0.02:
-                                gap_s = f"锛堢珵褰╅珮{gap[1]:.2f}路閰嶉鍑忥級"
+                                gap_s = f"（竞彩高{gap[1]:.2f}·配额减）"
                             elif gap[1] < -0.02:
-                                gap_s = f"锛堢珵褰╀綆{abs(gap[1]):.2f}路绾㈠埄锛?
-                        pool_html += f'<p>  {nm} @{l.get("odds_ml",0):.2f}锝淒K鍏钩{gap[0] if gap else "鈥?}{gap_s}</p>'
+                                gap_s = f"（竞彩低{abs(gap[1]):.2f}·红利）"
+                        pool_html += f'<p>  {nm} @{l.get("odds_ml",0):.2f}｜DK公平{gap[0] if gap else "—"}{gap_s}</p>'
                 if _spr:
-                    pool_html += f'<p><strong>璁╁垎瑙傚療姹?/strong> {len(_spr)} 鑵匡紙delta鈭圼1.5,4.5]锛孉TS 69%锛?/p>'
+                    pool_html += f'<p><strong>让分观察池</strong> {len(_spr)} 腿（delta∈[1.5,4.5]，ATS 69%）</p>'
                 if _contra:
-                    pool_html += f'<p><strong>閫嗚鍖?/strong> {len(_contra)} 鑵匡紙鍙璐︿笉涓嬫敞锛屾柟鍚?50%锛?/p>'
+                    pool_html += f'<p><strong>逆行区</strong> {len(_contra)} 腿（只记账不下注，方向 50%）</p>'
         except Exception:
             pass
 
@@ -711,13 +711,13 @@ def generate_visual_card(date_et, analyzed):
         _as = round((_t - margin) / 2)
         _hs = round((_t + margin) / 2)
         best_html = f"""
-  <h3>鏈€浼橀€夋嫨</h3>
-  <p><strong>{away_cn} @ {home_cn}</strong> 鈫?鎺ㄨ崘 <strong>{fav}</strong></p>
-  <p>銆愭柟鍚戙€憑fav} 鑳滅巼 {max(p_home, p_away):.0f}%</p>
-  <p>銆愬箙搴︺€戦娴嬭鍒?{margin:+.1f}锝滈娴嬫瘮鍒?{away_cn} {_as}:{_hs} {home_cn}</p>
-  <p>銆愪俊蹇冦€憑'楂? if abs(margin)>=10 else '涓? if abs(margin)>=5 else '浣?}</p>
-  <p>銆愬婧愬叡璇嗐€憑fused_s if best.get('fused_prob') else '寰呮帴鍏?}</p>
-  <p>鐞嗙敱锛歿reason_text}</p>
+  <h3>最优选择</h3>
+  <p><strong>{away_cn} @ {home_cn}</strong> → 推荐 <strong>{fav}</strong></p>
+  <p>【方向】{fav} 胜率 {max(p_home, p_away):.0f}%</p>
+  <p>【幅度】预测让分 {margin:+.1f}｜预测比分 {away_cn} {_as}:{_hs} {home_cn}</p>
+  <p>【信心】{'高' if abs(margin)>=10 else '中' if abs(margin)>=5 else '低'}</p>
+  <p>【多源共识】{fused_s if best.get('fused_prob') else '待接入'}</p>
+  <p>理由：{reason_text}</p>
   {pool_html}
 """
 
@@ -726,7 +726,7 @@ def generate_visual_card(date_et, analyzed):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NBA 棰勬祴绠€鎶?路 {bj}</title>
+<title>NBA 预测简报 · {bj}</title>
 <style>
 :root {{
   --vc-bg: #FBF9F3; --vc-page: #F3EFE4; --vc-panel: #F3F3EC;
@@ -766,10 +766,10 @@ body {{ margin: 0; padding: 24px; background: var(--vc-page); }}
 <body>
 <div class="vc-body">
 <section class="card">
-  <h2>NBA 棰勬祴绠€鎶?路 鍖椾含 {bj}</h2>
-  <p>妯″瀷 v1.0 + 璁粌闂幆鏍″噯</p>
+  <h2>NBA 预测简报 · 北京 {bj}</h2>
+  <p>模型 v1.0 + 训练闭环校准</p>
   <table>
-    <tr><th>瀵归樀</th><th>棰勬祴姣斿垎</th><th>璁╁垎</th><th>淇″績</th><th>澶氭簮鍏辫瘑</th></tr>
+    <tr><th>对阵</th><th>预测比分</th><th>让分</th><th>信心</th><th>多源共识</th></tr>
     {''.join(rows_html)}
   </table>
   {best_html}
@@ -784,31 +784,31 @@ def build_report(date_et, rows_analyzed, evo_text, injuries, bpi=None):
     bt = date_et.strftime("%Y-%m-%d")
     bj = (date_et + timedelta(days=1)).strftime("%m-%d")
     L = []
-    # 棰勬祴甯傚満淇″彿鏁版嵁锛坣ba-volume 浠撳簱, 澶辫触闄嶇骇涓虹┖锛?
+    # 预测市场信号数据（nba-volume 仓库, 失败降级为空）
     vol_data = {}
     try:
         from nba_volume_bridge import fetch_volume_data, volume_features_for_game, format_volume_signal
         vol_data = fetch_volume_data()
     except Exception:
         pass
-    L.append(f"# 馃弨 NBA 绔炲僵棰勬祴绠€鎶?路 缇庝笢 {bt} / 鍖椾含 {bj} 鏅╘n")
+    L.append(f"# 🏀 NBA 竞彩预测简报 · 美东 {bt} / 北京 {bj} 晨\n")
     src = rows_analyzed[0]["src"] if rows_analyzed else "espn"
-    # 鎵规鐗堟湰璇氬疄鏍囨敞: 鍙拌处 entry 鐨?model_version (v1.0 灏佽璧峰叆璐?;
-    # 鏃ф壒娆℃棤鎴?鈫?娉ㄦ槑棰勬祴涓烘棫鍙ｅ緞, 绠€鎶ユ覆鏌撳眰 (鏄熺骇/EV/鎶曡祫鏀剁泭) 浠嶆槸褰撳墠浠ｇ爜
+    # 批次版本诚实标注: 台账 entry 的 model_version (v1.0 封装起入账);
+    # 旧批次无戳 → 注明预测为旧口径, 简报渲染层 (星级/EV/投资收益) 仍是当前代码
     _bvs = sorted({x.get("model_version") for x in rows_analyzed if x.get("model_version")})
     if _bvs:
-        _ver = "銆?.join(_bvs) + "锛堝皝瑁呭喕缁撶増锛涘弬鏁板彉鏇撮』纭锛?
+        _ver = "、".join(_bvs) + "（封装冻结版；参数变更须确认）"
     else:
-        _ver = NP.MODEL_VERSION + "锛堟湰鎵规棰勬祴鍏ヨ处鏃╀簬灏佽锛屽垎宸?鑳滅巼涓烘棫鍙ｅ緞锛涙槦绾?EV/鎶曡祫鏀剁泭涓烘柊鍙ｅ緞锛?
-    L.append(f"> 妯″瀷鐗堟湰锛?*{_ver}**锝?
-              f"鏁版嵁婧愶細妯″瀷 nba_predict.py锛堟敹鐩樿瘎鍒嗗厛楠?ESPN 鏃ユ洿鍔ㄦ€佺姸鎬?鐞冨憳绾т激鐥?浼戣禌鏈熼樀瀹逛慨姝?琛岀▼/鑳岄潬鑳岋級锝?
-              f"璧旂巼/璁╁垎绾匡細{'500缃戠珵褰? if src == 'jingcai' else 'ESPN/DraftKings锛堢珵褰╂湭鎶撳埌锛屽鐢ㄦ簮锛?}"
-              f"锝滅洏鍙ｇЩ鍔細ESPN/DK 寮€鐩樷啋褰撳墠锝滀氦鎵嬩笌鎴樼哗锛欻F 鏁版嵁闆?ESPN 杩?4 鏃?
-              f"锝淓SPN BPI锛氬閮ㄩ樀瀹圭骇妯″瀷鑳滅巼瀵圭収锛堜笉杩涙湰妯″瀷锛塡n")
+        _ver = NP.MODEL_VERSION + "（本批次预测入账早于封装，分差/胜率为旧口径；星级/EV/投资收益为新口径）"
+    L.append(f"> 模型版本：**{_ver}**｜"
+              f"数据源：模型 nba_predict.py（收盘评分先验+ESPN 日更动态状态+球员级伤病+休赛期阵容修正+行程/背靠背）｜"
+              f"赔率/让分线：{'500网竞彩' if src == 'jingcai' else 'ESPN/DraftKings（竞彩未抓到，备用源）'}"
+              f"｜盘口移动：ESPN/DK 开盘→当前｜交手与战绩：HF 数据集+ESPN 近 4 日"
+              f"｜ESPN BPI：外部阵容级模型胜率对照（不进本模型）\n")
 
-    # ---- 鈶?鎬昏〃
-    L.append("## 鈶?棰勬祴鎬昏〃\n")
-    L.append("| 缂栧彿 | 瀵归樀锛堝 @ 涓伙級 | 鐙耽璧旂巼 瀹?涓?| 鏈烘瀯鑳滅巼 | 妯″瀷鑳滅巼 | ESPN BPI | 杩戜袱瀛ｄ氦鎵?| 鎺ㄨ崘 |")
+    # ---- ① 总表
+    L.append("## ① 预测总表\n")
+    L.append("| 编号 | 对阵（客 @ 主） | 独赢赔率 客/主 | 机构胜率 | 模型胜率 | ESPN BPI | 近两季交手 | 推荐 |")
     L.append("|---|---|---|---|---|---|---|---|")
     for x in sorted(rows_analyzed, key=lambda r: r["num"]):
         oa = f'{x["odds_away"]:.2f}' if x.get("odds_away") else "-"
@@ -823,143 +823,143 @@ def build_report(date_et, rows_analyzed, evo_text, injuries, bpi=None):
                  f'| {x["away_cn"]} {x["h2h"][0][0]}-{x["h2h"][0][1]} {x["home_cn"]} | {rec_direction(x)} {x["stars"]} |')
     L.append("")
 
-    # ---- 鈶?閫愬満绠€鏋愶紙鍥涚淮搴︼細鏂瑰悜+骞呭害+淇″績+澶氭簮鍏辫瘑锛?
-    L.append("## 鈶?閫愬満绠€鏋愶紙鍥涚淮搴︼級\n")
+    # ---- ② 逐场简析（四维度：方向+幅度+信心+多源共识）
+    L.append("## ② 逐场简析（四维度）\n")
     for x in sorted(rows_analyzed, key=lambda r: r["num"]):
-        # ---- 缁村害1: 鏂瑰悜 ----
+        # ---- 维度1: 方向 ----
         p_home = x.get("p_home", 50) or 50
         p_away = 100 - p_home
         if p_home >= 65:
-            direction = f"涓婚槦 {x['home_cn']}锛坽p_home:.0f}%锛?
+            direction = f"主队 {x['home_cn']}（{p_home:.0f}%）"
         elif p_away >= 65:
-            direction = f"瀹㈤槦 {x['away_cn']}锛坽p_away:.0f}%锛?
+            direction = f"客队 {x['away_cn']}（{p_away:.0f}%）"
         elif p_home >= 55:
-            direction = f"涓婚槦 {x['home_cn']} 鍋忕儹锛坽p_home:.0f}%锛?
+            direction = f"主队 {x['home_cn']} 偏热（{p_home:.0f}%）"
         elif p_away >= 55:
-            direction = f"瀹㈤槦 {x['away_cn']} 鍋忕儹锛坽p_away:.0f}%锛?
+            direction = f"客队 {x['away_cn']} 偏热（{p_away:.0f}%）"
         else:
-            direction = f"鍧囧娍锛堜富{p_home:.0f}% / 瀹p_away:.0f}%锛?
+            direction = f"均势（主{p_home:.0f}% / 客{p_away:.0f}%）"
 
-        # ---- 缁村害2: 骞呭害 ----
+        # ---- 维度2: 幅度 ----
         margin = x.get("margin", 0) or 0
-        total = x.get("pred_total") or x.get("mkt_total") or "鈥?
+        total = x.get("pred_total") or x.get("mkt_total") or "—"
         hs = x.get("home_score")
         as_ = x.get("away_score")
         if hs is not None and as_ is not None:
-            score_s = f"棰勬祴姣斿垎 {x['away_cn']} {as_} : {hs} {x['home_cn']}"
+            score_s = f"预测比分 {x['away_cn']} {as_} : {hs} {x['home_cn']}"
         else:
-            # 浠?margin+total 鎺ㄧ畻
+            # 从 margin+total 推算
             t = total if isinstance(total, (int, float)) else 230
             m = margin
             _hs = round((t + m) / 2)
             _as = round((t - m) / 2)
-            score_s = f"棰勬祴姣斿垎 {x['away_cn']} {_as} : {_hs} {x['home_cn']}"
-        margin_s = f"棰勬祴璁╁垎 {x['away_cn']}{'璧? if margin < 0 else '杈?} {abs(margin):.1f} 鍒?
+            score_s = f"预测比分 {x['away_cn']} {_as} : {_hs} {x['home_cn']}"
+        margin_s = f"预测让分 {x['away_cn']}{'赢' if margin < 0 else '输'} {abs(margin):.1f} 分"
 
-        # ---- 缁村害3: 淇″績 ----
+        # ---- 维度3: 信心 ----
         conf = x.get("confidence")
         sd_dyn = x.get("sd_dynamic")
-        if conf == "楂?:
-            conf_s = f"淇″績 楂橈紙蟽={sd_dyn or 11:.0f}锛屽ぇ鍒嗗樊鏂瑰悜鏄庣‘锛?
-        elif conf == "涓?:
-            conf_s = f"淇″績 涓紙蟽={sd_dyn or 13:.0f}锛屾柟鍚戣緝鏄庣‘锛?
-        elif conf == "浣?:
-            conf_s = f"淇″績 浣庯紙蟽={sd_dyn or 16:.0f}锛屽潎鍔垮満鏂瑰悜妯＄硦锛?
+        if conf == "高":
+            conf_s = f"信心 高（σ={sd_dyn or 11:.0f}，大分差方向明确）"
+        elif conf == "中":
+            conf_s = f"信心 中（σ={sd_dyn or 13:.0f}，方向较明确）"
+        elif conf == "低":
+            conf_s = f"信心 低（σ={sd_dyn or 16:.0f}，均势场方向模糊）"
         else:
             abs_m = abs(margin)
             if abs_m >= 10:
-                conf_s = f"淇″績 楂橈紙蟽=11锛屽ぇ鍒嗗樊鏂瑰悜鏄庣‘锛?
+                conf_s = f"信心 高（σ=11，大分差方向明确）"
             elif abs_m >= 5:
-                conf_s = f"淇″績 涓紙蟽=13锛屾柟鍚戣緝鏄庣‘锛?
+                conf_s = f"信心 中（σ=13，方向较明确）"
             else:
-                conf_s = f"淇″績 浣庯紙蟽=16锛屽潎鍔垮満鏂瑰悜妯＄硦锛?
+                conf_s = f"信心 低（σ=16，均势场方向模糊）"
 
-        # ---- 缁村害4: 澶氭簮鍏辫瘑 ----
+        # ---- 维度4: 多源共识 ----
         fused = x.get("fused_prob")
         if fused:
             fp = fused["fused"]
             srcs = fused.get("sources", {})
             ws = fused.get("weights", {})
-            src_names = {"jc": "绔炲僵", "dk": "DK", "poly": "棰勬祴甯傚満"}
+            src_names = {"jc": "竞彩", "dk": "DK", "poly": "预测市场"}
             src_parts = [f"{src_names.get(k,k)} {v:.0%}" for k, v in srcs.items()]
             w_parts = [f"{src_names.get(k,k)} {v:.0%}" for k, v in ws.items()]
-            consensus = "鍏辫瘑" if len(srcs) >= 2 else "鍗曟簮"
-            # 涓夋簮鏂瑰悜涓€鑷存€?
+            consensus = "共识" if len(srcs) >= 2 else "单源"
+            # 三源方向一致性
             if len(srcs) >= 2:
                 dirs = [v >= 0.5 for v in srcs.values()]
                 if len(set(dirs)) == 1:
-                    consensus = "涓夋簮鍚屽悜锛堝己鍏辫瘑锛? if len(srcs) == 3 else "鍙屾簮鍚屽悜"
+                    consensus = "三源同向（强共识）" if len(srcs) == 3 else "双源同向"
                 else:
-                    consensus = "婧愰棿鍒嗘锛堣皑鎱庯級"
-            fused_s = f"澶氭簮鍏辫瘑 {consensus}锛堣瀺鍚堜富鑳?{fp:.0%}锝渰' '.join(src_parts)}锝滄潈閲?{' '.join(w_parts)}锛?
+                    consensus = "源间分歧（谨慎）"
+            fused_s = f"多源共识 {consensus}（融合主胜 {fp:.0%}｜{' '.join(src_parts)}｜权重 {' '.join(w_parts)}）"
         else:
-            fused_s = "澶氭簮鍏辫瘑 寰呮帴鍏ワ紙涓嬫鍏ヨ处濉厖锛?
+            fused_s = "多源共识 待接入（下次入账填充）"
 
-        # ---- 姹囨€昏緭鍑?----
-        L.append(f'**{x["num"]} {x["away_cn"]} @ {x["home_cn"]}**锛堝紑鐞?{x["time"]}锛?)
-        L.append(f'- 銆愭柟鍚戙€憑direction}')
-        L.append(f'- 銆愬箙搴︺€憑margin_s}锝渰score_s}')
-        L.append(f'- 銆愪俊蹇冦€憑conf_s}')
-        L.append(f'- 銆愬婧愬叡璇嗐€憑fused_s}')
-        # 琛ュ厖淇℃伅
+        # ---- 汇总输出 ----
+        L.append(f'**{x["num"]} {x["away_cn"]} @ {x["home_cn"]}**（开球 {x["time"]}）')
+        L.append(f'- 【方向】{direction}')
+        L.append(f'- 【幅度】{margin_s}｜{score_s}')
+        L.append(f'- 【信心】{conf_s}')
+        L.append(f'- 【多源共识】{fused_s}')
+        # 补充信息
         h2hw, h2hd = x["h2h"]
-        L.append(f'- 杩戝喌锛歿x["away_en"]} {x["away_rec"]}锛泏x["home_en"]} {x["home_rec"]}')
-        L.append(f'- 杩戜袱瀛ｄ氦鎵嬶細{x["away_en"]} {h2hw[0]} 鑳?- {x["home_en"]} {h2hw[1]} 鑳?
-                 + (f"锛堟渶杩戯細{'锛?.join(h2hd)}锛? if h2hd else ""))
-        L.append(f'- 浼ゅ仠/璧涚▼锛歿x["inj_txt"]}')
+        L.append(f'- 近况：{x["away_en"]} {x["away_rec"]}；{x["home_en"]} {x["home_rec"]}')
+        L.append(f'- 近两季交手：{x["away_en"]} {h2hw[0]} 胜 - {x["home_en"]} {h2hw[1]} 胜'
+                 + (f"（最近：{'；'.join(h2hd)}）" if h2hd else ""))
+        L.append(f'- 伤停/赛程：{x["inj_txt"]}')
         if x.get("roster_txt"):
             L.append(f'- {x["roster_txt"]}')
-        # 鐩樺彛 + 绾跨Щ
-        line_s = f'璁╁垎绾?{x["home_cn"]} {"-" if x["line_home"] < 0 else "+"}{abs(x["line_home"])}锛? \
+        # 盘口 + 线移
+        line_s = f'让分线 {x["home_cn"]} {"-" if x["line_home"] < 0 else "+"}{abs(x["line_home"])}，' \
             if x["line_home"] is not None else ""
         move_s = ""
         if x.get("dk_open") is not None and x.get("dk_cur") is not None:
             dmv = x["dk_cur"] - x["dk_open"]
             if abs(dmv) >= 0.5:
-                direction_m = "绾垮悜涓婚槦绉诲姩" if dmv < 0 else "绾垮悜瀹㈤槦绉诲姩"
-                move_s = f'锛汥K 寮€鐩?{x["dk_open"]:+.1f} 鈫?褰撳墠 {x["dk_cur"]:+.1f}锛坽direction_m}锛?
+                direction_m = "线向主队移动" if dmv < 0 else "线向客队移动"
+                move_s = f'；DK 开盘 {x["dk_open"]:+.1f} → 当前 {x["dk_cur"]:+.1f}（{direction_m}）'
             else:
-                move_s = f'锛汥K 寮€鐩?{x["dk_open"]:+.1f} 鈫?褰撳墠 {x["dk_cur"]:+.1f}锛堟棤鏄庢樉绉诲姩锛?
-        tot_s = f'棰勮鎬诲垎 {x["total"]}' if x.get("total") else ""
-        L.append(f'- 鐩樺彛锛歿line_s}{tot_s}{move_s}')
-        # 瀹氫环鍒嗘
+                move_s = f'；DK 开盘 {x["dk_open"]:+.1f} → 当前 {x["dk_cur"]:+.1f}（无明显移动）'
+        tot_s = f'预设总分 {x["total"]}' if x.get("total") else ""
+        L.append(f'- 盘口：{line_s}{tot_s}{move_s}')
+        # 定价分歧
         div_txt = ""
         if x["div"] is not None:
             if x["div"] <= -3:
-                div_txt = f"妯″瀷姣旀満鏋勬洿鐪嬪ソ{x['away_cn']} {abs(x['div']):.1f} 鍒嗭紙鐪嬩綆鐑棬锛屽己淇″彿锛?
+                div_txt = f"模型比机构更看好{x['away_cn']} {abs(x['div']):.1f} 分（看低热门，强信号）"
             elif x["div"] >= 3:
-                div_txt = f"妯″瀷姣旀満鏋勬洿鐪嬪ソ{x['home_cn']} {abs(x['div']):.1f} 鍒嗭紙鐪嬮珮鏂瑰悜锛?
+                div_txt = f"模型比机构更看好{x['home_cn']} {abs(x['div']):.1f} 分（看高方向）"
             else:
-                div_txt = "妯″瀷涓庢満鏋勫畾浠峰熀鏈竴鑷?
+                div_txt = "模型与机构定价基本一致"
         if div_txt:
-            L.append(f'- 瀹氫环锛歿div_txt}')
+            L.append(f'- 定价：{div_txt}')
         L.append("")
 
-    # ---- 鈶 鍒嗘睜鍙拌处锛堢敎鐐瑰尯/閫嗚鍖?璁╁垎delta/鐩樺彛姣斿锛?
+    # ---- ②b 分池台账（甜点区/逆行区/让分delta/盘口比对）
     try:
         from nba_pool_ledger import brief_lines as _pool_brief
         _pool_lines = _pool_brief(bt)
-        if _pool_lines and _pool_lines != ["銆愪粖鏃ャ€戝彴璐︾┖"]:
-            L.append("## 鈶 鍒嗘睜鍙拌处锛堝洓鏉¤鍒欙級\n")
-            L.append("瑙勫垯锛氳儨璐?鐢滅偣浼樺厛+鎺掗櫎diff>10pp锝滆鍒?delta鈭圼1.5,4.5]锝滈€嗚=鍙璐︼綔鍙嶅悜=涓嶇敤\n")
+        if _pool_lines and _pool_lines != ["【今日】台账空"]:
+            L.append("## ②b 分池台账（四条规则）\n")
+            L.append("规则：胜负=甜点优先+排除diff>10pp｜让分=delta∈[1.5,4.5]｜逆行=只记账｜反向=不用\n")
             for ln in _pool_lines:
                 L.append(ln)
             L.append("")
     except Exception:
         pass
 
-    # ---- 鈶?鏈€缁堟帹鑽愶紙2026-11-07 鐢ㄦ埛瀹氱: 涓诲姏+閰嶆枡缁勫悎缁撴瀯锛?
-    # 瑙勫垯鍥涙潯: 鈶犫瓙猸愨瓙=涓诲姏鑵?鏍稿績鐩堝埄鑵? 鈶♀瓙鍦轰粎鍙綔涓插叧閰嶆枡鑵夸笖鏂瑰悜鑳滅巼鈮?5%
-    #          鈶㈠ぇ鍒嗗樊猸?棰勬祴鍒嗗樊鈮?0)璁╁垎鑵胯鐩栤墺58%鍙窡 鈶ｂ瓙鐙耽鍗曟敞涓€寰嬩笉鎺?缁撴瀯鎬ц礋鏈熸湜)
-    L.append("## 鈶?浠婃棩鏈€缁堟帹鑽怽n")
-    # 浠峰€兼棩鍒ゅ畾 (2026-10-29 鐩堝埄瀵煎悜): 鏃犱环鍊间俊鍙锋棩鏄庣‘闄嶇骇, 瀹佺己姣嬫互
-    # 鍒ゅ畾閫昏緫缁熶竴璧?nba_gate_core.value_signal (鍗曚竴浜嬪疄婧? 涓庨棬绂?鍥炴祴鍚屽彛寰?
+    # ---- ③ 最终推荐（2026-11-07 用户定稿: 主力+配料组合结构）
+    # 规则四条: ①⭐⭐⭐=主力腿(核心盈利腿) ②⭐场仅可作串关配料腿且方向胜率≥75%
+    #          ③大分差⭐(预测分差≥10)让分腿覆盖≥58%可跟 ④⭐独赢单注一律不推(结构性负期望)
+    L.append("## ③ 今日最终推荐\n")
+    # 价值日判定 (2026-10-29 盈利导向): 无价值信号日明确降级, 宁缺毋滥
+    # 判定逻辑统一走 nba_gate_core.value_signal (单一事实源, 与门禁/回测同口径)
     val_bits = [f"{x['num']}{value_signal(x)}" for x in rows_analyzed if value_signal(x)]
     if val_bits:
-        L.append(f"**浠峰€兼棩鍒ゅ畾**锛歿len(val_bits)} 鍦轰环鍊间俊鍙凤紙{'銆?.join(val_bits)}锛夛紝鎸夋甯稿己搴﹀弬鑰冩帹鑽愩€俓n")
+        L.append(f"**价值日判定**：{len(val_bits)} 场价值信号（{'、'.join(val_bits)}），按正常强度参考推荐。\n")
     else:
-        L.append("**浠峰€兼棩鍒ゅ畾**锛氭棤 鈮?pp 鍒嗘銆佹棤鐪嬩綆淇″彿 鈥斺€?**娓呮贰鏃?*锛屼互涓嬬粍鍚堜粎渚涚粨鏋勫弬鑰冿紝"
-                  "**涓嶅缓璁窡鍗?*锛堝畞缂烘瘚婊ユ槸鐩堝埄绾緥锛屼笅娉ㄥ墠浠?NBA浠峰€奸棬绂?bat 瑁佸喅涓哄噯锛夈€俓n")
+        L.append("**价值日判定**：无 ≥8pp 分歧、无看低信号 —— **清淡日**，以下组合仅供结构参考，"
+                  "**不建议跟单**（宁缺毋滥是盈利纪律，下注前以 NBA价值门禁.bat 裁决为准）。\n")
     pool = sorted(rows_analyzed, key=star_sort_key)
 
     def leg_odds(x):
@@ -969,163 +969,163 @@ def build_report(date_et, rows_analyzed, evo_text, injuries, bpi=None):
         return x["p_home"] if x["p_home"] > 0.5 else 1 - x["p_home"]
 
     def ev_pick(x):
-        """EV = 鏍″噯鍙ｅ緞姒傜巼脳璧旂巼: 姒傜巼缁?calib_ml P 鏄犲皠 (2026-11-10 瑙ｅ皝鏍″噯)
-        璁╁垎鑵胯鐩栨鐜囦笉鍙楀奖鍝?(宸茬敱 蟽=14 鏍″噯鑹ソ); 灞曠ず鐢ㄥ懡涓鐜?eff_p 淇濇寔鍘熷彛寰?""
+        """EV = 校准口径概率×赔率: 概率经 calib_ml P 映射 (2026-11-10 解封校准)
+        让分腿覆盖概率不受影响 (已由 σ=14 校准良好); 展示用命中概率 eff_p 保持原口径"""
         return ev_pure(calib_ml(leg_p(x)), leg_odds(x))
 
     def eff_p(x):
-        """鍛戒腑鍙ｅ緞姒傜巼: 鐪嬮珮鏂瑰悜鎸夊洖娴嬪彲闈犳€ф墦鎶?""
+        """命中口径概率: 看高方向按回测可靠性打折"""
         return leg_p(x) * (0.75 if x["sig"] == "fade_home" else 1.0)
 
     def leg(x):
         if x["p_home"] > 0.5:
-            return f'{x["home_cn"]}鑳?, (x["odds_home"] or 1.75), x["p_home"]
-        return f'{x["away_cn"]}鑳?, (x["odds_away"] or 1.75), 1 - x["p_home"]
+            return f'{x["home_cn"]}胜', (x["odds_home"] or 1.75), x["p_home"]
+        return f'{x["away_cn"]}胜', (x["odds_away"] or 1.75), 1 - x["p_home"]
 
     def leg_tier(x):
-        """2026-11-07 缁勫悎缁撴瀯鍒嗗眰: 猸愨瓙猸愪富鍔?/ 澶у垎宸瓙 / 鍙傝€?""
-        if x["stars"] == "猸愨瓙猸?:
-            return "猸愨瓙猸愪富鍔?
-        if x["stars"] == "猸? and abs(x["margin"]) >= 10 and (x.get("cov_adj") or 0) >= 0.58:
-            return "澶у垎宸瓙"
-        return "鍙傝€?
+        """2026-11-07 组合结构分层: ⭐⭐⭐主力 / 大分差⭐ / 参考"""
+        if x["stars"] == "⭐⭐⭐":
+            return "⭐⭐⭐主力"
+        if x["stars"] == "⭐" and abs(x["margin"]) >= 10 and (x.get("cov_adj") or 0) >= 0.58:
+            return "大分差⭐"
+        return "参考"
 
-    L.append("**璁╁垎涓?*锛堜富鎴樺満锛氳鍒嗙洏 1.75~1.90 淇濇湰闇€ 57~59% 瑕嗙洊锛屾ā鍨?fade 瀛愰泦涓庨棬绂佹斁琛岃吙闀挎湡璺戣耽姝ょ嚎锛涚嫭璧㈢儹闂ㄦ按浣嶈繃楂樺彧浣滆緟鍔╋級\n")
+    L.append("**让分串**（主战场：让分盘 1.75~1.90 保本需 57~59% 覆盖，模型 fade 子集与门禁放行腿长期跑赢此线；独赢热门水位过高只作辅助）\n")
 
     def sp_leg(x):
         if x["line_home"] is None or x["cov_adj"] is None:
             return None
         lv = abs(x["line_home"])
-        if x["cov_home"] >= x["cov_away"]:      # 璁╁垎涓昏儨
+        if x["cov_home"] >= x["cov_away"]:      # 让分主胜
             sign = "-" if x["line_home"] < 0 else "+"
             return f'{x["home_cn"]} {sign}{lv}', x["cov_adj"], x.get("num"), "home", x
-        sign = "+" if x["line_home"] < 0 else "-"   # 璁╁垎瀹㈣儨锛氬闃熶负璁╁垎鏂规椂鏄剧ず -
+        sign = "+" if x["line_home"] < 0 else "-"   # 让分客胜：客队为让分方时显示 -
         return f'{x["away_cn"]} {sign}{lv}', x["cov_adj"], x.get("num"), "away", x
 
     spread_pool = sorted((t for t in (sp_leg(x) for x in rows_analyzed) if t),
                           key=lambda t: -t[1])
-    star_combo = None      # 2026-11-10: 鈶よ妭鎶曡祫鏀剁泭鐨勪粖鏃ユ敞鍗?(鏈姤鍛娾瓙涓?
+    star_combo = None      # 2026-11-10: ⑤节投资收益的今日注单 (本报告⭐串)
     for i, (txt, cov, _n, _s, x) in enumerate(spread_pool[:4]):
-        L.append(f'- 鑵縶i+1}锛歿txt} 瑕嗙洊 ~{cov:.0%}銆恵leg_tier(x)}銆?)
-    L.append("> 鍒嗗眰锛氣瓙猸愨瓙涓诲姏=鏍稿績鐩堝埄鑵匡紱澶у垎宸瓙=棰勬祴鍒嗗樊鈮?0 鐨勨瓙鍦猴紙瀹炵洏 13/13锛変笖瑕嗙洊鈮?8%锛?
-              "鍙傝€?浠呭睍绀轰笉寤鸿璺熴€俓n")
+        L.append(f'- 腿{i+1}：{txt} 覆盖 ~{cov:.0%}【{leg_tier(x)}】')
+    L.append("> 分层：⭐⭐⭐主力=核心盈利腿；大分差⭐=预测分差≥10 的⭐场（实盘 13/13）且覆盖≥58%；"
+              "参考=仅展示不建议跟。\n")
     if len(spread_pool) >= 2:
         (ta, ca, na, sa, _xa), (tb, cb, nb, sb, _xb) = spread_pool[0], spread_pool[1]
-        # 2026-11-07: 缁勫悎璧旂巼鐢ㄧ珵褰╄鍒嗗疄浠?(鏈紑鍞€€鍥?1.75 鍋囪; EV 鍚屽彛寰?
+        # 2026-11-07: 组合赔率用竞彩让分实价 (未开售退回 1.75 假设; EV 同口径)
         oa = _jc_leg_odds(na, sa)
         ob = _jc_leg_odds(nb, sb)
         star_combo = {"legs": f"{ta} + {tb}", "oa": oa, "ob": ob,
                       "est_a": oa == SPREAD_ODDS_ASSUME, "est_b": ob == SPREAD_ODDS_ASSUME}
         ev_sp = ca * cb * oa * ob
-        tag_sp = ("浠婃棩浼樺寲寤鸿" if ev_sp >= EV_LINE_ADMIT else
-                  "璐熸湡鏈浡蜂粎缁撴瀯鍙傝€? if ev_sp < EV_LINE_BREAK else "鏈揪鍑嗗叆绾?.05路浠呯粨鏋勫弬鑰?)
+        tag_sp = ("今日优化建议" if ev_sp >= EV_LINE_ADMIT else
+                  "负期望·仅结构参考" if ev_sp < EV_LINE_BREAK else "未达准入线1.05·仅结构参考")
         est_a, est_b = oa == SPREAD_ODDS_ASSUME, ob == SPREAD_ODDS_ASSUME
         if est_a and est_b:
-            odds_note = f'璁╁垎璧旂巼鎸?{SPREAD_ODDS_ASSUME} 淇濆畧鍋囪锛堢帺娉曟湭寮€鍞紝寮€鍞悗浠ュ疄浠蜂负鍑嗭級'
+            odds_note = f'让分赔率按 {SPREAD_ODDS_ASSUME} 保守假设（玩法未开售，开售后以实价为准）'
         else:
-            odds_note = '绔炲僵璁╁垎瀹炰环 %s%.2f / %s%.2f' % (
-                '鑵?浼扮畻' if est_a else '鑵? ', oa, '鑵?浼扮畻' if est_b else '鑵? ', ob)
-        L.append(f'\n**猸?閲嶇偣璁╁垎缁勫悎涓诧紙{tag_sp}锛?*锛歿ta} + {tb} '
-                  f'鈮?**{oa * ob:.2f} 鍊?*锛坽odds_note}锛夛紝'
-                  f'瑕嗙洊 ~{ca * cb:.0%}锛孍V鈮坽ev_sp:.2f}')
+            odds_note = '竞彩让分实价 %s%.2f / %s%.2f' % (
+                '腿1估算' if est_a else '腿1 ', oa, '腿2估算' if est_b else '腿2 ', ob)
+        L.append(f'\n**⭐ 重点让分组合串（{tag_sp}）**：{ta} + {tb} '
+                  f'≈ **{oa * ob:.2f} 倍**（{odds_note}），'
+                  f'覆盖 ~{ca * cb:.0%}，EV≈{ev_sp:.2f}')
     L.append("")
 
-    L.append("**鐙耽涓?*锛堜富鍔?閰嶆枡缁撴瀯锛氭瘡涓茶嚦灏?1 涓瓙猸愨瓙涓诲姏鑵匡紱猸愬満浠呬綔閰嶆枡鑵夸笖鏂瑰悜鑳滅巼鈮?5%锛?
-              "鏁翠覆 EV鈮?.05 鎵嶅彲璺燂紱**猸愮嫭璧㈠崟娉ㄤ竴寰嬩笉鎺?*鈥斺€?0% 鍛戒腑脳绾?1.30 鍧囦环鈮堜繚鏈紝缁撴瀯鎬ц礋鏈熸湜锛?
-              "EV 鐢ㄦ牎鍑嗘鐜囷紙P 鏄犲皠 99 鍦哄垎妗讹級锛屸€滃懡涓€濅粛涓烘ā鍨嬪師鍙ｅ緞锛塡n")
-    # 鍗氬喎鑵? 妯″瀷缈诲悜鍐烽棬鏂?馃幉)鎴栭樀钀ュ弽杞殑鏈€澶у垎姝у満
+    L.append("**独赢串**（主力+配料结构：每串至少 1 个⭐⭐⭐主力腿；⭐场仅作配料腿且方向胜率≥75%；"
+              "整串 EV≥1.05 才可跟；**⭐独赢单注一律不推**——80% 命中×约 1.30 均价≈保本，结构性负期望；"
+              "EV 用校准概率（P 映射 99 场分桶），“命中”仍为模型原口径）\n")
+    # 博冷腿: 模型翻向冷门方(🎲)或阵营反转的最大分歧场
     others_all = rows_analyzed
     mkt_flip = [x for x in others_all if (x["p_home"] >= 0.5) != (x["p_fair_home"] >= 0.5)]
-    gamble = next((x for x in others_all if x["stars"] == "馃幉"), None) or (
+    gamble = next((x for x in others_all if x["stars"] == "🎲"), None) or (
         max(mkt_flip, key=lambda x: abs(x["edge"]), default=None))
-    # 鍙潬鑵挎睜: 瀹氫环涓€鑷?鐪嬩綆鏂瑰悜, 鎺掗櫎鐪嬮珮涓庡崥鍐?
-    # 2026-11-07 閰嶆枡鑵垮噯鍏? 猸愬満椤绘柟鍚戣儨鐜団墺75% (65-75% 妗ｅ疄鐩樹粎 64%, 浣庝簬璁╁垎淇濇湰绾?
+    # 可靠腿池: 定价一致/看低方向, 排除看高与博冷;
+    # 2026-11-07 配料腿准入: ⭐场须方向胜率≥75% (65-75% 档实盘仅 64%, 低于让分保本线)
     reliable = [x for x in pool if x["sig"] in ("neutral", "fade")
-                and x["stars"] != "馃幉" and leg_odds(x) >= 1.20
-                and (x["stars"] != "猸? or leg_p(x) >= 0.75)]
-    main_legs = [x for x in reliable if x["stars"] == "猸愨瓙猸?]
+                and x["stars"] != "🎲" and leg_odds(x) >= 1.20
+                and (x["stars"] != "⭐" or leg_p(x) >= 0.75)]
+    main_legs = [x for x in reliable if x["stars"] == "⭐⭐⭐"]
     combos = []
     seen_pairs = set()
     if main_legs:
-        # 绋冲仴: 姒傜巼鏈€楂樹富鍔涜吙 + 姒傜巼鏈€楂樼殑鍚堟牸閰嶆枡/娆′富鍔涜吙
+        # 稳健: 概率最高主力腿 + 概率最高的合格配料/次主力腿
         m_p = max(main_legs, key=leg_p)
         partners_p = [x for x in reliable if x is not m_p]
         if partners_p:
             f_p = max(partners_p, key=leg_p)
-            combos.append(("绋冲仴", m_p, f_p))
+            combos.append(("稳健", m_p, f_p))
             seen_pairs.add((m_p["num"], f_p["num"]))
-        # 杩涘彇: EV 鏈€楂樹富鍔涜吙 + EV 鏈€楂樼殑鍚堟牸閰嶆枡/娆′富鍔涜吙
+        # 进取: EV 最高主力腿 + EV 最高的合格配料/次主力腿
         m_e = max(main_legs, key=ev_pick)
         partners_e = [x for x in reliable if x is not m_e]
         if partners_e:
             f_e = max(partners_e, key=ev_pick)
             if (m_e["num"], f_e["num"]) not in seen_pairs:
-                combos.append(("杩涘彇", m_e, f_e))
+                combos.append(("进取", m_e, f_e))
     elif reliable:
-        L.append("- 浠婃棩鏃犫瓙猸愨瓙涓诲姏鑵匡細鐙耽涓叉寜瑙勫垯涓嶅嚭锛堝畞缂烘瘚婊ワ紝鐩堝埄鑵跨湅璁╁垎涓绘垬鍦猴級銆俓n")
+        L.append("- 今日无⭐⭐⭐主力腿：独赢串按规则不出（宁缺毋滥，盈利腿看让分主战场）。\n")
     if gamble is not None:
         g_pool = main_legs or reliable
         if g_pool:
             g = max(g_pool, key=ev_pick)
             if gamble is not g:
-                combos.append(("鍗氬喎", gamble, g))
+                combos.append(("博冷", gamble, g))
     for tag, a, b in combos:
         la, oa_, _ = leg(a)
         lb, ob, _ = leg(b)
         note_bits = []
         for x, l in ((a, la), (b, lb)):
             if x["sig"] == "fade_home":
-                note_bits.append("%s涓虹湅楂樻柟鍚? % l)
-        note = ("锛?s锛屾妸鎻℃墦鎶橈級" % "銆?.join(note_bits)) if note_bits else ""
+                note_bits.append("%s为看高方向" % l)
+        note = ("（%s，把握打折）" % "、".join(note_bits)) if note_bits else ""
         ev_c = ev_pick(a) * ev_pick(b)
         ev_tag_s = ev_tag(ev_c)
-        role_a = "涓诲姏" if a["stars"] == "猸愨瓙猸? else "閰嶆枡"
-        role_b = "涓诲姏" if b["stars"] == "猸愨瓙猸? else "閰嶆枡"
-        L.append(f'- {tag}锛歿la}锛坽role_a}锛? {lb}锛坽role_b}锛? **{oa_ * ob:.2f}**'
-                  f'锛堝懡涓?~{eff_p(a) * eff_p(b):.0%}锛屼覆鍏矱V {ev_c:.2f}{ev_tag_s}锛墈note}')
+        role_a = "主力" if a["stars"] == "⭐⭐⭐" else "配料"
+        role_b = "主力" if b["stars"] == "⭐⭐⭐" else "配料"
+        L.append(f'- {tag}：{la}（{role_a}）+ {lb}（{role_b}）= **{oa_ * ob:.2f}**'
+                  f'（命中 ~{eff_p(a) * eff_p(b):.0%}，串关EV {ev_c:.2f}{ev_tag_s}）{note}')
     L.append("")
 
-    L.append("> 鍗曞満 蟽鈮?4 鍒嗭紱浠呬緵鐮旂┒鍙傝€冿紝涓嶆瀯鎴愭姇娉ㄥ缓璁€俓n")
+    L.append("> 单场 σ≈14 分；仅供研究参考，不构成投注建议。\n")
 
-    # ---- 鈶?杩涘寲绠€鎶?
+    # ---- ④ 进化简报
     if evo_text:
-        L.append("## 鈶?杩涘寲绠€鎶ワ紙鑷姩缁熻锛塡n")
+        L.append("## ④ 进化简报（自动统计）\n")
         L.append(evo_text)
 
-    # ---- 鈶?鎶曡祫鏀剁泭杩借釜 (2026-11-10 鐢ㄦ埛闇€姹? 绠€鎶ュ惈鎶曡祫鏀剁泭妯″潡)
+    # ---- ⑤ 投资收益追踪 (2026-11-10 用户需求: 简报含投资收益模块)
     L.extend(_invest_md(date_et, star_combo))
     return "\n".join(L)
 
 
 def _invest_md(date_et, star_combo):
-    """鈶?鎶曡祫鏀剁泭杩借釜: 绔炲僵猸愪覆 100 鍏冩ā鎷熺殑姣忔棩娉ㄥ崟+绱鍙ｅ緞銆?
-    鏁版嵁婧?绔炲僵100鍏冭拷韪?md (nba_jc_track 骞傜瓑鐢熸垚, 缁撶畻璧板彴璐?鍗曚竴浜嬪疄婧?;
-    浠婃棩娉ㄥ崟鑻ラ璺戞湭鍏ヨ拷韪〃, 鐢ㄦ湰鎶ュ憡猸愪覆琛ヤ竴琛屽緟缁撶畻; 绌轰粨鏃ュ瀹炴爣娉ㄣ€?""
+    """⑤ 投资收益追踪: 竞彩⭐串 100 元模拟的每日注单+累计口径。
+    数据源=竞彩100元追踪.md (nba_jc_track 幂等生成, 结算走台账=单一事实源);
+    今日注单若首跑未入追踪表, 用本报告⭐串补一行待结算; 空仓日如实标注。"""
     ds = date_et.strftime("%m-%d")
-    out = ["## 鈶?鎶曡祫鏀剁泭杩借釜锛堢珵褰┾瓙涓?100 鍏冩ā鎷燂級\n",
-           "> 鍙ｅ緞锛氭瘡鏃ュ彇绠€鎶モ瓙閲嶇偣璁╁垎缁勫悎涓叉ā鎷?100 鍏冧笅娉紙绔炲僵瀹炰环锛屽甫 * 涓烘湭寮€鍞及绠楋級锛?
-           "缁撶畻=鍙拌处瀹為檯鍒嗗樊 vs 璁╁垎绾匡紝浠讳竴鑵垮け璐ユ暣涓插け璐ワ紱绌轰粨鏃ヤ笉涓嬫敞銆傚畬鏁磋吙鏄庣粏瑙?绔炲僵100鍏冭拷韪?md銆俓n"]
+    out = ["## ⑤ 投资收益追踪（竞彩⭐串 100 元模拟）\n",
+           "> 口径：每日取简报⭐重点让分组合串模拟 100 元下注（竞彩实价，带 * 为未开售估算）；"
+           "结算=台账实际分差 vs 让分线，任一腿失败整串失败；空仓日不下注。完整腿明细见 竞彩100元追踪.md。\n"]
     try:
         with open(JT_TRACK_MD, "r", encoding="utf-8") as f:
             txt = f.read()
-        # 鍙彇銆屾瘡鏃ユ敞鍗曘€嶈妭 (鑵挎槑缁嗚妭鍚屾牸寮忚浼氳鍏?, 鏃犺妭鏍囬鏃堕€€鍥炲叏鏂?
+        # 只取「每日注单」节 (腿明细节同格式行会误入), 无节标题时退回全文
         seg = txt
-        if "## 姣忔棩娉ㄥ崟" in txt and "## 鑵挎槑缁? in txt:
-            seg = txt[txt.index("## 姣忔棩娉ㄥ崟"):txt.index("## 鑵挎槑缁?)]
+        if "## 每日注单" in txt and "## 腿明细" in txt:
+            seg = txt[txt.index("## 每日注单"):txt.index("## 腿明细")]
         rows = [ln for ln in seg.split("\n") if re.match(r"^\|\s*\d{2}-\d{2}\s*\|", ln)]
-        sum_line = next((ln for ln in txt.split("\n") if "绱锛堜粎宸茬粨绠楁敞鍗曪級" in ln), None)
+        sum_line = next((ln for ln in txt.split("\n") if "累计（仅已结算注单）" in ln), None)
     except Exception:
-        return out + ["杩借釜鏁版嵁鏆備笉鍙敤锛堥娆¤繍琛屾垨鏂囦欢缂哄け锛夈€俓n"]
-    # 浠婃棩琛? 棣栬窇鏃惰拷韪〃杩樻病鏈?鈫?鐢ㄦ湰鎶ュ憡猸愪覆琛ュ緟缁撶畻琛?
+        return out + ["追踪数据暂不可用（首次运行或文件缺失）。\n"]
+    # 今日行: 首跑时追踪表还没有 → 用本报告⭐串补待结算行
     if not any(re.match(r"^\|\s*" + re.escape(ds) + r"\s*\|", ln) for ln in rows):
         if star_combo:
             oa_s = "%.2f%s" % (star_combo["oa"], "*" if star_combo["est_a"] else "")
             ob_s = "%.2f%s" % (star_combo["ob"], "*" if star_combo["est_b"] else "")
-            rows.append(f"| {ds} | 鏈増 | {star_combo['legs']} | {oa_s} | {ob_s} | "
-                        f"{star_combo['oa'] * star_combo['ob']:.2f} | 寰呯粨绠?| 鈥?|")
+            rows.append(f"| {ds} | 本版 | {star_combo['legs']} | {oa_s} | {ob_s} | "
+                        f"{star_combo['oa'] * star_combo['ob']:.2f} | 待结算 | — |")
         else:
-            rows.append(f"| {ds} | 鏈増 | 鈥旂┖浠?鏃犳帹鑽?| 鈥?| 鈥?| 鈥?| 绌轰粨 | 0.0 |")
-    out.append("| 缇庝笢鏃ユ湡 | 鐗堟湰 | 閲嶇偣涓?| 鑵? | 鑵? | 缁勫悎璧旂巼 | 缁撴灉 | 褰撴棩鐩堜簭 |")
+            rows.append(f"| {ds} | 本版 | —空仓/无推荐 | — | — | — | 空仓 | 0.0 |")
+    out.append("| 美东日期 | 版本 | 重点串 | 腿1 | 腿2 | 组合赔率 | 结果 | 当日盈亏 |")
     out.append("|---|---|---|---|---|---|---|---|")
     out.extend(rows)
     out.append("")
@@ -1135,8 +1135,8 @@ def _invest_md(date_et, star_combo):
     return out
 
 
-# ---------------------------------------------------------------- 缃戦〉鐗堢畝鎶ユ覆鏌?(2026-11-10 鏂板)
-# 璁捐绾緥: md 绠€鎶ユ槸鍞竴浜嬪疄婧? HTML 鍙槸娓叉煋灞?(瑙ｆ瀽鑷鍥哄畾缁撴瀯鐨?md, 涓嶅緱寮曞叆绗簩濂楁暟鎹彛寰?
+# ---------------------------------------------------------------- 网页版简报渲染 (2026-11-10 新增)
+# 设计纪律: md 简报是唯一事实源, HTML 只是渲染层 (解析自家固定结构的 md, 不得引入第二套数据口径)
 _HTML_CSS = """
 :root{--bg:#0f1420;--card:#171f30;--card2:#1c2538;--line:#2a3550;--tx:#dde5f0;--tx2:#8fa0b8;
 --orange:#ff8c3a;--gold:#ffc55a;--green:#3ddc84;--red:#ff5c6a;--blue:#5b9dff;--dim:#5a6a85}
@@ -1171,7 +1171,7 @@ tr:hover td{background:#22304a}
 p{padding:0 18px 10px;color:var(--tx)}
 p:last-child{padding-bottom:0}
 li{padding:8px 18px 8px 36px;position:relative;list-style:none}
-li:before{content:"鈻?;color:var(--dim);position:absolute;left:18px}
+li:before{content:"▪";color:var(--dim);position:absolute;left:18px}
 ul{margin:0 0 14px}
 strong{color:#fff}
 h3{font-size:14.5px;padding:8px 18px 4px;color:var(--tx);font-weight:600}
@@ -1197,9 +1197,9 @@ table{width:calc(100% - 20px);margin:0 10px 10px;font-size:12px}th,td{padding:6p
 
 
 def _html_inline(s):
-    """md 琛屽唴鍏冪礌 鈫?HTML: 绮椾綋 / EV 鍊间笂鑹?/ 鏄熺骇寰界珷 / 淇″彿鏍囩"""
+    """md 行内元素 → HTML: 粗体 / EV 值上色 / 星级徽章 / 信号标签"""
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
-    # EV 鍊兼寜杈炬爣绾夸笂鑹?(涓?nba_gate_core 鍑嗗叆绾夸竴鑷? 鈮?.05 缁?/ 1.0-1.05 閲?/ <1.0 绾?
+    # EV 值按达标线上色 (与 nba_gate_core 准入线一致: ≥1.05 绿 / 1.0-1.05 金 / <1.0 红)
     def _ev(m):
         try:
             v = float(m.group(2))
@@ -1207,31 +1207,31 @@ def _html_inline(s):
             return f'<span class="{cls}">{m.group(1)}{m.group(2)}</span>'
         except ValueError:
             return m.group(0)
-    s = re.sub(r"(EV[鈮?]|涓插叧EV )(0\.\d+|1\.\d+)", _ev, s)
-    # 鏄熺骇寰界珷 (鍏堥暱鍚庣煭, 闃?猸愨瓙 鎶㈠厛鍖归厤)
-    s = s.replace("猸愨瓙猸?, '<span class="s3">猸愨瓙猸?/span>')
-    s = s.replace("猸愨瓙", '<span class="s2">猸愨瓙</span>')
-    s = re.sub(r"猸??!<)", '<span class="s1">猸?/span>', s)
-    # 淇″彿/瑁佸喅鏍囩
-    s = s.replace("鐪嬩綆淇″彿", '<span class="tag tag-fade">鐪嬩綆淇″彿</span>')
-    s = s.replace("鐪嬩綆淇″彿銆?, '<span class="tag tag-fade">鐪嬩綆淇″彿</span>銆?).replace("銆佺湅浣庝俊鍙?, "銆?span class=\"tag tag-fade\">鐪嬩綆淇″彿</span>")
-    s = s.replace("浠峰€间俊鍙?, '<span class="tag tag-up">浠峰€间俊鍙?/span>')
-    s = s.replace("馃幉", '<span class="tag">馃幉鍗氬喎</span>')
-    # 鎶曡祫鏀剁泭妯″潡閰嶈壊 (2026-11-10): 缁撴灉寰界珷 + 鐩堜簭/ROI 鏁板€煎垎鑹?
-    s = s.replace("鉁?, '<span class="st-w">鉁?/span>')
-    s = s.replace("鉁?, '<span class="st-l">鉁?/span>')
-    s = s.replace("寰呯粨绠?, '<span class="st-p">寰呯粨绠?/span>')
-    s = re.sub(r"(鐩堜簭|ROI)\s*<strong>([+锛媆-锛峕?)([\d.]+)\s*(鍏億%)\s*</strong>",
+    s = re.sub(r"(EV[≈=]|串关EV )(0\.\d+|1\.\d+)", _ev, s)
+    # 星级徽章 (先长后短, 防 ⭐⭐ 抢先匹配)
+    s = s.replace("⭐⭐⭐", '<span class="s3">⭐⭐⭐</span>')
+    s = s.replace("⭐⭐", '<span class="s2">⭐⭐</span>')
+    s = re.sub(r"⭐(?!<)", '<span class="s1">⭐</span>', s)
+    # 信号/裁决标签
+    s = s.replace("看低信号", '<span class="tag tag-fade">看低信号</span>')
+    s = s.replace("看低信号、", '<span class="tag tag-fade">看低信号</span>、').replace("、看低信号", "、<span class=\"tag tag-fade\">看低信号</span>")
+    s = s.replace("价值信号", '<span class="tag tag-up">价值信号</span>')
+    s = s.replace("🎲", '<span class="tag">🎲博冷</span>')
+    # 投资收益模块配色 (2026-11-10): 结果徽章 + 盈亏/ROI 数值分色
+    s = s.replace("✅", '<span class="st-w">✅</span>')
+    s = s.replace("✗", '<span class="st-l">✗</span>')
+    s = s.replace("待结算", '<span class="st-p">待结算</span>')
+    s = re.sub(r"(盈亏|ROI)\s*<strong>([+＋\-－]?)([\d.]+)\s*(元|%)\s*</strong>",
                lambda m: '%s <strong class="%s">%s%s%s</strong>' % (
                    m.group(1),
-                   "pl-pos" if m.group(2) not in ("-", "锛?) else "pl-neg",
+                   "pl-pos" if m.group(2) not in ("-", "－") else "pl-neg",
                    m.group(2) or "+", m.group(3), m.group(4)), s)
     return s
 
 
 def _duo_color(s):
-    """瀹?涓诲弻鏁版嵁鍒嗚壊: 鍗曞厓鏍煎惈 'X% / Y%' 鎴?'X.XX / X.XX' 妯″紡鏃? 瀹?钃?涓?姗欍€?
-    闃熷悕宓屽湪鏁板瓧鏃佷篃鍏煎 (濡?'鍑皵鐗逛汉52% / 76浜?8%')銆傞潪鍙屾暟鎹崟鍏冩牸杩斿洖 None銆?""
+    """客/主双数据分色: 单元格含 'X% / Y%' 或 'X.XX / X.XX' 模式时, 客=蓝 主=橙。
+    队名嵌在数字旁也兼容 (如 '凯尔特人52% / 76人48%')。非双数据单元格返回 None。"""
     m = re.match(r"^(.*?)(\d+(?:\.\d+)?%)(\s*/\s*)(.+?)(\d+(?:\.\d+)?%)(.*)$", s)
     if m:
         return (f'{m.group(1)}<span class="c-a">{m.group(2)}</span>{m.group(3)}'
@@ -1243,7 +1243,7 @@ def _duo_color(s):
 
 
 def _html_table(rows):
-    """md 琛ㄦ牸鍧?鈫?HTML (绗?1 琛岃〃澶? 绗?2 琛屽垎闅旇烦杩?"""
+    """md 表格块 → HTML (第 1 行表头, 第 2 行分隔跳过)"""
     out = ["<table>"]
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     if cells:
@@ -1251,10 +1251,10 @@ def _html_table(rows):
     for r in cells[2:]:
         tds = []
         for c in r:
-            # 鏁板€肩被鍗曞厓鏍?(浠ユ暟瀛?%寮€澶? 鍙冲榻?+ 琛ㄦ牸鏁板瓧瀛椾綋; 鍙屾暟鎹崟鍏冩牸瀹富鍒嗚壊;
-            # 绾甫绗﹀彿鏁板€?(褰撴棩鐩堜簭鍒? 姝ｇ豢璐熺孩 (2026-11-10 鈶よ妭)
-            cls = ' class="num"' if re.match(r"^[\d+\-卤~鈮?/[].", c) else ""
-            if re.match(r"^[+锛媇[\d.]+$", c.strip()):
+            # 数值类单元格 (以数字/%开头) 右对齐 + 表格数字字体; 双数据单元格客主分色;
+            # 纯带符号数值 (当日盈亏列) 正绿负红 (2026-11-10 ⑤节)
+            cls = ' class="num"' if re.match(r"^[\d+\-±~≈%/[].", c) else ""
+            if re.match(r"^[+＋][\d.]+$", c.strip()):
                 c = '<span class="pl-pos">%s</span>' % c.strip()
             elif re.match(r"^-[\d.]+$", c.strip()):
                 c = '<span class="pl-neg">%s</span>' % c.strip()
@@ -1267,8 +1267,8 @@ def _html_table(rows):
 
 
 def md_to_html(md_text):
-    """娣辫壊鏁版嵁椋庣綉椤电増绠€鎶? 瑙ｆ瀽鑷 md 鍥哄畾缁撴瀯 (h1/h2/琛ㄦ牸/鍒楄〃/寮曠敤/娈佃惤)銆?
-    鎸変簩绾ф爣棰樺垎鍖哄潡鍗＄墖; 鏁版嵁浠嶆潵鑷?md 鍗曚竴浜嬪疄婧愩€?""
+    """深色数据风网页版简报: 解析自家 md 固定结构 (h1/h2/表格/列表/引用/段落)。
+    按二级标题分区块卡片; 数据仍来自 md 单一事实源。"""
     lines = md_text.split("\n")
     body, buf, section_open = [], [], False
 
@@ -1299,21 +1299,21 @@ def md_to_html(md_text):
             if section_open:
                 body.append("</section>")
                 section_open = False
-            body.append(f"<h1>{_html_inline(ln[2:])}<small>鏁版嵁婧? 妯″瀷+ESPN+500缃戠珵褰?路 缃戦〉鐗堜粎娓叉煋, 鍙ｅ緞浠ユ枃鏈増涓哄噯</small></h1>"
+            body.append(f"<h1>{_html_inline(ln[2:])}<small>数据源: 模型+ESPN+500网竞彩 · 网页版仅渲染, 口径以文本版为准</small></h1>"
                         "<div class='legend'>"
-                        "<span><span class='dot dot-a'></span>钃濊壊=瀹㈤槦鏁版嵁</span>"
-                        "<span><span class='dot dot-h'></span>姗欒壊=涓婚槦鏁版嵁</span>"
-                        "<span><span class='dot dot-g'></span>猸愭槦绾ц秺楂樿秺鍙潬</span>"
-                        "<span><span class='dot dot-e'></span>EV鈮?.05 杈炬爣鍙窡</span>"
-                        "<span><span class='dot' style='background:var(--red)'></span>绾㈣壊=璐熸湡鏈涘嬁璺?/span>"
+                        "<span><span class='dot dot-a'></span>蓝色=客队数据</span>"
+                        "<span><span class='dot dot-h'></span>橙色=主队数据</span>"
+                        "<span><span class='dot dot-g'></span>⭐星级越高越可靠</span>"
+                        "<span><span class='dot dot-e'></span>EV≥1.05 达标可跟</span>"
+                        "<span><span class='dot' style='background:var(--red)'></span>红色=负期望勿跟</span>"
                         "</div>")
         elif ln.startswith("> "):
             buf.append(f"<blockquote>{_html_inline(ln[2:])}</blockquote>")
         elif ln.startswith("- "):
             txt = _html_inline(ln[2:])
-            hi = ("涓诲姏" in ln) or ("EV" in ln and "鈿狅笍" not in ln)
+            hi = ("主力" in ln) or ("EV" in ln and "⚠️" not in ln)
             buf.append(f'<li class="{"hi" if hi else ""}">{txt}</li>')
-        elif ln.startswith("**") and ln.rstrip().endswith("**") and "锛? in ln:
+        elif ln.startswith("**") and ln.rstrip().endswith("**") and "：" in ln:
             buf.append(f"<h3>{_html_inline(ln)}</h3>")
         elif ln.strip():
             buf.append(f"<p>{_html_inline(ln)}</p>")
@@ -1323,15 +1323,15 @@ def md_to_html(md_text):
         body.append("</section>")
     return ("<!DOCTYPE html><html lang=\"zh\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            "<title>NBA 绔炲僵棰勬祴绠€鎶?/title><style>" + _HTML_CSS + "</style></head>"
+            "<title>NBA 竞彩预测简报</title><style>" + _HTML_CSS + "</style></head>"
             "<body><div class=\"wrap\">" + "".join(body) +
-            "<div class='foot'>棰勬祴浠呬緵鐮旂┒鍙傝€冿紝涓嶆瀯鎴愭姇娉ㄥ缓璁?路 鏈〉鐢辩畝鎶ユ枃鏈嚜鍔ㄦ覆鏌擄紝鍙ｅ緞浠ユ枃鏈増涓哄噯</div>"
+            "<div class='foot'>预测仅供研究参考，不构成投注建议 · 本页由简报文本自动渲染，口径以文本版为准</div>"
             "</div></body></html>")
 
 
-# ---------------------------------------------------------------- 杩涘寲
+# ---------------------------------------------------------------- 进化
 def _amer_prob(o):
-    """缇庡紡璧旂巼 鈫?鍘熷闅愬惈姒傜巼 (涓ら」鐩樺幓姘村墠)"""
+    """美式赔率 → 原始隐含概率 (两项盘去水前)"""
     try:
         o = float(o)
         return abs(o) / (abs(o) + 100.0) if o < 0 else 100.0 / (o + 100.0)
@@ -1340,17 +1340,17 @@ def _amer_prob(o):
 
 
 def nba_clv(picks):
-    """CLV 杩借釜 (2026-10-29 绉绘鑷冻鐞冮暱鏈熺泩鍒╄矾绾垮浘):
-    涓嬫敞鍚庡競鍦虹嚎鏄惁鏈濅笅娉ㄦ柟鍚戠Щ鍔ㄣ€傚彛寰勫垎鐗屽瀷:
-    - 鑳滆礋: DK 鐙耽闅愬惈姒傜巼娑ㄥ箙 p_close/p_at - 1 (涓ら」鐩樺綊涓€, 鍏嶆按浣嶅樊姹℃煋)
-    - 璁╁垎: DK 璁╁垎绾挎湞涓嬫敞鏂瑰悜绉诲姩鐨勫垎鏁?(涓婚槦娉? at-close; 瀹㈤槦娉? close-at)
-    - 澶у皬鍒? 鎬诲垎绾跨Щ鍔?(澶? close-at; 灏? at-close)
-    鏁版嵁婧? nba_odds_history.json (14:00 棰勬祴蹇収 + 22:00 涓村満鏀剁洏蹇収涓ょ偣)
-    涓轰粈涔堢敤 CLV: 寰埄鍦烘櫙 ROI 缁熻涓婁笉鍙獙璇?(闇€瑕佹暟鍗冩敞), CLV 30-50 娉ㄥ嵆鍙?
-    楠岃瘉鐪?edge, 蹇嚑鍗佸€?鈥?鏄敮涓€鍙煭鏈熷垽鍐崇殑鎸囨爣"""
+    """CLV 追踪 (2026-10-29 移植自足球长期盈利路线图):
+    下注后市场线是否朝下注方向移动。口径分牌型:
+    - 胜负: DK 独赢隐含概率涨幅 p_close/p_at - 1 (两项盘归一, 免水位差污染)
+    - 让分: DK 让分线朝下注方向移动的分数 (主队注: at-close; 客队注: close-at)
+    - 大小分: 总分线移动 (大: close-at; 小: at-close)
+    数据源: nba_odds_history.json (14:00 预测快照 + 22:00 临场收盘快照两点)
+    为什么用 CLV: 微利场景 ROI 统计上不可验证 (需要数千注), CLV 30-50 注即可
+    验证真 edge, 快几十倍 — 是唯一可短期判决的指标"""
     oh = load_json(ODDS_HISTORY, [])
     idx = {}
-    EN2CN = {v: k for k, v in CN2EN.items()}   # pick_desc 涓轰腑鏂囬槦鍚? 鍙拌处 home/away 涓鸿嫳鏂?
+    EN2CN = {v: k for k, v in CN2EN.items()}   # pick_desc 为中文队名, 台账 home/away 为英文
     for o in oh:
         idx.setdefault((o.get("game_date"), o.get("home"), o.get("away")), []).append(o)
     out = {"spread": [], "total": [], "ml": []}
@@ -1370,7 +1370,7 @@ def nba_clv(picks):
         h_cn, a_cn = EN2CN.get(home, ""), EN2CN.get(away, "")
         home_hit = home and (home in desc or (h_cn and h_cn in desc))
         away_hit = away and (away in desc or (a_cn and a_cn in desc))
-        if pd_ == "鑳滆礋":
+        if pd_ == "胜负":
             ph0, ph1 = _amer_prob(b.get("ml_home")), _amer_prob(a.get("ml_home"))
             pa0, pa1 = _amer_prob(b.get("ml_away")), _amer_prob(a.get("ml_away"))
             if not (ph0 and ph1 and pa0 and pa1):
@@ -1383,34 +1383,34 @@ def nba_clv(picks):
             else:
                 continue
             out["ml"].append(p1 / p0 - 1.0)
-        elif pd_ == "璁╁垎":
+        elif pd_ == "让分":
             try:
                 b_sp, a_sp = float(b.get("spread")), float(a.get("spread"))
             except (TypeError, ValueError):
                 continue
             if home_hit:
-                out["spread"].append(b_sp - a_sp)   # 涓婚槦娉? 绾垮彉娣?鏇磋礋)=甯傚満鏈濇垜浠Щ鍔?
+                out["spread"].append(b_sp - a_sp)   # 主队注: 线变深(更负)=市场朝我们移动
             elif away_hit:
                 out["spread"].append(a_sp - b_sp)
-        elif pd_ == "澶у皬鍒?:
+        elif pd_ == "大小分":
             try:
                 b_t, a_t = float(b.get("total")), float(a.get("total"))
             except (TypeError, ValueError):
                 continue
-            if "澶? in desc:
+            if "大" in desc:
                 out["total"].append(a_t - b_t)
-            elif "灏? in desc:
+            elif "小" in desc:
                 out["total"].append(b_t - a_t)
     return out
 
 
 def nba_clv_shadow(ledger):
-    """褰卞瓙 CLV (2026-11-10 鏂板, 鐢ㄦ埛鎵瑰噯鐨勫姞閫熼獙璇侀」):
-    瀵瑰叏閮ㄦ湁鏄熺骇鐨勫満鎸?妯″瀷鏂瑰悜"绠?CLV, 涓嶈姹傚疄闄呰窡娉ㄢ€斺€旈棬绂佺┖浠撴棩澶? 瀹炵洏 CLV 绉疮鎱?
-    褰卞瓙鑵跨敤鍚屼竴璧旂巼蹇収瀵? 璁?edge 楠岃瘉鏍锋湰鍑犲懆鍐呯炕鍑犲€嶃€?
-    鏂瑰悜鎺ㄥ: 鐙耽鑵?= 妯″瀷 p_home 绔欒皝; 璁╁垎鑵?= 妯″瀷 margin 鐩稿甯傚満绾跨殑瑕嗙洊鏂瑰悜
-    (margin > -mkt_spread = 涓婚槦瑕嗙洊娉? else 瀹㈤槦瑕嗙洊娉?銆俻ick 鍦轰篃鍦ㄥ唴, 涓庡疄鐩?CLV 鍒嗗紑缁熻銆?
-    鏃?logged/鏃犳槦绾?鏃犲揩鐓х殑鍦鸿嚜鍔ㄨ烦杩囥€?""
+    """影子 CLV (2026-11-10 新增, 用户批准的加速验证项):
+    对全部有星级的场按"模型方向"算 CLV, 不要求实际跟注——门禁空仓日多, 实盘 CLV 积累慢,
+    影子腿用同一赔率快照对, 让 edge 验证样本几周内翻几倍。
+    方向推导: 独赢腿 = 模型 p_home 站谁; 让分腿 = 模型 margin 相对市场线的覆盖方向
+    (margin > -mkt_spread = 主队覆盖注, else 客队覆盖注)。pick 场也在内, 与实盘 CLV 分开统计。
+    无 logged/无星级/无快照的场自动跳过。"""
     oh = load_json(ODDS_HISTORY, [])
     idx = {}
     for o in oh:
@@ -1426,7 +1426,7 @@ def nba_clv_shadow(ledger):
         if not before or not after:
             continue
         b, a = before[-1], after[-1]
-        # 鐙耽褰卞瓙鑵? 妯″瀷鑳滅巼鏂瑰悜 (DK 鐙耽鍘绘按姒傜巼姣? 涓庡疄鐩樺彛寰勪竴鑷?
+        # 独赢影子腿: 模型胜率方向 (DK 独赢去水概率比, 与实盘口径一致)
         p = e.get("p_home")
         if p is not None:
             ph0, ph1 = _amer_prob(b.get("ml_home")), _amer_prob(a.get("ml_home"))
@@ -1437,7 +1437,7 @@ def nba_clv_shadow(ledger):
                     out["ml"].append((ph1 / s1) / (ph0 / s0) - 1.0)
                 else:
                     out["ml"].append((pa1 / s1) / (pa0 / s0) - 1.0)
-        # 璁╁垎褰卞瓙鑵? 妯″瀷 margin 鐩稿甯傚満绾跨殑瑕嗙洊鏂瑰悜 (mkt_spread=涓婚槦绾? mkt_margin=-mkt_spread)
+        # 让分影子腿: 模型 margin 相对市场线的覆盖方向 (mkt_spread=主队线, mkt_margin=-mkt_spread)
         m, ms = e.get("margin"), e.get("mkt_spread")
         if m is not None and ms is not None:
             try:
@@ -1445,7 +1445,7 @@ def nba_clv_shadow(ledger):
             except (TypeError, ValueError):
                 continue
             if m > -ms:
-                out["spread"].append(b_sp - a_sp)   # 涓婚槦瑕嗙洊娉? 绾垮彉娣?鏈濇垜浠Щ鍔?
+                out["spread"].append(b_sp - a_sp)   # 主队覆盖注: 线变深=朝我们移动
             else:
                 out["spread"].append(a_sp - b_sp)
     return out
@@ -1453,7 +1453,7 @@ def nba_clv_shadow(ledger):
 
 def wilson_ci(hits, n, z=1.96):
     """Wilson 95% CI for binomial proportion. Returns (low, high) or (None, None).
-    鐮旂┒涓ヨ皑鎬ф帴鍏?(2026-12-04): 姣忎釜鍛戒腑鐜囬檮缃俊鍖洪棿, 閬垮厤瑁告暟瀛楄瀵笺€?
+    研究严谨性接入 (2026-12-04): 每个命中率附置信区间, 避免裸数字误导。
     """
     if n <= 0:
         return None, None
@@ -1465,9 +1465,9 @@ def wilson_ci(hits, n, z=1.96):
 
 
 def block_bootstrap_ci(dates, outcomes, block_days=7, reps=1000, seed=42):
-    """鏃ユ湡 block bootstrap 95% CI (鍙鐜? seed 鍥哄畾).
-    鍚屾棩姣旇禌淇濇寔鍦ㄤ竴璧? 鍧楁寜杩炵画鏃ュ巻澶╁垝鍒? 寰幆鎶芥牱銆?
-    鐢ㄤ簬 fade 婊戠獥绛夋椂闂村簭鍒楁寚鏍? 鎹曟崏鑷浉鍏冲鑷寸殑浣庝及涓嶇‘瀹氭€с€?
+    """日期 block bootstrap 95% CI (可复现, seed 固定).
+    同日比赛保持在一起, 块按连续日历天划分, 循环抽样。
+    用于 fade 滑窗等时间序列指标, 捕捉自相关导致的低估不确定性。
     """
     if not outcomes:
         return None, None
@@ -1503,7 +1503,7 @@ def block_bootstrap_ci(dates, outcomes, block_days=7, reps=1000, seed=42):
 
 
 def evolve(ledger, rows):
-    """鏍″噯 + 淇″彿婊氬姩缁熻锛涜繑鍥?(鍙樻洿璇存槑, md鏂囨湰)锛屽苟鍐?EVO 鏂囦欢"""
+    """校准 + 信号滚动统计；返回 (变更说明, md文本)，并写 EVO 文件"""
     evo = load_json(EVO, {"daily": [], "changes": []})
     scored = [r for r in ledger if r.get("scored")]
     total = len(scored)
@@ -1513,7 +1513,7 @@ def evolve(ledger, rows):
     errs = [abs(r.get("err", 0)) for r in scored if r.get("err") is not None]
     avg_err = sum(errs) / len(errs) if errs else 0
 
-    # HF 鏍″噯锛毾?瀹為檯鍊?+ 瑕嗙洊姒傜巼鍒嗘《
+    # HF 校准：σ 实际值 + 覆盖概率分桶
     margins_err, buckets = [], defaultdict(lambda: [0, 0])
     for r in rows:
         try:
@@ -1535,9 +1535,9 @@ def evolve(ledger, rows):
     if n_err >= 40 and abs(std_err - sigma_now) > 1.2 and 12.0 <= std_err <= 16.0:
         evo["sigma_effective"] = round(std_err, 1)
         evo["changes"].append({"date": datetime.now().strftime("%Y-%m-%d %H:%M"),
-                               "what": f"蟽 {sigma_now} -> {std_err:.1f}",
-                               "reason": f"{n_err} 鍦鸿鍒嗘畫宸牎鍑?})
-        change_note = f"鈿狅笍 蟽 宸叉寜 {n_err} 鍦烘牎鍑嗙敱 {sigma_now} 璋冩暣涓?{std_err:.1f}"
+                               "what": f"σ {sigma_now} -> {std_err:.1f}",
+                               "reason": f"{n_err} 场让分残差校准"})
+        change_note = f"⚠️ σ 已按 {n_err} 场校准由 {sigma_now} 调整为 {std_err:.1f}"
 
     evo["stats"] = {"asof": datetime.now().strftime("%Y-%m-%d %H:%M"), "scored": total,
                     "hit": hits, "rate": round(hits / total, 3) if total else None,
@@ -1546,38 +1546,38 @@ def evolve(ledger, rows):
                     "avg_err": round(avg_err, 1), "hf_std": round(std_err, 2), "hf_n": n_err,
                     "buckets": {f"{0.3 + k * 0.1:.0%}-{0.3 + (k + 1) * 0.1:.0%}":
                                 f"{v[0]}/{v[1]}" for k, v in sorted(buckets.items())}}
-    # 閲岀▼纰戦樁娈靛垽瀹?(2026-10-29 鐩堝埄瀵煎悜): 100/200/400/1000 鍦哄埌鐐硅嚜鍔ㄨ緭鍑轰竴娆?
-    # 甯﹀=1.96*sqrt(p(1-p)/n); 涓夌嚎骞剁湅: 鏁翠綋鍛戒腑 + 猸愭帹鑽?+ fade 瀛愰泦
-    MILESTONES = {100: "绮楀垽 卤9.5pp", 200: "鍖洪棿闆忓舰 卤6.7pp",
-                  400: "鐪熸绋冲畾 卤4.8pp", 1000: "鍏ㄥ缁堝垽 卤3.0pp"}
+    # 里程碑阶段判定 (2026-10-29 盈利导向): 100/200/400/1000 场到点自动输出一次
+    # 带宽=1.96*sqrt(p(1-p)/n); 三线并看: 整体命中 + ⭐推荐 + fade 子集
+    MILESTONES = {100: "粗判 ±9.5pp", 200: "区间雏形 ±6.7pp",
+                  400: "真正稳定 ±4.8pp", 1000: "全季终判 ±3.0pp"}
     evo.setdefault("milestones", {})
     ms_md = []
 
-    # ---- 鍙傛暟鍐荤粨浠?(2026-10-29 绔嬩护, 鐢ㄦ埛鍚屾剰): 妯″瀷鍙傛暟閿佹; 鍘熷畾鑷?2026-11-09 (100 鍦?
-    # 鏍瑰洜: 43 鍦?walk-forward 鏃㈡槸璋冨弬闆嗗張鏄獙璇侀泦 (鏍锋湰鍐呰瘉鎹?, 鍞竴骞插噣妫€楠屾槸瀹炵洏鍙拌处;
-    # 鍐荤粨鏈熼棿鍙厑璁?鈶燽ug 淇(鐣欐。) 鈶′激鐥呭垎妗ｇ殑鏁版嵁椹卞姩鏍″噯 (鏍″噯鍣ㄦ敀鏍锋湰鑷姩瀛?
-    # 2026-11-09 瑙ｅ喕鏃ュ垎鏋愬缓璁?E (鐢ㄦ埛纭): 鍒版湡鏃ュ凡鍒颁絾 100 鍦烘湭杈炬垚 鈫?瀹炶川寤剁画鑷虫弧 100 鍦?
-    # 2026-11-10 鐢ㄦ埛鎸囦护瑙ｅ皝: "14 鐐圭殑浠诲姟瀹屾垚鍚庤В灏? 鈥?鍏ㄦ祦绋嬭窇姣?缁撶畻鑷?98 鍦? 308 杩涜涓暀 14:00 缁撶畻)
-    #   鑷湰鏃ヨ捣瑙ｉ櫎鍐荤粨绾緥; 鍙傛暟鏍″噯閫氶亾寮€鍚? 浣嗕换浣曞弬鏁板彉鏇翠粛椤荤敤鎴风‘璁ゅ悗鎵嶅姩 (绾緥涓嶅彉)
-    FREEZE_OFF = "2026-11-10"      # 瑙ｅ皝鏃? 鐢ㄦ埛鎸囦护 (鍘熷畾 2026-11-09 婊＄櫨瑙ｅ喕, 瀹為檯 98 鍦烘椂鎻愬墠瑙ｅ皝)
+    # ---- 参数冻结令 (2026-10-29 立令, 用户同意): 模型参数锁死; 原定至 2026-11-09 (100 场)
+    # 根因: 43 场 walk-forward 既是调参集又是验证集 (样本内证据), 唯一干净检验是实盘台账;
+    # 冻结期间只允许 ①bug 修复(留档) ②伤病分档的数据驱动校准 (校准器攒样本自动学)
+    # 2026-11-09 解冻日分析建议 E (用户确认): 到期日已到但 100 场未达成 → 实质延续至满 100 场
+    # 2026-11-10 用户指令解封: "14 点的任务完成后解封" — 全流程跑毕(结算至 98 场, 308 进行中留 14:00 结算)
+    #   自本日起解除冻结纪律; 参数校准通道开启, 但任何参数变更仍须用户确认后才动 (纪律不变)
+    FREEZE_OFF = "2026-11-10"      # 解封日: 用户指令 (原定 2026-11-09 满百解冻, 实际 98 场时提前解封)
     freeze_active = (datetime.now().strftime("%Y-%m-%d") < FREEZE_OFF)
     if freeze_active:
-        evo["freeze"] = {"until": "婊?100 鍦猴紙2026-11-09 鐢ㄦ埛纭寤鸿 E 寤剁画锛?,
+        evo["freeze"] = {"until": "满 100 场（2026-11-09 用户确认建议 E 延续）",
                          "since": "2026-10-29",
-                         "scope": "蟽/位/HCA/鐘舵€佸眰绯绘暟/淇″彿绯绘暟/SD_TOTAL 鍏ㄩ儴閿佹",
-                         "allowed": ["bug淇(鐣欐。)", "浼ょ梾鍒嗘。鏁版嵁椹卞姩鏍″噯"]}
-        ms_md.append(f'- 馃敀 **鍙傛暟鍐荤粨浠ょ敓鏁堜腑锛堝疄璐ㄥ欢缁嚦婊?100 鍦猴紝2026-11-09 鐢ㄦ埛纭寤鸿 E锛涘綋鍓嶅凡缁撶畻 {total} 鍦猴級**锛?
-                     '褰撳墠鎵€鏈夊洖娴嬫暟瀛楋紙fade 76%銆侀棬绂?+49% 绛夛級鍧囧睘鏍锋湰鍐呰瘉鎹紝'
-                     '**涓嶅緱鐢ㄤ簬浠讳綍涓嬫敞瑙勬ā鍐崇瓥**锛涙湡闂存ā鍨嬪弬鏁板彧鍏佽 bug 淇涓庝激鐥呭垎妗ｆ牎鍑嗐€?)
+                         "scope": "σ/λ/HCA/状态层系数/信号系数/SD_TOTAL 全部锁死",
+                         "allowed": ["bug修复(留档)", "伤病分档数据驱动校准"]}
+        ms_md.append(f'- 🔒 **参数冻结令生效中（实质延续至满 100 场，2026-11-09 用户确认建议 E；当前已结算 {total} 场）**：'
+                     '当前所有回测数字（fade 76%、门禁 +49% 等）均属样本内证据，'
+                     '**不得用于任何下注规模决策**；期间模型参数只允许 bug 修复与伤病分档校准。')
     else:
-        evo["freeze"] = {"until": "2026-11-09(鍘熷畾婊＄櫨)", "unfrozen": FREEZE_OFF,
+        evo["freeze"] = {"until": "2026-11-09(原定满百)", "unfrozen": FREEZE_OFF,
                          "since": "2026-10-29",
-                         "status": "宸茶В灏侊紙鐢ㄦ埛鎸囦护锛岃В灏佹椂宸茬粨绠?%d 鍦猴級" % total,
-                         "scope": "蟽/位/HCA/鐘舵€佸眰绯绘暟/淇″彿绯绘暟/SD_TOTAL 鏍″噯閫氶亾寮€鍚?,
-                         "note": "浠讳綍鍙傛暟鍙樻洿浠嶉』鐢ㄦ埛纭鍚庢墠鍔紱婊?100 鍦烘椂 MILESTONES 鑷姩涓夌嚎鍒ゅ畾"}
-        ms_md.append(f'- 馃敁 **鍙傛暟鍐荤粨浠ゅ凡瑙ｉ櫎锛?026-11-10 鐢ㄦ埛鎸囦护銆?4 鐐圭殑浠诲姟瀹屾垚鍚庤В灏併€嶏紱瑙ｅ皝鏃跺凡缁撶畻 {total} 鍦猴級**锛?
-                     '鍙傛暟鏍″噯閫氶亾寮€鍚€斺€斚?P 瀹炵洏缃俊搴﹀垎妗躲€佷激鐥呭垎妗ｆ牎鍑嗐€佹槦绾х郴鏁颁笌淇″彿妗惰€﹀悎閲嶆瀯鍧囪繘鍏ュ彲鎵ц鐘舵€侊紱'
-                     '**浠讳綍鍙傛暟鍙樻洿浠嶉』鐢ㄦ埛纭鍚庢墠鍔?*锛堢邯寰嬩笉鍙橈級锛涙弧 100 鍦烘椂 MILESTONES 鑷姩杈撳嚭涓夌嚎鍒ゅ畾銆?)
+                         "status": "已解封（用户指令，解封时已结算 %d 场）" % total,
+                         "scope": "σ/λ/HCA/状态层系数/信号系数/SD_TOTAL 校准通道开启",
+                         "note": "任何参数变更仍须用户确认后才动；满 100 场时 MILESTONES 自动三线判定"}
+        ms_md.append(f'- 🔓 **参数冻结令已解除（2026-11-10 用户指令「14 点的任务完成后解封」；解封时已结算 {total} 场）**：'
+                     '参数校准通道开启——σ/P 实盘置信度分桶、伤病分档校准、星级系数与信号桶耦合重构均进入可执行状态；'
+                     '**任何参数变更仍须用户确认后才动**（纪律不变）；满 100 场时 MILESTONES 自动输出三线判定。')
 
     for m, label in sorted(MILESTONES.items()):
         if total >= m and str(m) not in evo["milestones"]:
@@ -1585,38 +1585,38 @@ def evolve(ledger, rows):
             band = 1.96 * math.sqrt(max(rate, 0.05) * (1 - rate) / total)
             hi = {100: 0.65, 200: 0.63, 400: 0.62, 1000: 0.60}[m]
             if rate >= hi:
-                verdict = "瀹炵洏浼樺娍鎴愮珛锛屾寜鐩堝埄瀵煎悜姝ｅ父杈撳嚭鎺ㄨ崘"
+                verdict = "实盘优势成立，按盈利导向正常输出推荐"
             elif rate >= 0.55:
-                verdict = "涓庡競鍦哄熀绾挎棤娉曞尯鍒嗭紝缁х画绉疮銆佸嬁鍔犱粨"
+                verdict = "与市场基线无法区分，继续积累、勿加仓"
             else:
-                verdict = "鍥炴祴绾㈠埄鏈厬鐜帮紝鏀剁缉涓嬫敞銆佸彧淇濈暀閫夋嫨鎬у瓙闆?
+                verdict = "回测红利未兑现，收缩下注、只保留选择性子集"
             extras = ""
             if picks:
-                extras += f"锛屸瓙鎺ㄨ崘 {pick_hit}/{len(picks)}锛坽pick_hit / len(picks):.0%}锛?
+                extras += f"，⭐推荐 {pick_hit}/{len(picks)}（{pick_hit / len(picks):.0%}）"
             fades = [r for r in scored if r.get("sig") == "fade"]
             if len(fades) >= 5:
                 fh = sum(1 for r in fades if r.get("hit"))
-                extras += f"锛宖ade瀛愰泦 {fh}/{len(fades)}锛坽fh / len(fades):.0%}锛?
-            # 寤鸿 F (2026-11-09 鐢ㄦ埛纭): 100 鍦哄垽瀹氬崟鍒?猸愨瓙 妗?(璇ユ。姝ゅ墠 8/18=44% 鍋忎綆)
+                extras += f"，fade子集 {fh}/{len(fades)}（{fh / len(fades):.0%}）"
+            # 建议 F (2026-11-09 用户确认): 100 场判定单列 ⭐⭐ 档 (该档此前 8/18=44% 偏低)
             if m == 100:
-                _s2 = [r for r in scored if r.get("stars") == "猸愨瓙"]
+                _s2 = [r for r in scored if r.get("stars") == "⭐⭐"]
                 if _s2:
                     h2 = sum(1 for r in _s2 if r.get("hit"))
-                    extras += f"锛屸瓙猸愭。 {h2}/{len(_s2)}锛坽h2 / len(_s2):.0%}锛屽缓璁?F 鍗曞垪鏍″噯鍒嗘瀽锛?
-            # 寤鸿 F (2026-11-09 鐢ㄦ埛纭): 100 鍦哄垽瀹氬崟鍒?猸愨瓙 妗?(璇ユ。姝ゅ墠 8/18=44% 鍋忎綆)
+                    extras += f"，⭐⭐档 {h2}/{len(_s2)}（{h2 / len(_s2):.0%}，建议 F 单列校准分析）"
+            # 建议 F (2026-11-09 用户确认): 100 场判定单列 ⭐⭐ 档 (该档此前 8/18=44% 偏低)
             if m == 100:
-                _s2 = [r for r in scored if r.get("stars") == "猸愨瓙"]
+                _s2 = [r for r in scored if r.get("stars") == "⭐⭐"]
                 if _s2:
                     h2 = sum(1 for r in _s2 if r.get("hit"))
-                    extras += f"锛屸瓙猸愭。 {h2}/{len(_s2)}锛坽h2 / len(_s2):.0%}锛屽缓璁?F 鍗曞垪鏍″噯鍒嗘瀽锛?
-            ms_md.append(f'- 馃弫 閲岀▼纰?{m} 鍦猴紙{label}锛夛細鏁翠綋 {hits}/{total}锛坽rate:.0%}锛?
-                         f'Wilson 95% CI [{wilson_ci(hits, total)[0]:.1%}鈥搟wilson_ci(hits, total)[1]:.1%}]锛?
-                         f'甯﹀ 卤{band * 100:.0f}pp{extras}锛夆啋 {verdict}')
+                    extras += f"，⭐⭐档 {h2}/{len(_s2)}（{h2 / len(_s2):.0%}，建议 F 单列校准分析）"
+            ms_md.append(f'- 🏁 里程碑 {m} 场（{label}）：整体 {hits}/{total}（{rate:.0%}，'
+                         f'Wilson 95% CI [{wilson_ci(hits, total)[0]:.1%}–{wilson_ci(hits, total)[1]:.1%}]，'
+                         f'带宽 ±{band * 100:.0f}pp{extras}）→ {verdict}')
             evo["milestones"][str(m)] = {"date": datetime.now().strftime("%Y-%m-%d"),
                                          "total": total, "hit": hits,
                                          "rate": round(rate, 3), "verdict": verdict}
     md = []
-    # 瀹炵洏缃俊搴﹀垎妗?(2026-11-04 澧? 浠呭睍绀?绉疮, 瑙ｅ喕鍚庢寜姝ゅ喅瀹氭槸鍚︽牎鍑?蟽 涓?P 鏄犲皠; 涓嶆敼鍙傛暟)
+    # 实盘置信度分桶 (2026-11-04 增: 仅展示/积累, 解冻后按此决定是否校准 σ 与 P 映射; 不改参数)
     live_b = defaultdict(lambda: [0, 0])
     for r in scored:
         p = r.get("p_home")
@@ -1631,14 +1631,14 @@ def evolve(ledger, rows):
             live_b[b][0] += 1
     evo["live_buckets"] = {f"{0.5 + k * 0.1:.0%}-{0.6 + k * 0.1:.0%}": f"{v[0]}/{v[1]}"
                            for k, v in sorted(live_b.items()) if v[1] > 0}
-    md.append(f'- 鍙拌处瀹炵洏锛歿total} 鍦?{hits} 鍛戒腑锛坽hits / total:.0%}锛?
-              + (f'锛學ilson 95% CI [{wilson_ci(hits, total)[0]:.1%}鈥搟wilson_ci(hits, total)[1]:.1%}]' if total else ''))
+    md.append(f'- 台账实盘：{total} 场 {hits} 命中（{hits / total:.0%}）'
+              + (f'，Wilson 95% CI [{wilson_ci(hits, total)[0]:.1%}–{wilson_ci(hits, total)[1]:.1%}]' if total else ''))
     if picks:
         _wl, _wh = wilson_ci(pick_hit, len(picks))
-        md.append(f'- 猸愭帹鑽愬崟鐙粺璁★細{pick_hit}/{len(picks)}锛坽pick_hit / len(picks):.0%}锛?
-                  + (f'锛學ilson 95% CI [{_wl:.1%}鈥搟_wh:.1%}]' if len(picks) >= 5 else ''))
-    md.append(f'- 骞冲潎鍒嗗樊璇樊锛歿avg_err:.1f} 鍒?)
-    # 鏄熺骇鍛戒腑鐜囧垎妗?(璧涘悗闂幆: 鏄熺骇闃堝€兼牎鍑嗙殑鏁版嵁鏉ユ簮, n鈮?0/妗?鎵嶆湁鍙傝€冩剰涔?
+        md.append(f'- ⭐推荐单独统计：{pick_hit}/{len(picks)}（{pick_hit / len(picks):.0%}）'
+                  + (f'，Wilson 95% CI [{_wl:.1%}–{_wh:.1%}]' if len(picks) >= 5 else ''))
+    md.append(f'- 平均分差误差：{avg_err:.1f} 分')
+    # 星级命中率分桶 (赛后闭环: 星级阈值校准的数据来源, n≥20/桶 才有参考意义)
     star_b = defaultdict(lambda: [0, 0])
     for r in scored:
         if r.get("stars"):
@@ -1647,14 +1647,14 @@ def evolve(ledger, rows):
                 star_b[r["stars"]][0] += 1
     if star_b:
         parts = []
-        for k in ["猸愨瓙猸?, "猸愨瓙", "猸?, "馃幉"]:
+        for k in ["⭐⭐⭐", "⭐⭐", "⭐", "🎲"]:
             if k in star_b:
                 h, n = star_b[k]
-                parts.append(f"{k}:{h}/{n}锛坽h / n:.0%}锛? if n else f"{k}:0/0")
-        md.append('- 鏄熺骇鍛戒腑鍒嗗竷锛堟牎鍑嗘槦绾ч槇鍊肩殑渚濇嵁锛夛細' + "锛?.join(parts))
-    # 淇″彿鍏戠幇鐜囨粦绐楃洃鎺?(2026-11-09 瑙ｅ喕鏃ュ垎鏋愬缓璁?B, 鐢ㄦ埛纭): fade 30 鍦烘粦绐?<55% 鍐嶈闄嶆潈
-    # 鍙ｅ緞涓?nba_predict.settle_pick_direction 璁╁垎缁撶畻涓€鑷? 涓婚槦瑕嗙洊 = actual_margin > -mkt_spread
-    # (鍙拌处 mkt_spread=涓婚槦瑙嗚璁╁垎绾? 璐?涓婚槦璁? push 鎭板钩绾夸繚瀹堣涓嶅厬鐜?
+                parts.append(f"{k}:{h}/{n}（{h / n:.0%}）" if n else f"{k}:0/0")
+        md.append('- 星级命中分布（校准星级阈值的依据）：' + "，".join(parts))
+    # 信号兑现率滑窗监控 (2026-11-09 解冻日分析建议 B, 用户确认): fade 30 场滑窗 <55% 再议降权
+    # 口径与 nba_predict.settle_pick_direction 让分结算一致: 主队覆盖 = actual_margin > -mkt_spread
+    # (台账 mkt_spread=主队视角让分线, 负=主队让; push 恰平线保守计不兑现)
     def _sig_rows(sname):
         rs = [r for r in scored if r.get("sig") == sname
               and r.get("mkt_spread") is not None and r.get("actual_margin") is not None]
@@ -1664,7 +1664,7 @@ def evolve(ledger, rows):
     def _sig_hit(r):
         line_margin = -float(r["mkt_spread"])
         if r["actual_margin"] == line_margin:
-            return False  # push 鎭板钩绾? fade/鐪嬮珮涓ゆ柟鍚戝悓鍙ｅ緞淇濆畧璁′笉鍏戠幇
+            return False  # push 恰平线: fade/看高两方向同口径保守计不兑现
         cover_home = r["actual_margin"] > line_margin
         return (not cover_home) if r["sig"] == "fade" else cover_home
 
@@ -1678,38 +1678,38 @@ def evolve(ledger, rows):
             _mon[sname] = {"n": len(rs), "hit": h,
                            "rate": round(h / len(rs), 3)}
     if _fs_n:
-        _parts = [f"鐪嬩綆 fade {_fs_h}/{_fs_n}锛坽_fs_h / _fs_n:.0%}锛?]
+        _parts = [f"看低 fade {_fs_h}/{_fs_n}（{_fs_h / _fs_n:.0%}）"]
         _fh = _mon.get("fade_home")
         if _fh:
-            _parts.append(f"鐪嬮珮 {_fh['hit']}/{_fh['n']}锛坽_fh['rate']:.0%}锛?)
-        md.append('- 淇″彿鍏戠幇鐜囩洃鎺э紙瑕嗙洊鍙ｅ緞=涓婚槦瑕嗙洊 actual_margin>-mkt_spread锛屼笌璁╁垎缁撶畻鍚屽彛寰勶紝'
-                  '鎭板钩绾胯涓嶅厬鐜帮級锛? + "锛?.join(_parts))
+            _parts.append(f"看高 {_fh['hit']}/{_fh['n']}（{_fh['rate']:.0%}）")
+        md.append('- 信号兑现率监控（覆盖口径=主队覆盖 actual_margin>-mkt_spread，与让分结算同口径，'
+                  '恰平线计不兑现）：' + "，".join(_parts))
         _win = _sig_rows("fade")[-30:]
         _wn = len(_win)
         _wh = sum(1 for r in _win if _sig_hit(r))
         _wr = _wh / _wn if _wn else 0.0
         _trigger = _wn >= 30 and _wr < 0.55
-        _tail = (" 鈿狅笍 <55% 瑙﹀彂棰勮鏉′欢锛氬啀璁檷鏉冿紙椤荤敤鎴风‘璁わ紝鍐荤粨浠ゆ湡闂翠笉鍔ㄧ郴鏁帮級" if _trigger
-                 else "锛堚墺55%锛屾湭瑙﹀彂锛? if _wn >= 30 else f"锛堟粦绐?{_wn}/30 鏈弧锛屾湭瑙﹀彂锛?)
+        _tail = (" ⚠️ <55% 触发预设条件：再议降权（须用户确认，冻结令期间不动系数）" if _trigger
+                 else "（≥55%，未触发）" if _wn >= 30 else f"（滑窗 {_wn}/30 未满，未触发）")
         _ci_txt = ""
         if _wn >= 10:
             _bd = [r.get("game_date", "") for r in _win]
             _bo = [1 if _sig_hit(r) else 0 for r in _win]
             _bl, _bh = block_bootstrap_ci(_bd, _bo)
-            _ci_txt = f"锛宐lock bootstrap 95% CI [{_bl:.1%}鈥搟_bh:.1%}]"
-        md.append(f"- fade 30 鍦烘粦绐楋紙寤鸿 B锛夛細{_wh}/{_wn}锛坽_wr:.0%}锛? + _ci_txt + _tail)
+            _ci_txt = f"，block bootstrap 95% CI [{_bl:.1%}–{_bh:.1%}]"
+        md.append(f"- fade 30 场滑窗（建议 B）：{_wh}/{_wn}（{_wr:.0%}）" + _ci_txt + _tail)
         evo["fade_monitor"] = {"asof": datetime.now().strftime("%Y-%m-%d %H:%M"),
                                "fade": _mon["fade"], "fade_home": _mon.get("fade_home"),
                                "window_n": _wn, "window_hit": _wh,
                                "window_rate": round(_wr, 3), "trigger": _trigger}
-        # 姣?10 鍦?fade 鐣欐。涓€娆″揩鐓?(寤鸿 B 鐨勫鐩樿妭濂? 鎸?mile 骞傜瓑, 涓嶉殢姣忔棩閲嶈窇閲嶅杩藉姞)
+        # 每 10 场 fade 留档一次快照 (建议 B 的复盘节奏; 按 mile 幂等, 不随每日重跑重复追加)
         _hist = evo.setdefault("fade_monitor_history", [])
         _mile = (_fs_n // 10) * 10
         if _mile >= 10 and not any(h.get("mile") == _mile for h in _hist):
             _hist.append({"date": datetime.now().strftime("%Y-%m-%d"), "mile": _mile,
                           "fade_n": _fs_n, "cum": f"{_fs_h}/{_fs_n}", "window": f"{_wh}/{_wn}"})
-    # CLV 杩借釜 (2026-10-29 绉绘鑷冻鐞冮暱鏈熺泩鍒╄矾绾垮浘): 涓嬫敞鍚庡競鍦烘湞涓嬫敞鏂瑰悜绉诲姩骞呭害
-    # 姝?= 甯傚満鏈€缁堝悓鎰忔垜浠殑鍒ゆ柇 = 鐪熷疄 edge 鐨勬渶蹇嵎璇佹寚鏍?(30-50 娉ㄥ嵆鍙垽瀹? 姣?ROI 蹇嚑鍗佸€?
+    # CLV 追踪 (2026-10-29 移植自足球长期盈利路线图): 下注后市场朝下注方向移动幅度
+    # 正 = 市场最终同意我们的判断 = 真实 edge 的最快捷证指标 (30-50 注即可判定, 比 ROI 快几十倍)
     all_picks = [r for r in ledger if r.get("pick")]
     clv = nba_clv(all_picks) if all_picks else None
     clv_snap = None
@@ -1719,15 +1719,15 @@ def evolve(ledger, rows):
         if clv["spread"]:
             avg = sum(clv["spread"]) / len(clv["spread"])
             pos = sum(1 for c in clv["spread"] if c > 0)
-            parts.append(f"璁╁垎绾跨Щ {avg:+.2f} 鍒嗭紙n={len(clv['spread'])}, 姝ｅ悜 {pos}/{len(clv['spread'])}锛?)
+            parts.append(f"让分线移 {avg:+.2f} 分（n={len(clv['spread'])}, 正向 {pos}/{len(clv['spread'])}）")
         if clv["total"]:
             avg = sum(clv["total"]) / len(clv["total"])
-            parts.append(f"鎬诲垎绾跨Щ {avg:+.2f} 鍒嗭紙n={len(clv['total'])}锛?)
+            parts.append(f"总分线移 {avg:+.2f} 分（n={len(clv['total'])}）")
         if clv["ml"]:
             avg = sum(clv["ml"]) / len(clv["ml"])
-            parts.append(f"鐙耽姒傜巼绉?{avg * 100:+.1f}%锛坣={len(clv['ml'])}锛?)
+            parts.append(f"独赢概率移 {avg * 100:+.1f}%（n={len(clv['ml'])}）")
         if parts:
-            md.append('- CLV 杩借釜锛堜笅娉ㄥ悗甯傚満鏈濅笅娉ㄦ柟鍚戠Щ鍔紱姝?鏈夌湡瀹?edge 杩硅薄锛夛細' + "锛?.join(parts))
+            md.append('- CLV 追踪（下注后市场朝下注方向移动；正=有真实 edge 迹象）：' + "，".join(parts))
             clv_snap = {"n": n_tot,
                         "spread_avg": round(sum(clv["spread"]) / len(clv["spread"]), 3) if clv["spread"] else None,
                         "total_avg": round(sum(clv["total"]) / len(clv["total"]), 3) if clv["total"] else None,
@@ -1736,14 +1736,14 @@ def evolve(ledger, rows):
                 sp_avg = clv_snap["spread_avg"] or 0
                 ml_avg = clv_snap["ml_avg"] or 0
                 if sp_avg > 0.5 or ml_avg > 0.01:
-                    md.append('  鉁?CLV 鏄捐憲涓烘锛堣鍒?0.5鍒嗘垨鐙耽>1%锛夆啋 瀛樺湪鐪熷疄 edge 杩硅薄锛孯OI 涓鸿礋涔熷彧鏄柟宸湭鏀舵暃')
+                    md.append('  ✅ CLV 显著为正（让分>0.5分或独赢>1%）→ 存在真实 edge 迹象，ROI 为负也只是方差未收敛')
                 elif sp_avg > 0 or ml_avg > 0:
-                    md.append('  鉃?CLV 寮辨 鈫?鏈夎交寰?edge 杩硅薄锛岀户缁Н绱?)
+                    md.append('  ➖ CLV 弱正 → 有轻微 edge 迹象，继续积累')
                 else:
-                    md.append('  鈿狅笍 CLV 闈炴 鈫?鏃犵湡瀹?edge 杩硅薄锛涜嫢瀹炵洏浜︿簭搴旀敹缂╀笅娉紝闄嶇骇鐮旂┒宸ュ叿')
+                    md.append('  ⚠️ CLV 非正 → 无真实 edge 迹象；若实盘亦亏应收缩下注，降级研究工具')
         if clv_snap:
             evo["clv"] = clv_snap
-    # 褰卞瓙 CLV (2026-11-10 鏂板): 鍏ㄩ儴猸愬満鎸夋ā鍨嬫柟鍚戠畻, 鍚湭璺熸敞鑵? 鍔犻€?edge 楠岃瘉
+    # 影子 CLV (2026-11-10 新增): 全部⭐场按模型方向算, 含未跟注腿, 加速 edge 验证
     try:
         sh = nba_clv_shadow(ledger)
     except Exception:
@@ -1751,48 +1751,48 @@ def evolve(ledger, rows):
     if sh:
         sh_parts = []
         if sh["spread"]:
-            sh_parts.append(f"璁╁垎绾跨Щ {sum(sh['spread']) / len(sh['spread']):+.2f} 鍒嗭紙n={len(sh['spread'])}, 姝ｅ悜 {sum(1 for c in sh['spread'] if c > 0)}/{len(sh['spread'])}锛?)
+            sh_parts.append(f"让分线移 {sum(sh['spread']) / len(sh['spread']):+.2f} 分（n={len(sh['spread'])}, 正向 {sum(1 for c in sh['spread'] if c > 0)}/{len(sh['spread'])}）")
         if sh["ml"]:
-            sh_parts.append(f"鐙耽姒傜巼绉?{sum(sh['ml']) / len(sh['ml']) * 100:+.1f}%锛坣={len(sh['ml'])}锛?)
+            sh_parts.append(f"独赢概率移 {sum(sh['ml']) / len(sh['ml']) * 100:+.1f}%（n={len(sh['ml'])}）")
         if sh_parts:
-            md.append('- 褰卞瓙 CLV锛堝叏閮ㄢ瓙鍦烘寜妯″瀷鏂瑰悜锛屽惈鏈窡娉ㄨ吙锛沶鈮?0 鍚屾牱缁欎笁妗ｅ垽瀹氾級锛? + "锛?.join(sh_parts))
+            md.append('- 影子 CLV（全部⭐场按模型方向，含未跟注腿；n≥30 同样给三档判定）：' + "，".join(sh_parts))
             evo["clv_shadow"] = {"spread_avg": round(sum(sh["spread"]) / len(sh["spread"]), 3) if sh["spread"] else None,
                                  "ml_avg": round(sum(sh["ml"]) / len(sh["ml"]), 4) if sh["ml"] else None,
                                  "n": sum(len(v) for v in sh.values())}
-            # 褰卞瓙鍒ゅ畾 (涓庡疄鐩樺悓闂ㄦ): 璁╁垎>0.5鍒嗘垨鐙耽>1%
+            # 影子判定 (与实盘同门槛): 让分>0.5分或独赢>1%
             _sp = evo["clv_shadow"]["spread_avg"]
             _ml = evo["clv_shadow"]["ml_avg"]
             _sn = evo["clv_shadow"]["n"]
             if _sn >= 30:
                 if (_sp or 0) > 0.5 or (_ml or 0) > 0.01:
-                    md.append('  鉁?褰卞瓙 CLV 鏄捐憲涓烘 鈫?妯″瀷鏂瑰悜瀛樺湪鐪熷疄 edge 杩硅薄锛堝惈鏈窡娉ㄨ吙锛?)
+                    md.append('  ✅ 影子 CLV 显著为正 → 模型方向存在真实 edge 迹象（含未跟注腿）')
                 elif (_sp or 0) > 0 or (_ml or 0) > 0:
-                    md.append('  鉃?褰卞瓙 CLV 寮辨 鈫?鏈夎交寰?edge 杩硅薄锛岀户缁Н绱?)
+                    md.append('  ➖ 影子 CLV 弱正 → 有轻微 edge 迹象，继续积累')
                 else:
-                    md.append('  鈿狅笍 褰卞瓙 CLV 闈炴 鈫?妯″瀷鏂瑰悜鏃?edge 杩硅薄锛屾敹缂╀笅娉ㄨ寖鍥?)
-    # BPI 瀵圭収鍒嗘《 (2026-11-10 鏂板): 妯″瀷涓?ESPN BPI 鍚屽悜/鐩稿乏鏃跺悇鑷疄闄呭懡涓?
-    # bpi_home 鐢辩畝鎶ョ敓鎴愭椂鍐欏洖鍙拌处 (11-10 璧风Н绱? 鍘嗗彶鍦烘棤姝ゆ暟鎹?; n鈮?0 鍚庤鍐?BPI 鍗囩骇鎴栦繚鎸佸鐓?
+                    md.append('  ⚠️ 影子 CLV 非正 → 模型方向无 edge 迹象，收缩下注范围')
+    # BPI 对照分桶 (2026-11-10 新增): 模型与 ESPN BPI 同向/相左时各自实际命中
+    # bpi_home 由简报生成时写回台账 (11-10 起积累, 历史场无此数据); n≥50 后裁决 BPI 升级或保持对照
     bp = [r for r in scored if r.get("bpi_home") is not None and r.get("actual_margin") is not None]
     if len(bp) >= 5:
         agree = [r for r in bp if (r["bpi_home"] >= 50) == (r["p_home"] >= 50)]
         disagree = [r for r in bp if (r["bpi_home"] >= 50) != (r["p_home"] >= 50)]
         _bh = lambda rs: sum(1 for r in rs if (r["bpi_home"] >= 50) == (r["actual_margin"] > 0))
         _mh = lambda rs: sum(1 for r in rs if r.get("hit"))
-        md.append(f'- BPI 瀵圭収鍒嗘《锛?1-10 璧风Н绱級锛氭ā鍨嬩笌 BPI 鍚屽悜 {len(agree)} 鍦猴紙妯″瀷鍛戒腑 {_mh(agree)}/{len(agree)}锛夛紝'
-                  f'鐩稿乏 {len(disagree)} 鍦猴紙妯″瀷瀵?{_mh(disagree)}/{len(disagree)}銆丅PI 瀵?{_bh(disagree)}/{len(disagree)}锛?)
+        md.append(f'- BPI 对照分桶（11-10 起积累）：模型与 BPI 同向 {len(agree)} 场（模型命中 {_mh(agree)}/{len(agree)}），'
+                  f'相左 {len(disagree)} 场（模型对 {_mh(disagree)}/{len(disagree)}、BPI 对 {_bh(disagree)}/{len(disagree)}）')
         evo["bpi_buckets"] = {"n": len(bp), "agree": len(agree), "disagree": len(disagree)}
     save_json(EVO, evo)
-    md.append(f'- HF 鏍锋湰鏍″噯锛坣={n_err}锛夛細璁╁垎娈嬪樊 蟽 瀹為檯 {std_err:.2f}锛堟ā鍨嬪綋鍓?{sigma_now}锛?
-              + ("鈥斺€斿湪瀹瑰樊鍐咃紝涓嶈皟鏁? if not change_note else ""))
+    md.append(f'- HF 样本校准（n={n_err}）：让分残差 σ 实际 {std_err:.2f}（模型当前 {sigma_now}）'
+              + ("——在容差内，不调整" if not change_note else ""))
     if evo["stats"].get("buckets"):
-        md.append(f'- 瑕嗙洊姒傜巼鍒嗘《锛堥娴嬧啋瀹為檯锛夛細'
-                  + "锛?.join(f"{k}:{v}" for k, v in evo["stats"]["buckets"].items()))
+        md.append(f'- 覆盖概率分桶（预测→实际）：'
+                  + "，".join(f"{k}:{v}" for k, v in evo["stats"]["buckets"].items()))
     lb = evo.get("live_buckets")
     if lb:
-        md.append(f'- 瀹炵洏缃俊搴﹀垎妗讹紙棰勬祴鈫掑疄闄咃紝瑙ｅ喕鏍″噯渚濇嵁锛夛細'
-                  + "锛?.join(f"{k}:{v}" for k, v in lb.items())
-                  + (f"锛坣鈮LIVE_CAL_N} 鍚庤В鍐诲啀鍒?蟽/P锛? if total >= LIVE_CAL_N
-                     else f"锛堟牱鏈笉瓒?{total}/{LIVE_CAL_N}锛屼粎绉疮锛?))
+        md.append(f'- 实盘置信度分桶（预测→实际，解冻校准依据）：'
+                  + "，".join(f"{k}:{v}" for k, v in lb.items())
+                  + (f"（n≥{LIVE_CAL_N} 后解冻再判 σ/P）" if total >= LIVE_CAL_N
+                     else f"（样本不足 {total}/{LIVE_CAL_N}，仅积累）"))
     if ms_md:
         md.extend(ms_md)
     if change_note:
@@ -1800,17 +1800,17 @@ def evolve(ledger, rows):
     return change_note, "\n".join(md)
 
 
-# ---------------------------------------------------------------- 涓绘祦绋?
+# ---------------------------------------------------------------- 主流程
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--date", help="缇庝笢姣旇禌鏃?YYYY-MM-DD锛堥粯璁ょ編涓滀粖澶╋級")
-    ap.add_argument("--injury", default="", help='"闃熷悕:鍒嗗€?..." 姝ｅ€?鍓婂急')
-    ap.add_argument("--predict", action="store_true", help="璋?nba_predict.py --pick 鍏ヨ处鍚庡嚭绠€鎶?)
-    ap.add_argument("--report", action="store_true", help="浠呯敓鎴愮畝鎶ワ紙涓嶉噸澶嶅叆璐︼級")
-    ap.add_argument("--evolve", action="store_true", help="浠呰窇杩涘寲鍒嗘瀽")
-    ap.add_argument("--backtest", action="store_true", help="鍛ㄦ湡鎬т弗璋ㄥ洖娴? Wilson CI + block bootstrap + 妯″瀷vs甯傚満瀵规瘮")
-    ap.add_argument("--snap", action="store_true", help="浠呭綊妗ｄ粖鏃?鏄庢棩 DK 璧旂巼蹇収 (22:00 涓村満鏀剁洏绾? CLV 鏁版嵁婧?")
-    ap.add_argument("--bpi", action="store_true", help="浠呮姄鍙?鏌ョ湅 ESPN BPI 瀵圭収鑳滅巼锛? 灏忔椂缂撳瓨锛?)
+    ap.add_argument("--date", help="美东比赛日 YYYY-MM-DD（默认美东今天）")
+    ap.add_argument("--injury", default="", help='"队名:分值,..." 正值=削弱')
+    ap.add_argument("--predict", action="store_true", help="调 nba_predict.py --pick 入账后出简报")
+    ap.add_argument("--report", action="store_true", help="仅生成简报（不重复入账）")
+    ap.add_argument("--evolve", action="store_true", help="仅跑进化分析")
+    ap.add_argument("--backtest", action="store_true", help="周期性严谨回测: Wilson CI + block bootstrap + 模型vs市场对比")
+    ap.add_argument("--snap", action="store_true", help="仅归档今日+明日 DK 赔率快照 (22:00 临场收盘线, CLV 数据源)")
+    ap.add_argument("--bpi", action="store_true", help="仅抓取/查看 ESPN BPI 对照胜率（1 小时缓存）")
     a = ap.parse_args()
 
     sys.stdout.reconfigure(encoding="utf-8", errors="replace") if hasattr(sys.stdout, "reconfigure") else None
@@ -1820,7 +1820,7 @@ def main():
     else:
         date_et = datetime.now(ET).date()
 
-    # --- 妯″紡 0锛氫复鍦鸿禂鐜囧揩鐓?(22:00 瀹氭椂浠诲姟; 缇庝笢涓婂崍鈮堟敹鐩樼嚎, 涓?14:00 蹇収鏋勬垚 CLV 涓ゆ椂鐐?
+    # --- 模式 0：临场赔率快照 (22:00 定时任务; 美东上午≈收盘线, 与 14:00 快照构成 CLV 两时点)
     if a.snap:
         n = 0
         for d in (date_et, date_et + timedelta(days=1)):
@@ -1829,9 +1829,9 @@ def main():
                 n += len(res)
             except Exception:
                 pass
-        print(f"[snap] 涓村満璧旂巼蹇収宸插綊妗? +{n} 鏉?鈫?nba_odds_history.json (CLV 鏁版嵁婧?")
-        # 鎸傜洏妫€娴?+ 闂ㄧ鑷姩澶嶈窇 (2026-11-10 鏂板): 绔炲僵璁╁垎鎸傜洏鍚庣敤瀹炰环澶嶆牳闂ㄧ瑁佸喅,
-        # 缁撴灉鍐?nba_gate_rerun.json; 18:00/22:00/06:30 涓変釜蹇収浠诲姟閮戒細鎵ц (骞傜瓑鏃犲)
+        print(f"[snap] 临场赔率快照已归档: +{n} 条 → nba_odds_history.json (CLV 数据源)")
+        # 挂盘检测 + 门禁自动复跑 (2026-11-10 新增): 竞彩让分挂盘后用实价复核门禁裁决,
+        # 结果写 nba_gate_rerun.json; 18:00/22:00/06:30 三个快照任务都会执行 (幂等无害)
         _jc_n = -1
         _jc_date = ""
         try:
@@ -1839,9 +1839,9 @@ def main():
             _jc_date = (date_et + timedelta(days=1)).strftime("%Y-%m-%d")
             _today_jc = [g for g in _jc if g.get("date") == _jc_date]
             _jc_n = sum(1 for g in _today_jc if g.get("rangfen") is not None)
-            print(f"[snap] 绔炲僵鎸傜洏妫€娴? 鍖椾含 {_jc_date} 鍏?{len(_today_jc)} 鍦? 璁╁垎宸叉寕 {_jc_n} 鍦?)
+            print(f"[snap] 竞彩挂盘检测: 北京 {_jc_date} 共 {len(_today_jc)} 场, 让分已挂 {_jc_n} 场")
         except Exception as _e:
-            print(f"[snap] 鎸傜洏妫€娴嬪け璐? {_e}")
+            print(f"[snap] 挂盘检测失败: {_e}")
         if _jc_n > 0:
             try:
                 import subprocess as _sp
@@ -1849,31 +1849,31 @@ def main():
                              capture_output=True, text=True, timeout=300,
                              encoding="utf-8", errors="replace")
                 _txt = _r.stdout or ""
-                _k = _txt.find("鏈€缁堣鍐?)
+                _k = _txt.find("最终裁决")
                 _verdict = _txt[max(0, _k - 2):].strip()[:1500] if _k >= 0 else _txt[-600:]
                 _log = load_json(GATE_RERUN_LOG, [])
                 _log.append({"ts": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
                              "jc_date": _jc_date, "spread_games": _jc_n,
                              "verdict": _verdict})
                 save_json(GATE_RERUN_LOG, _log[-200:])
-                print(f"[snap] 闂ㄧ瀹炰环澶嶈窇瀹屾垚 (璁╁垎鎸傜洏 {_jc_n} 鍦? 鈫?nba_gate_rerun.json")
+                print(f"[snap] 门禁实价复跑完成 (让分挂盘 {_jc_n} 场) → nba_gate_rerun.json")
             except Exception as _e:
-                print(f"[snap] 闂ㄧ澶嶈窇澶辫触: {_e}")
+                print(f"[snap] 门禁复跑失败: {_e}")
         return
 
-    # --- 妯″紡 0b锛欵SPN BPI 瀵圭収鏌ヨ (鍙+缂撳瓨, 鎵嬪姩鏍稿鐢?
+    # --- 模式 0b：ESPN BPI 对照查询 (只读+缓存, 手动核对用)
     if a.bpi:
         day = fetch_espn_bpi(date_et)
         if not day:
             print(f"[bpi] no ESPN BPI data for {date_et}")
             return
-        print(f"ESPN BPI 瀵圭収 路 缇庝笢 {date_et}锛圡atchup Predictor 鍗曞満鑳滅巼锛?)
+        print(f"ESPN BPI 对照 · 美东 {date_et}（Matchup Predictor 单场胜率）")
         for k, v in sorted(day.items(), key=lambda t: -t[1]["away"]):
             a_, h_ = k.split("||")
-            print(f'  {a_} @ {h_}: 瀹?{v["away"]:.1f}% / 涓?{v["home"]:.1f}%  ({v["ts"][:16]}Z)')
+            print(f'  {a_} @ {h_}: 客 {v["away"]:.1f}% / 主 {v["home"]:.1f}%  ({v["ts"][:16]}Z)')
         return
 
-    # --- 妯″紡 1锛氬璐?杩涘寲锛堥粯璁わ紝鏃?--predict/--report/--evolve/--backtest 鏃讹級
+    # --- 模式 1：对账+进化（默认，无 --predict/--report/--evolve/--backtest 时）
     if not (a.predict or a.report or a.evolve or a.backtest):
         rc, out = run_predict(["--score"])
         print(f"[score] rc={rc}")
@@ -1884,7 +1884,7 @@ def main():
         print(evo_md)
         return
 
-    # --- 妯″紡 2锛氫粎杩涘寲
+    # --- 模式 2：仅进化
     if a.evolve:
         rows = load_csv_rows()
         note, evo_md = evolve(load_json(LEDGER, []), rows)
@@ -1892,7 +1892,7 @@ def main():
         print(evo_md)
         return
 
-    # --- 妯″紡 2b锛氬懆鏈熸€т弗璋ㄥ洖娴?(v2: 鏄惧紡鍖哄垎 ML / 猸愭柟鍚?/ ATS / 甯傚満鍩哄噯)
+    # --- 模式 2b：周期性严谨回测 (v2: 显式区分 ML / ⭐方向 / ATS / 市场基准)
     if a.backtest:
         from nba_eval import evaluate_ledger, render_md, load_hf_map
         led = load_json(LEDGER, [])
@@ -1900,60 +1900,60 @@ def main():
             print("[backtest] no scored games in ledger")
             return
         res = evaluate_ledger(led, load_hf_map())
-        report = render_md(res, title="NBA 鍥炴祴鎶ュ憡 v2 (ML / 猸愭柟鍚?/ ATS / 甯傚満鍩哄噯)")
+        report = render_md(res, title="NBA 回测报告 v2 (ML / ⭐方向 / ATS / 市场基准)")
         print(report)
         bt_path = os.path.join(BASE, "nba_backtest_report.md")
         with open(bt_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(report + "\n")
-        print(f"\n[backtest] report saved 鈫?{bt_path}")
+        print(f"\n[backtest] report saved → {bt_path}")
         return
 
-    # --- 绠€鎶ユā寮忥紙--predict / --report锛?
-    # 闃块噷浜戞暟鎹簮鎺㈡祴锛堥獙璇佺鐐瑰彲杈炬€?+ 杩斿洖鏍煎紡锛岀粨鏋滆繘 daily_run.log锛?
+    # --- 简报模式（--predict / --report）
+    # 阿里云数据源探测（验证端点可达性 + 返回格式，结果进 daily_run.log）
     try:
         from nba_aliyun_data import fetch_aliyun_odds
         _ao = fetch_aliyun_odds(date_et.strftime("%Y-%m-%d"))
-        print(f"[aliyun-probe] 椤跺眰绫诲瀷={type(_ao).__name__}")
+        print(f"[aliyun-probe] 顶层类型={type(_ao).__name__}")
         if isinstance(_ao, dict):
             print(f"[aliyun-probe] keys: {list(_ao.keys())}")
             _m = _ao.get("matches")
-            print(f"[aliyun-probe] matches绫诲瀷={type(_m).__name__}")
+            print(f"[aliyun-probe] matches类型={type(_m).__name__}")
             if isinstance(_m, list) and _m:
                 _g0 = _m[0]
-                print(f"[aliyun-probe] matches[0]绫诲瀷={type(_g0).__name__}")
+                print(f"[aliyun-probe] matches[0]类型={type(_g0).__name__}")
                 if isinstance(_g0, dict):
                     print(f"[aliyun-probe] matches[0] keys={list(_g0.keys())}")
-                    print(f"[aliyun-probe] matches[0]鍐呭={json.dumps(_g0, ensure_ascii=False)[:2000]}")
+                    print(f"[aliyun-probe] matches[0]内容={json.dumps(_g0, ensure_ascii=False)[:2000]}")
                 else:
-                    print(f"[aliyun-probe] matches[0]鍐呭={repr(_g0)[:2000]}")
+                    print(f"[aliyun-probe] matches[0]内容={repr(_g0)[:2000]}")
             elif isinstance(_m, dict):
                 print(f"[aliyun-probe] matches keys={list(_m.keys())[:10]}")
                 _mv0 = list(_m.values())[0] if _m else None
-                print(f"[aliyun-probe] matches[绗竴涓€糫绫诲瀷={type(_mv0).__name__}")
+                print(f"[aliyun-probe] matches[第一个值]类型={type(_mv0).__name__}")
                 if isinstance(_mv0, dict):
-                    print(f"[aliyun-probe] matches[绗竴涓€糫 keys={list(_mv0.keys())}")
-                    print(f"[aliyun-probe] matches[绗竴涓€糫鍐呭={json.dumps(_mv0, ensure_ascii=False)[:2000]}")
+                    print(f"[aliyun-probe] matches[第一个值] keys={list(_mv0.keys())}")
+                    print(f"[aliyun-probe] matches[第一个值]内容={json.dumps(_mv0, ensure_ascii=False)[:2000]}")
         elif isinstance(_ao, list) and _ao:
             _g0 = _ao[0]
-            print(f"[aliyun-probe] 鏍锋湰绫诲瀷={type(_g0).__name__}")
+            print(f"[aliyun-probe] 样本类型={type(_g0).__name__}")
             if isinstance(_g0, dict):
                 print(f"[aliyun-probe] keys={list(_g0.keys())}")
-                print(f"[aliyun-probe] 鍐呭={json.dumps(_g0, ensure_ascii=False)[:2000]}")
+                print(f"[aliyun-probe] 内容={json.dumps(_g0, ensure_ascii=False)[:2000]}")
     except Exception as _e:
-        print(f"[aliyun-probe] 澶辫触: {_e}")
+        print(f"[aliyun-probe] 失败: {_e}")
     ledger = load_json(LEDGER, [])
     day = match_ledger(ledger, date_et)
     if a.predict:
         if day:
             print("[pick] already logged for this date, skip pick")
         else:
-            # 鍦烘鏉ユ簮锛欵SPN 璁板垎鏉匡紙鍏嶈垂鏃?key锛?
+            # 场次来源：ESPN 记分板（免费无 key）
             sched = fetch_espn_odds(date_et)
             if not sched:
                 print("[pick] no ESPN schedule for date; abort")
                 return
             try:
-                fetch_espn_odds_full(date_et, archive=True)  # 涓嬫敞鏃剁偣蹇収 (CLV before 鐐? 2026-10-29 琛?
+                fetch_espn_odds_full(date_et, archive=True)  # 下注时点快照 (CLV before 点, 2026-10-29 补)
             except Exception:
                 pass
             args = ["--pick"] + [f'{g["away_en"]} @ {g["home_en"]}' for g in sched]
@@ -1972,7 +1972,7 @@ def main():
 
     games = fetch_jingcai()
     src_note = "jingcai"
-    # 绔炲僵椤电敤鍖椾含姣旇禌鏃ワ紙缇庝笢+1锛夛紝鍙拌处鐢ㄧ編涓滄棩鏈?
+    # 竞彩页用北京比赛日（美东+1），台账用美东日期
     jc_date = (date_et + timedelta(days=1)).strftime("%Y-%m-%d")
     games = [g for g in games if g["date"] == jc_date] or \
             [g for g in fetch_espn_odds(date_et)]
@@ -1982,7 +1982,7 @@ def main():
     rows = load_csv_rows()
     rows26 = [r for r in rows if r.get("season") == "2026-27"]
     rec26 = season_records(rows26)
-    # HF 鏁版嵁鍛ㄦ洿婊炲悗: 鐢?ESPN 杩?4 鏃ュ凡瀹岃禌 + 鍙拌处宸茬粨绠楀満琛ラ綈鍏跺悗鎴樼哗 (鍘婚噸)
+    # HF 数据周更滞后: 用 ESPN 近 4 日已完赛 + 台账已结算场补齐其后战绩 (去重)
     csv_max = max((r["date_et"] for r in rows26), default="")
     seen = set()
     for dd in range(1, 5):
@@ -2019,7 +2019,7 @@ def main():
             else:
                 rec26[aa][0] += 1; rec26[hh][1] += 1
             rec26[hh][2] += am; rec26[aa][2] -= am
-    # 浼ょ梾: 鍙屾牸寮忚В鏋?鐞冨憳绾т紭鍏? 闃熶紞绾у厬搴? 2026-10-28
+    # 伤病: 双格式解析(球员级优先, 队伍级兑底) 2026-10-28
     injuries, inj_audit = {}, {}
     if a.injury:
         injuries, inj_audit = NP.resolve_injury(a.injury, list(rec26.keys()))
@@ -2030,61 +2030,61 @@ def main():
         print("[report] games fetched but no ledger match; check names")
         return
     try:
-        bpi = fetch_espn_bpi(date_et)      # 鎻愬墠鎶撳彇: writeback 闇€瑕佽禌鍓?BPI 鍏ュ彴璐?(2026-11-10)
+        bpi = fetch_espn_bpi(date_et)      # 提前抓取: writeback 需要赛前 BPI 入台账 (2026-11-10)
     except Exception as e:
         print(f"[bpi] failed: {e}")
         bpi = {}
-    writeback_stars(date_et, analyzed, bpi=bpi)      # 鏄熺骇/淇″彿/BPI 鍏ヨ处 鈫?瀵硅处鍚庡彲鍋氭槦绾т笌 BPI 鏍″噯
+    writeback_stars(date_et, analyzed, bpi=bpi)      # 星级/信号/BPI 入账 → 对账后可做星级与 BPI 校准
     note, evo_md = evolve(load_json(LEDGER, []), rows)
-    # 鎶曡祫鏀剁泭鏁版嵁鍏堥噸寤?(2026-11-10 鈶よ妭): build_track 绾枃浠舵搷浣滃箓绛? 浠婃櫒缁撶畻鍗虫椂鍙嶆槧杩涚畝鎶?
-    # 鍐欑洏鍚庣殑 JT.run 鍐嶄互鏂扮畝鎶ュ埛鏂扮嫭绔嬭拷韪〃
+    # 投资收益数据先重建 (2026-11-10 ⑤节): build_track 纯文件操作幂等, 今晨结算即时反映进简报;
+    # 写盘后的 JT.run 再以新简报刷新独立追踪表
     try:
         import nba_jc_track as JT
         JT.build_track(quiet=True)
     except Exception as _e:
-        print(f"[jc-track] 宓屽叆鍓嶉噸寤鸿烦杩? {_e}")
+        print(f"[jc-track] 嵌入前重建跳过: {_e}")
     md = build_report(date_et, analyzed, evo_md, injuries, bpi=bpi)
     fn = os.path.join(BASE, f'nba_report_{date_et.strftime("%Y%m%d")}.md')
     with open(fn, "w", encoding="utf-8") as f:
         f.write(md)
-    # 淇濆瓨 analyzed 鏁版嵁渚?HTML 鎶ュ憡鐢熸垚锛堝惈杩戝喌/浜ゆ墜/浼ゅ仠/鐩樺彛/瀹氫环/铻嶅悎姒傜巼锛?
+    # 保存 analyzed 数据供 HTML 报告生成（含近况/交手/伤停/盘口/定价/融合概率）
     try:
         analyzed_fn = os.path.join(BASE, f'nba_analyzed_{date_et.strftime("%Y%m%d")}.json')
         with open(analyzed_fn, "w", encoding="utf-8") as f:
             json.dump(analyzed, f, ensure_ascii=False)
     except Exception:
         pass
-    # 娣辫壊缃戦〉鐗堢畝鎶?(2026-11-10 鐢ㄦ埛閫夊畾: md 涓哄敮涓€浜嬪疄婧? html 浠呮覆鏌? 姣忔棩鑷姩, 澶辫触涓嶅奖鍝嶄富娴佺▼)
+    # 深色网页版简报 (2026-11-10 用户选定: md 为唯一事实源, html 仅渲染; 每日自动, 失败不影响主流程)
     try:
         fn_html = fn[:-3] + ".html"
         with open(fn_html, "w", encoding="utf-8") as f:
             f.write(md_to_html(md))
-        print(f"[report] 缃戦〉鐗堢畝鎶ュ凡鐢熸垚 鈫?{fn_html}")
+        print(f"[report] 网页版简报已生成 → {fn_html}")
     except Exception as _e:
-        print(f"[report] 缃戦〉鐗堢敓鎴愯烦杩? {_e}")
-    # 绾告湰绾簨瑙嗚鍗＄墖 (2026-12-04 鐢ㄦ埛瑕佹眰: 绠€鎶ヤ篃杩欐牱鍛堢幇 + 鏈€浼橀€夋嫨琛?
+        print(f"[report] 网页版生成跳过: {_e}")
+    # 纸本纪事视觉卡片 (2026-12-04 用户要求: 简报也这样呈现 + 最优选择行)
     try:
         fn_card = fn[:-3] + "_card.html"
         card_html = generate_visual_card(date_et, analyzed)
         with open(fn_card, "w", encoding="utf-8") as f:
             f.write(card_html)
-        print(f"[report] 瑙嗚鍗＄墖宸茬敓鎴?鈫?{fn_card}")
+        print(f"[report] 视觉卡片已生成 → {fn_card}")
     except Exception as _e:
-        print(f"[report] 瑙嗚鍗＄墖鐢熸垚璺宠繃: {_e}")
+        print(f"[report] 视觉卡片生成跳过: {_e}")
     print(f"[report] {len(analyzed)} games, src={src_note}, saved={fn}")
-    # 2026-11-07 绔炲僵璧旂巼蹇収 + 猸愰噸鐐逛覆100鍏冭拷韪〃 (骞傜瓑, 澶辫触涓嶅奖鍝嶄富娴佺▼)
+    # 2026-11-07 竞彩赔率快照 + ⭐重点串100元追踪表 (幂等, 失败不影响主流程)
     try:
         import nba_jc_track as JT
         JT.run(do_snap=True, do_track=True, quiet=True)
-        print("[jc-track] 绔炲僵蹇収+杩借釜琛ㄥ凡鏇存柊")
+        print("[jc-track] 竞彩快照+追踪表已更新")
     except Exception as _e:
-        print(f"[jc-track] 璺宠繃: {_e}")
+        print(f"[jc-track] 跳过: {_e}")
 
 
 def writeback_stars(date_et, analyzed, bpi=None):
-    """鎶婃槦绾?淇″彿/BPI 瀵圭収鍐欏洖鍙拌处瀵瑰簲璁板綍 (瀵硅处鍚庝緵 evolve 鍋氭槦绾т笌 BPI 鍒嗘《鏍″噯)
-    2026-11-10 鏂板: bpi_home (ESPN Matchup Predictor 涓婚槦鑳滅巼%) 鍏ュ彴璐?鈫?
-    BPI 瀵圭収鍒嗘《鑷粖鏃ヨ捣绉疮 (鍘嗗彶鍦烘棤璧涘墠 BPI, 鏃犳硶琛ュ綍)"""
+    """把星级/信号/BPI 对照写回台账对应记录 (对账后供 evolve 做星级与 BPI 分桶校准)
+    2026-11-10 新增: bpi_home (ESPN Matchup Predictor 主队胜率%) 入台账 →
+    BPI 对照分桶自今日起积累 (历史场无赛前 BPI, 无法补录)"""
     led = load_json(LEDGER, [])
     ds = date_et.strftime("%Y-%m-%d")
     changed = False
@@ -2098,56 +2098,56 @@ def writeback_stars(date_et, analyzed, bpi=None):
                     e["sig"] = x["sig"]
                     changed = True
                 if b and e.get("bpi_home") != b.get("home"):
-                    e["bpi_home"] = b.get("home")     # 涓婚槦鑳滅巼 % (璧涘墠蹇収)
+                    e["bpi_home"] = b.get("home")     # 主队胜率 % (赛前快照)
                     changed = True
     if changed:
         save_json(LEDGER, led)
 
 
-# ---------------------------------------------------------------- 鍏ㄨ嚜鍔ㄩ娴嬮摼
+# ---------------------------------------------------------------- 全自动预测链
 def autopredict(date_et=None):
-    """2026-11-07 鎵撳寘: 涓€閿棤浜哄€煎畧棰勬祴閾撅紙鏇夸唬 14:00 浠诲姟鐨?8 姝ヤ汉鑲夊懡浠わ級
-    瀵硅处+杩涘寲 鈫?EPM 鍒锋柊(澶辫触娌跨敤缂撳瓨) 鈫?ESPN 浼ょ梾鑷姩鎷间覆 鈫?--predict 鈫?injury_days
-    璁捐瑕佺偣:
-      路 浼ょ梾涓插彧瑕嗙洊褰撴棩鍙傝禌闃? Out/Doubtful/Questionable 涓夋。鍏ヤ覆 (Day-To-Day=鎺ヨ繎澶嶅嚭, 鎺掗櫎)
-      路 roster 鏉冨▉鏄犲皠绾犳 ESPN 浼ょ梾鎺ュ彛鎸傞敊闃熼棶棰?(澶嶇敤 nba_injury_alert.fetch_espn_injuries)
-      路 姣忔澶辫触闄嶇骇缁х画骞跺湪绠€鎶ユ敞鏄? 涓嶄腑鏂富閾?(瀵归綈"鏌愭缃戠粶澶辫触璺宠繃璇ユ"鎯緥)
+    """2026-11-07 打包: 一键无人值守预测链（替代 14:00 任务的 8 步人肉命令）
+    对账+进化 → EPM 刷新(失败沿用缓存) → ESPN 伤病自动拼串 → --predict → injury_days
+    设计要点:
+      · 伤病串只覆盖当日参赛队, Out/Doubtful/Questionable 三档入串 (Day-To-Day=接近复出, 排除)
+      · roster 权威映射纠正 ESPN 伤病接口挂错队问题 (复用 nba_injury_alert.fetch_espn_injuries)
+      · 每步失败降级继续并在简报注明, 不中断主链 (对齐"某步网络失败跳过该步"惯例)
     """
     date_et = date_et or datetime.now(ET).date()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     notes = []
 
-    # --- 1) 瀵硅处 + 杩涘寲 ---
+    # --- 1) 对账 + 进化 ---
     rc, out = run_predict(["--score"])
     print(f"[auto/score] rc={rc}")
     if rc != 0:
-        notes.append("瀵硅处瀛愯繘绋嬪紓甯?rc=%d), 宸茶烦杩? % rc)
+        notes.append("对账子进程异常(rc=%d), 已跳过" % rc)
 
-    # --- 2) HF 鏇存柊 (浠呭懆涓€; 瀛愯繘绋嬭窇瀹岃嚜鍔ㄨ繘浜や簰妯″紡, stdin 鍠?q 骞插噣閫€鍑? ---
+    # --- 2) HF 更新 (仅周一; 子进程跑完自动进交互模式, stdin 喂 q 干净退出) ---
     try:
         if date_et.weekday() == 0:
             p = subprocess.run([sys.executable, os.path.join(BASE, "nba_predict.py"), "--update"],
                                input="\n\nq\n", capture_output=True, text=True,
                                encoding="utf-8", errors="replace", cwd=BASE, timeout=300)
-            print(f"[auto/update] rc={p.returncode} (鍛ㄤ竴 HF 鏁版嵁闆嗗埛鏂?")
+            print(f"[auto/update] rc={p.returncode} (周一 HF 数据集刷新)")
     except Exception as e:
-        notes.append(f"HF 鏇存柊璺宠繃: {e}")
+        notes.append(f"HF 更新跳过: {e}")
 
-    # --- 3) EPM 鍒锋柊 (澶辫触娌跨敤鏃х紦瀛? 寮曟搸鏈夊厹搴曢摼) ---
+    # --- 3) EPM 刷新 (失败沿用旧缓存, 引擎有兜底链) ---
     try:
         p = subprocess.run([sys.executable, os.path.join(BASE, "nba_epm_fetch.py")],
                            capture_output=True, text=True, encoding="utf-8", errors="replace",
                            cwd=BASE, timeout=120)
         ok = p.returncode == 0
-        print(f"[auto/epm] rc={p.returncode}" + ("" if ok else " (澶辫触, 娌跨敤鏃х紦瀛?"))
+        print(f"[auto/epm] rc={p.returncode}" + ("" if ok else " (失败, 沿用旧缓存)"))
         if not ok:
-            notes.append("EPM 婧愭姄鍙栧け璐? 宸叉部鐢ㄦ棫缂撳瓨鎶樼畻褰卞搷鍒?)
+            notes.append("EPM 源抓取失败, 已沿用旧缓存折算影响分")
     except Exception as e:
-        notes.append(f"EPM 鍒锋柊璺宠繃: {e}")
-        print(f"[auto/epm] 璺宠繃: {e}")
+        notes.append(f"EPM 刷新跳过: {e}")
+        print(f"[auto/epm] 跳过: {e}")
 
-    # --- 4) ESPN 浼ょ梾 鈫?鎸夊弬璧涢槦鑷姩鎷肩悆鍛樼骇浼ょ梾涓?---
+    # --- 4) ESPN 伤病 → 按参赛队自动拼球员级伤病串 ---
     inj_str = ""
     teams_of_day = set()
     try:
@@ -2156,11 +2156,11 @@ def autopredict(date_et=None):
             for g in sched:
                 teams_of_day.add(g["away_en"]); teams_of_day.add(g["home_en"])
         else:
-            notes.append("ESPN 璧涚▼鎷夊彇澶辫触, 浼ょ梾鎸夊叏閮ㄤ激鍛樺厹搴曡繃婊?)
+            notes.append("ESPN 赛程拉取失败, 伤病按全部伤员兜底过滤")
     except Exception as e:
-        notes.append(f"ESPN 璧涚▼寮傚父: {e}")
+        notes.append(f"ESPN 赛程异常: {e}")
     if not sched:
-        print("[auto/sched] no ESPN schedule for date; 浼ょ梾鎷间覆鎸夊叏閲忚繃婊?)
+        print("[auto/sched] no ESPN schedule for date; 伤病拼串按全量过滤")
     try:
         from nba_injury_alert import fetch_espn_injuries
         cur = fetch_espn_injuries()          # {team_en: {player: {status, date}}}
@@ -2168,22 +2168,22 @@ def autopredict(date_et=None):
         parts = []
         for team_en, players in sorted(cur.items()):
             if teams_of_day and team_en not in teams_of_day:
-                continue                      # 鍙甫褰撴棩鍙傝禌闃? 闃叉紡闃熶篃闃插櫔澹?
+                continue                      # 只带当日参赛队, 防漏队也防噪声
             names = ["%s:%s" % (nm, v["status"]) for nm, v in players.items()
                      if v.get("status") in keep]
             if names:
                 parts.append("%s=%s" % (EN2CN.get(team_en, team_en), ";".join(names)))
         inj_str = ",".join(parts)
         n_players = sum(p.count(";") + 1 for p in parts)
-        print(f"[auto/injury] 鍙傝禌闃?{len(teams_of_day)} 鏀?| 浼ゅ憳 {n_players} 浜哄叆涓?
-              + (f" | 鏈瘑鍒槦 {len(cur) - len(parts)} 鍧?闈炲弬璧涢槦)" if cur else ""))
+        print(f"[auto/injury] 参赛队 {len(teams_of_day)} 支 | 伤员 {n_players} 人入串"
+              + (f" | 未识别队 {len(cur) - len(parts)} 块(非参赛队)" if cur else ""))
         if not inj_str:
-            notes.append("浼ょ梾绔偣绌?鍏ㄤ负 Day-To-Day, 鏈棰勬祴鏃犱激鐥呭弬鏁?)
+            notes.append("伤病端点空/全为 Day-To-Day, 本次预测无伤病参数")
     except Exception as e:
-        notes.append(f"ESPN 浼ょ梾绔偣澶辫触, 鏈棰勬祴鏃犱激鐥呭弬鏁? {e}")
-        print(f"[auto/injury] 澶辫触: {e}")
+        notes.append(f"ESPN 伤病端点失败, 本次预测无伤病参数: {e}")
+        print(f"[auto/injury] 失败: {e}")
 
-    # --- 5) 棰勬祴 + 绠€鎶?(澶嶇敤 --predict 鍏ㄦ祦绋? 鍏ヨ处/绔炲僵/H2H/杩涘寲/鎶ュ憡) ---
+    # --- 5) 预测 + 简报 (复用 --predict 全流程: 入账/竞彩/H2H/进化/报告) ---
     cmd = [sys.executable, os.path.join(BASE, "nba_daily_report.py"),
            "--predict", "--date", date_et.strftime("%Y-%m-%d")]
     if inj_str:
@@ -2194,10 +2194,10 @@ def autopredict(date_et=None):
     print("[auto/predict] " + tail.strip().replace("\n", "\n  "))
     if p.returncode != 0:
         print(tail[-1500:] + (p.stderr or "")[-800:])
-        print("[auto] 鈿?predict 瀛愯繘绋嬪け璐? 瑙佷笂鏂硅緭鍑?)
+        print("[auto] ⚠ predict 子进程失败, 见上方输出")
         return 1
 
-    # --- 6) 浼ょ梾缂哄腑鏃堕暱閲囬泦 (骞傜瓑, 鍐荤粨鏍″噯鏁版嵁搴曞骇, 涓嶅彲璺宠繃) ---
+    # --- 6) 伤病缺席时长采集 (幂等, 冻结校准数据底座, 不可跳过) ---
     try:
         p2 = subprocess.run([sys.executable, os.path.join(BASE, "nba_injury_days.py")],
                             capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -2205,20 +2205,20 @@ def autopredict(date_et=None):
         line = (p2.stdout or "").strip().splitlines()
         print("[auto/inj-days] " + (line[0] if line else "rc=%d" % p2.returncode))
         if p2.returncode != 0:
-            notes.append("浼ょ梾鏃堕暱閲囬泦瀛愯繘绋嬪紓甯?)
+            notes.append("伤病时长采集子进程异常")
     except Exception as e:
-        notes.append(f"浼ょ梾鏃堕暱閲囬泦璺宠繃: {e}")
+        notes.append(f"伤病时长采集跳过: {e}")
 
-    # --- 7) 绠€鎶ュ熬閮ㄨˉ娉ㄨ嚜鍔ㄩ摼杩愯鐘跺喌 ---
+    # --- 7) 简报尾部补注自动链运行状况 ---
     if notes:
         fn = os.path.join(BASE, f'nba_report_{date_et.strftime("%Y%m%d")}.md')
         try:
             with open(fn, "a", encoding="utf-8") as f:
-                f.write("\n## 鈿欙笍 鑷姩閾捐繍琛屾敞璁癨n\n" + "\n".join("- " + t for t in notes) + "\n")
+                f.write("\n## ⚙️ 自动链运行注记\n\n" + "\n".join("- " + t for t in notes) + "\n")
         except Exception:
             pass
-    print("[auto] 鉁?鍏ㄨ嚜鍔ㄩ娴嬮摼瀹屾垚: 瀵硅处鈫扙PM鈫掍激鐥呮嫾涓测啋棰勬祴鍏ヨ处鈫掔畝鎶モ啋鏃堕暱閲囬泦"
-          + (f" | 娉ㄨ {len(notes)} 鏉? if notes else ""))
+    print("[auto] ✅ 全自动预测链完成: 对账→EPM→伤病拼串→预测入账→简报→时长采集"
+          + (f" | 注记 {len(notes)} 条" if notes else ""))
     return 0
 
 
