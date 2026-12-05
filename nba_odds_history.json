@@ -13642,5 +13642,29 @@
     "total": 224.5,
     "ml_home": "-162",
     "ml_away": "+136"
+  },
+  {
+    "ts": "2026-12-05T08:16:31",
+    "game_date": "2026-12-05",
+    "away": "Boston Celtics",
+    "home": "Detroit Pistons",
+    "provider": "DraftKings",
+    "spread": 4.5,
+    "open_spread": 1.5,
+    "total": 206.5,
+    "ml_home": "+155",
+    "ml_away": "-185"
+  },
+  {
+    "ts": "2026-12-05T08:16:31",
+    "game_date": "2026-12-05",
+    "away": "Memphis Grizzlies",
+    "home": "Portland Trail Blazers",
+    "provider": "DraftKings",
+    "spread": -3.5,
+    "open_spread": -2.5,
+    "total": 224.5,
+    "ml_home": "-162",
+    "ml_away": "+136"
   }
 ]
