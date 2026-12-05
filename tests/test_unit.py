@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""NBA 宸ュ叿閾?路 鍗曞厓娴嬭瘯 (绾嚱鏁?+ 鍐荤粨鍙傛暟鎶ゆ爮)
-   杩愯: python tests\\test_unit.py  (鎴栧弻鍑?璺戞祴璇?bat)
-   鏃犵綉缁滀緷璧? EPM 缂撳瓨鐩稿叧鏂█鍦ㄧ紦瀛樼己澶辨椂鑷姩璺宠繃"""
+"""NBA 工具链 · 单元测试 (纯函数 + 冻结参数护栏)
+   运行: python tests\\test_unit.py  (或双击 跑测试.bat)
+   无网络依赖; EPM 缓存相关断言在缓存缺失时自动跳过"""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -22,40 +22,40 @@ def chk(name, cond):
     (PASS if cond else FAIL).append(name)
 
 
-# ================================ 1. parse_injury 瑙ｆ瀽 ================================
+# ================================ 1. parse_injury 解析 ================================
 d, p = NP.parse_injury("")
-chk("injury-绌轰覆 鈫?鍙岀┖", d == {} and p == {})
+chk("injury-空串 → 双空", d == {} and p == {})
 
-d, p = NP.parse_injury("闆烽渾:3,榄旀湳:5")
-chk("injury-A鏍煎紡 鐞冮槦绾?, d == {"闆烽渾": 3.0, "榄旀湳": 5.0} and p == {})
+d, p = NP.parse_injury("雷霆:3,魔术:5")
+chk("injury-A格式 球队级", d == {"雷霆": 3.0, "魔术": 5.0} and p == {})
 
-d, p = NP.parse_injury("鍕囧＋=Curry:Out;Green:Out")
-chk("injury-B鏍煎紡 鐞冨憳绾?鍒嗗彿)", p.get("鍕囧＋") == [("Curry", "Out"), ("Green", "Out")] and d == {})
+d, p = NP.parse_injury("勇士=Curry:Out;Green:Out")
+chk("injury-B格式 球员级(分号)", p.get("勇士") == [("Curry", "Out"), ("Green", "Out")] and d == {})
 
-d, p = NP.parse_injury("鍕囧＋=Curry:Out:5.5")
-chk("injury-涓夋寮?鏄惧紡鐩翠紶", p["鍕囧＋"][0] == ("Curry", "Out", 5.5))
+d, p = NP.parse_injury("勇士=Curry:Out:5.5")
+chk("injury-三段式 显式直传", p["勇士"][0] == ("Curry", "Out", 5.5))
 
-d, p = NP.parse_injury("鍕囧＋=Curry:2.5")
-chk("injury-涓ゆ寮忔暟鍊?鈫?鐩翠紶base", p["鍕囧＋"][0] == ("Curry", "Out", 2.5))
+d, p = NP.parse_injury("勇士=Curry:2.5")
+chk("injury-两段式数值 → 直传base", p["勇士"][0] == ("Curry", "Out", 2.5))
 
-d, p = NP.parse_injury("鍕囧＋=Curry:Out,婀栦汉:1.5")
-chk("injury-娣风敤 鐞冨憳绾?鐞冮槦绾?, p.get("鍕囧＋") == [("Curry", "Out")] and d.get("婀栦汉") == 1.5)
+d, p = NP.parse_injury("勇士=Curry:Out,湖人:1.5")
+chk("injury-混用 球员级+球队级", p.get("勇士") == [("Curry", "Out")] and d.get("湖人") == 1.5)
 
-d, p = NP.parse_injury("鍕囧＋=Curry")
-chk("injury-缂虹姸鎬侀粯璁ut", p["鍕囧＋"][0] == ("Curry", "Out"))
+d, p = NP.parse_injury("勇士=Curry")
+chk("injury-缺状态默认Out", p["勇士"][0] == ("Curry", "Out"))
 
-# ================================ 2. 浼ょ梾寮曟搸鍙栧€奸摼 ================================
+# ================================ 2. 伤病引擎取值链 ================================
 pts, det = NP.team_injury_impact([("Curry", "Out", 5.5)])
-chk("inj-鐩翠紶浼樺厛", abs(pts - 5.5) < 1e-9 and det[0][5] == "鐩翠紶")
+chk("inj-直传优先", abs(pts - 5.5) < 1e-9 and det[0][5] == "直传")
 
 pts, det = NP.team_injury_impact([("Totally Unknown Guy", "Out")])
-chk("inj-鏈敹褰曢粯璁?.45(2026-11-10鏍″噯)", abs(pts - 0.45) < 1e-9 and det[0][5] == "榛樿" and det[0][4] is True)
+chk("inj-未收录默认0.45(2026-11-10校准)", abs(pts - 0.45) < 1e-9 and det[0][5] == "默认" and det[0][4] is True)
 
 pts, det = NP.team_injury_impact([("Unknown X", "Day-To-Day", 4.0)])
-chk("inj-DayToDay脳0.35鍔犳潈(2026-11-10鏍″噯)", abs(pts - 1.4) < 1e-9)
+chk("inj-DayToDay×0.35加权(2026-11-10校准)", abs(pts - 1.4) < 1e-9)
 
 pts, det = NP.team_injury_impact([("P%d" % i, "Out", 2.0) for i in range(10)])
-chk("inj-鍗曢槦灏侀《8鍒?, abs(pts - 8.0) < 1e-9)
+chk("inj-单队封顶8分", abs(pts - 8.0) < 1e-9)
 
 try:
     _cache = EP.load_cache(offline=True)
@@ -63,118 +63,118 @@ except Exception:
     _cache = None
 if _cache:
     pts, det = NP.team_injury_impact([("Stephen Curry", "Out")])
-    chk("inj-EPM涓绘簮(缂撳瓨)", det[0][5] == "EPM" and 3.5 <= det[0][2] <= 7.5)
+    chk("inj-EPM主源(缓存)", det[0][5] == "EPM" and 3.5 <= det[0][2] <= 7.5)
 else:
-    print("  [skip] EPM 缂撳瓨涓嶅彲鐢? EPM 涓绘簮鏂█璺宠繃")
+    print("  [skip] EPM 缓存不可用, EPM 主源断言跳过")
 
-# ================================ 3. 鍙傛暟鎶ゆ爮 (2026-11-10 瑙ｅ皝, 鏍″噯鍚庡熀绾? 鍙樻洿浠嶉』鐢ㄦ埛纭) ================================
-chk("鎶ゆ爮-SD_TOTAL=18.0", NP.SD_TOTAL == 18.0)
-chk("鎶ゆ爮-INJ_CAP=8.0", NP.INJ_CAP == 8.0)
-chk("鎶ゆ爮-UNKNOWN_PLAYER_DEFAULT=0.45", NP.UNKNOWN_PLAYER_DEFAULT == 0.45)
-chk("鎶ゆ爮-STATUS_FACTOR鏍″噯鍚?, NP.STATUS_FACTOR == {
+# ================================ 3. 参数护栏 (2026-11-10 解封, 校准后基线; 变更仍须用户确认) ================================
+chk("护栏-SD_TOTAL=18.0", NP.SD_TOTAL == 18.0)
+chk("护栏-INJ_CAP=8.0", NP.INJ_CAP == 8.0)
+chk("护栏-UNKNOWN_PLAYER_DEFAULT=0.45", NP.UNKNOWN_PLAYER_DEFAULT == 0.45)
+chk("护栏-STATUS_FACTOR校准后", NP.STATUS_FACTOR == {
     "Out": 1.0, "Doubtful": 0.75, "Questionable": 0.30,
     "Day-To-Day": 0.35, "GameTimeDecision": 0.35})
-chk("鎶ゆ爮-涓湡缂洪樀鍥犲瓙", NP.MID_TERM_DAYS == (8, 14) and NP.MID_TERM_FACTOR == 1.30)
-chk("鎶ゆ爮-STATE_MODE=form", NP.STATE_MODE == "form")
-chk("鎶ゆ爮-SIGMA_DEFAULT=14.0", DR.SIGMA_DEFAULT == 14.0)
-chk("鎶ゆ爮-EV_LINE_BREAK=1.00", GC.EV_LINE_BREAK == 1.00)
-chk("鎶ゆ爮-EV_LINE_ADMIT=1.05", GC.EV_LINE_ADMIT == 1.05)
-chk("鎶ゆ爮-MIN_ODDS=1.20", GC.MIN_ODDS == 1.20)
-chk("鎶ゆ爮-SPREAD_ODDS_ASSUME=1.75", GC.SPREAD_ODDS_ASSUME == 1.75)
-chk("鎶ゆ爮-SIGMA_SPREAD=14.0", GC.SIGMA_SPREAD == 14.0)
-chk("鎶ゆ爮-妯″瀷鐗堟湰灏佽 v1.0", NP.MODEL_VERSION == "v1.0-20261110")
+chk("护栏-中期缺阵因子", NP.MID_TERM_DAYS == (8, 14) and NP.MID_TERM_FACTOR == 1.30)
+chk("护栏-STATE_MODE=form", NP.STATE_MODE == "form")
+chk("护栏-SIGMA_DEFAULT=14.0", DR.SIGMA_DEFAULT == 14.0)
+chk("护栏-EV_LINE_BREAK=1.00", GC.EV_LINE_BREAK == 1.00)
+chk("护栏-EV_LINE_ADMIT=1.05", GC.EV_LINE_ADMIT == 1.05)
+chk("护栏-MIN_ODDS=1.20", GC.MIN_ODDS == 1.20)
+chk("护栏-SPREAD_ODDS_ASSUME=1.75", GC.SPREAD_ODDS_ASSUME == 1.75)
+chk("护栏-SIGMA_SPREAD=14.0", GC.SIGMA_SPREAD == 14.0)
+chk("护栏-模型版本封装 v1.0", NP.MODEL_VERSION == "v1.0-20261110")
 
-# ================================ 4. gate_core 闂ㄧ閫昏緫 ================================
-chk("ev-绾彛寰?0.55脳2.0=1.10", abs((GC.ev_pure(0.55, 2.0) or 0) - 1.10) < 1e-9)
-chk("ev-None璧旂巼鈫扤one", GC.ev_pure(0.5, None) is None)
-chk("tag-杈炬爣鏃犳爣娉?, GC.ev_tag(1.10) == "")
-chk("tag-杩囦繚鏈。", "杩囦繚鏈? in GC.ev_tag(1.02))
-chk("tag-璐熸湡鏈涙。", "璐熸湡鏈? in GC.ev_tag(0.90))
-chk("tag-None绌轰覆", GC.ev_tag(None) == "")
+# ================================ 4. gate_core 门禁逻辑 ================================
+chk("ev-纯口径 0.55×2.0=1.10", abs((GC.ev_pure(0.55, 2.0) or 0) - 1.10) < 1e-9)
+chk("ev-None赔率→None", GC.ev_pure(0.5, None) is None)
+chk("tag-达标无标注", GC.ev_tag(1.10) == "")
+chk("tag-过保本档", "过保本" in GC.ev_tag(1.02))
+chk("tag-负期望档", "负期望" in GC.ev_tag(0.90))
+chk("tag-None空串", GC.ev_tag(None) == "")
 
-chk("signal-fade鈫掔湅浣庝俊鍙?, GC.value_signal({"sig": "fade", "edge": 0.0}) == "鐪嬩綆淇″彿")
-chk("signal-10pp鍒嗘", GC.value_signal({"sig": "neutral", "edge": 0.10}) == "鍒嗘10pp")
-chk("signal-灏忓垎姝one", GC.value_signal({"sig": "neutral", "edge": 0.05}) is None)
-chk("signal-鐪嬮珮涓嶅洜fade_home鐩存帴瑙﹀彂", GC.value_signal({"sig": "fade_home", "edge": 0.05}) is None)
+chk("signal-fade→看低信号", GC.value_signal({"sig": "fade", "edge": 0.0}) == "看低信号")
+chk("signal-10pp分歧", GC.value_signal({"sig": "neutral", "edge": 0.10}) == "分歧10pp")
+chk("signal-小分歧None", GC.value_signal({"sig": "neutral", "edge": 0.05}) is None)
+chk("signal-看高不因fade_home直接触发", GC.value_signal({"sig": "fade_home", "edge": 0.05}) is None)
 
 ok, why = GC.win_leg_admit(0.60, 2.00, "fade")
-chk("win鑵?鏍囧噯閫氳繃", ok is True and why is None)
+chk("win腿-标准通过", ok is True and why is None)
 ok, why = GC.win_leg_admit(0.60, 2.00, "fade_home")
-chk("win鑵?鐪嬮珮鎷掔粷", ok is False and "鐪嬮珮" in why)
+chk("win腿-看高拒绝", ok is False and "看高" in why)
 ok, why = GC.win_leg_admit(0.90, 1.10, "fade")
-chk("win鑵?浣庤禂鎷掔粷", ok is False and "鏃犱环鍊? in why)
-ok, why = GC.win_leg_admit(0.50, 2.00, "fade")   # 鏍″噯鍚?0.50鈫拁0.50 鈫?EV=1.00 <1.05 鎷掔粷
-chk("win鑵?鏍″噯鍚?0%妗舵嫆缁?琛屼负鍙樺寲鐐?", ok is False and "<1.05" in why)
-ok, why = GC.win_leg_admit(0.40, 2.00, "fade")   # 瀵圭О鏍″噯 0.40鈫?.390 鈫?EV=0.78
-chk("win鑵?璐熸湡鏈涙嫆缁?, ok is False and "璐熸湡鏈? in why)
-chk("win鑵?鏃犺禂鐜囨嫆缁?, GC.win_leg_admit(0.6, None, "fade")[0] is False)
+chk("win腿-低赔拒绝", ok is False and "无价值" in why)
+ok, why = GC.win_leg_admit(0.50, 2.00, "fade")   # 校准后 0.50→~0.50 → EV=1.00 <1.05 拒绝
+chk("win腿-校准后50%桶拒绝(行为变化点)", ok is False and "<1.05" in why)
+ok, why = GC.win_leg_admit(0.40, 2.00, "fade")   # 对称校准 0.40→0.390 → EV=0.78
+chk("win腿-负期望拒绝", ok is False and "负期望" in why)
+chk("win腿-无赔率拒绝", GC.win_leg_admit(0.6, None, "fade")[0] is False)
 
-chk("spread鑵?0.60脳1.75=1.05閫氳繃", GC.spread_leg_admit(0.60) is True)
-chk("spread鑵?0.59鎷掔粷", GC.spread_leg_admit(0.59) is False)
-chk("spread鑵?None鎷掔粷", GC.spread_leg_admit(None) is False)
-chk("浠峰€兼棩-娣峰悎鍒ゅ畾", GC.is_value_day([{"sig": "neutral", "edge": 0.03},
+chk("spread腿-0.60×1.75=1.05通过", GC.spread_leg_admit(0.60) is True)
+chk("spread腿-0.59拒绝", GC.spread_leg_admit(0.59) is False)
+chk("spread腿-None拒绝", GC.spread_leg_admit(None) is False)
+chk("价值日-混合判定", GC.is_value_day([{"sig": "neutral", "edge": 0.03},
                                          {"sig": "neutral", "edge": 0.09}]) is True)
-chk("浠峰€兼棩-鍏ㄦ棤淇″彿False", GC.is_value_day([{"sig": "neutral", "edge": 0.03}]) is False)
+chk("价值日-全无信号False", GC.is_value_day([{"sig": "neutral", "edge": 0.03}]) is False)
 
-# ================================ 4b. calib_ml P 鏄犲皠 (2026-11-10 瑙ｅ皝鏍″噯鈶? ================================
-chk("calib-50-60妗垛啋0.564", abs(GC.calib_ml(0.55) - 0.564) < 1e-3)
-chk("calib-60-70妗垛啋0.633", abs(GC.calib_ml(0.65) - 0.633) < 1e-3)
-chk("calib-70-80妗垛啋0.750", abs(GC.calib_ml(0.75) - 0.750) < 1e-3)
-chk("calib-80-90妗垛啋0.861", abs(GC.calib_ml(0.85) - 0.861) < 1e-3)
-chk("calib-90-100妗垛啋0.951", abs(GC.calib_ml(0.95) - 0.951) < 1e-3)
-chk("calib-涓嬬晫澶栧師鍊?, abs(GC.calib_ml(0.48) - 0.48) < 1e-9 or GC.calib_ml(0.48) < 0.5)
-chk("calib-瀵圭О鎬?0.45", abs((GC.calib_ml(0.45) + GC.calib_ml(0.55)) - 1.0) < 1e-9)
-chk("calib-None閫忎紶", GC.calib_ml(None) is None)
-chk("calib-瓒婄晫鎴柇", 0.0 <= GC.calib_ml(1.5) <= 1.0)
+# ================================ 4b. calib_ml P 映射 (2026-11-10 解封校准②) ================================
+chk("calib-50-60桶→0.564", abs(GC.calib_ml(0.55) - 0.564) < 1e-3)
+chk("calib-60-70桶→0.633", abs(GC.calib_ml(0.65) - 0.633) < 1e-3)
+chk("calib-70-80桶→0.750", abs(GC.calib_ml(0.75) - 0.750) < 1e-3)
+chk("calib-80-90桶→0.861", abs(GC.calib_ml(0.85) - 0.861) < 1e-3)
+chk("calib-90-100桶→0.951", abs(GC.calib_ml(0.95) - 0.951) < 1e-3)
+chk("calib-下界外原值", abs(GC.calib_ml(0.48) - 0.48) < 1e-9 or GC.calib_ml(0.48) < 0.5)
+chk("calib-对称性 0.45", abs((GC.calib_ml(0.45) + GC.calib_ml(0.55)) - 1.0) < 1e-9)
+chk("calib-None透传", GC.calib_ml(None) is None)
+chk("calib-越界截断", 0.0 <= GC.calib_ml(1.5) <= 1.0)
 
-# ================================ 5. 姒傜巼涓庤禂鐜囧伐鍏?================================
+# ================================ 5. 概率与赔率工具 ================================
 pa, ph = DR.fair_probs(2.0, 2.0)
-chk("fair-绛夎禂瀵瑰崐", abs(pa - 0.5) < 1e-9 and abs(ph - 0.5) < 1e-9)
+chk("fair-等赔对半", abs(pa - 0.5) < 1e-9 and abs(ph - 0.5) < 1e-9)
 pa, ph = DR.fair_probs(2.47, 1.53)
-chk("fair-鍘绘按褰掍竴", abs(pa + ph - 1.0) < 1e-9 and ph > pa)
+chk("fair-去水归一", abs(pa + ph - 1.0) < 1e-9 and ph > pa)
 
-chk("amer-+150鈫?.40", abs((DR._amer_prob(150) or 0) - 0.40) < 1e-9)
-chk("amer--200鈫?.667", abs((DR._amer_prob(-200) or 0) - 2 / 3) < 1e-3)
-chk("amer-+100鈫?.50", abs((DR._amer_prob(100) or 0) - 0.50) < 1e-9)
-chk("amer-鍧忓€尖啋None", DR._amer_prob("abc") is None)
+chk("amer-+150→0.40", abs((DR._amer_prob(150) or 0) - 0.40) < 1e-9)
+chk("amer--200→0.667", abs((DR._amer_prob(-200) or 0) - 2 / 3) < 1e-3)
+chk("amer-+100→0.50", abs((DR._amer_prob(100) or 0) - 0.50) < 1e-9)
+chk("amer-坏值→None", DR._amer_prob("abc") is None)
 
 chk("phi-0=0.5", abs(NP.phi(0) - 0.5) < 1e-9)
-chk("norm_cdf-1.96鈮?.975", abs(DR.norm_cdf(1.96) - 0.975) < 1e-3)
+chk("norm_cdf-1.96≈0.975", abs(DR.norm_cdf(1.96) - 0.975) < 1e-3)
 
 import datetime as _dt
-chk("espn_date-绱у噾鏍煎紡", NP.espn_date(_dt.date(2026, 11, 2)) == "20261102")
+chk("espn_date-紧凑格式", NP.espn_date(_dt.date(2026, 11, 2)) == "20261102")
 
-# ================================ 6. 闃熷悕鏄犲皠瀹屾暣鎬?================================
+# ================================ 6. 队名映射完整性 ================================
 _vals = set(DR.CN2EN.values())
-chk("CN2EN-鍊奸泦鍚堟伆30闃?, len(_vals) == 30)
-_missing6 = all(k in DR.CN2EN for k in ("鍥界帇", "鐏扮唺", "寮€鎷撹€?, "澶槼", "绡綉", "鍑皵鐗逛汉"))
-chk("CN2EN-鍘嗗彶婕忕綉6闃熷凡琛?, _missing6)
-chk("CN2EN-缂╁啓瀹归敊琛?, DR.ESPN_ABBR_FULL.get("GSW") == "Golden State Warriors"
+chk("CN2EN-值集合恰30队", len(_vals) == 30)
+_missing6 = all(k in DR.CN2EN for k in ("国王", "灰熊", "开拓者", "太阳", "篮网", "凯尔特人"))
+chk("CN2EN-历史漏网6队已补", _missing6)
+chk("CN2EN-缩写容错表", DR.ESPN_ABBR_FULL.get("GSW") == "Golden State Warriors"
     and DR.ESPN_ABBR_FULL.get("MIA") == "Miami Heat"
     and len(set(DR.ESPN_ABBR_FULL.values())) == 30)
-chk("CN2EN-涓枃閿娊鏌?, DR.CN2EN.get("鍕囧＋") == "Golden State Warriors"
-    and DR.CN2EN.get("鐑伀") == "Miami Heat"
-    and DR.CN2EN.get("蹇埞") == "Los Angeles Clippers")
+chk("CN2EN-中文键抽查", DR.CN2EN.get("勇士") == "Golden State Warriors"
+    and DR.CN2EN.get("热火") == "Miami Heat"
+    and DR.CN2EN.get("快船") == "Los Angeles Clippers")
 
-# ================================ 7. EPM 鍚嶅瓧瑙勮寖鍖?================================
-chk("namekey-鍚庣紑鍓ョ", EP.name_key("Jimmy Butler III") == EP.name_key("jimmy butler"))
-chk("namekey-鏍囩偣娓呮礂(鎾囧彿鍒犻櫎)", EP.name_key("De'Aaron Fox Jr.") == "deaaron fox")
-chk("namekey-II鍚庣紑", EP.name_key("Dereck Lively II") == EP.name_key("dereck lively"))
-chk("impact-璐熻础鐚埅0", EP.impact_from_epm(-3.0, 30.0) == 0.0)
-chk("impact-姝ｈ础鐚叕寮?, abs((EP.impact_from_epm(3.0, 32.0) or 0) - round((3.0 + 2.0) * 32 / 48, 1)) < 1e-9)
+# ================================ 7. EPM 名字规范化 ================================
+chk("namekey-后缀剥离", EP.name_key("Jimmy Butler III") == EP.name_key("jimmy butler"))
+chk("namekey-标点清洗(撇号删除)", EP.name_key("De'Aaron Fox Jr.") == "deaaron fox")
+chk("namekey-II后缀", EP.name_key("Dereck Lively II") == EP.name_key("dereck lively"))
+chk("impact-负贡献截0", EP.impact_from_epm(-3.0, 30.0) == 0.0)
+chk("impact-正贡献公式", abs((EP.impact_from_epm(3.0, 32.0) or 0) - round((3.0 + 2.0) * 32 / 48, 1)) < 1e-9)
 
 if _cache:
     _p1 = EP.find_player(_cache, "Victor Wembanyama")
     _p2 = EP.find_player(_cache, "Wemby")
-    chk("find-鍏ㄥ悕鍛戒腑", _p1 is not None)
-    chk("find-鏄电О涓嶅懡涓?椤讳紶鍏ㄥ悕)", _p2 is None)
+    chk("find-全名命中", _p1 is not None)
+    chk("find-昵称不命中(须传全名)", _p2 is None)
 
-# ================================ 姹囨€?================================
+# ================================ 汇总 ================================
 print(f"\n{'=' * 60}")
-print(f"鍗曞厓娴嬭瘯: {len(PASS)} 閫氳繃, {len(FAIL)} 澶辫触 / 鍏?{len(PASS) + len(FAIL)} 椤?)
+print(f"单元测试: {len(PASS)} 通过, {len(FAIL)} 失败 / 共 {len(PASS) + len(FAIL)} 项")
 if FAIL:
-    print("澶辫触椤?")
+    print("失败项:")
     for n in FAIL:
-        print(f"  鉁?{n}")
+        print(f"  ✗ {n}")
     sys.exit(1)
-print("鍏ㄩ儴閫氳繃 鉁?)
+print("全部通过 ✓")
