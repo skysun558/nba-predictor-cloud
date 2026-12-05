@@ -1909,40 +1909,35 @@ def main():
         return
 
     # --- 简报模式（--predict / --report）
-    # 阿里云数据源探测 v3：根路径返回的是状态摘要（ok/http/matches/hist_games），无实际数据。
-    # 系统性试探候选路径与 POST 方法，寻找真正的数据端点。
+    # 阿里云数据源状态探针（端点为状态摘要接口，仅暴露计数不暴露比赛明细）
     try:
         import urllib.request as _ur
         _url = os.environ.get("ALIYUN_URL", "").rstrip("/")
         if _url:
-            _d = date_et.strftime("%Y-%m-%d")
-            _hdr = {
+            _req = _ur.Request(f"{_url}?date={date_et.strftime('%Y-%m-%d')}", headers={
                 "Authorization": f"Basic {os.environ.get('ALIYUN_ACCOUNT', '')}:{os.environ.get('ALIYUN_PASSWORD', '')}",
                 "User-Agent": "Mozilla/5.0",
-                "Content-Type": "application/json",
-            }
-            def _probe(tag, url, method="GET", body=None):
-                try:
-                    _req = _ur.Request(url, headers=_hdr, method=method,
-                                       data=(body.encode() if body else None))
-                    with _ur.urlopen(_req, timeout=20) as _r:
-                        _raw = _r.read().decode("utf-8", errors="replace")
-                    print(f"[aliyun-probe] {tag} [{method}] HTTP={_r.status} len={len(_raw)}")
-                    print(f"[aliyun-probe] {tag} 内容前500: {_raw[:500]}")
-                except Exception as _e2:
-                    print(f"[aliyun-probe] {tag} [{method}] 失败: {str(_e2)[:150]}")
-            # 候选路径矩阵
-            for _p in ("/", "/matches", "/odds", "/games", "/data", "/list", "/today", "/jc"):
-                _probe(f"GET {_p}", f"{_url}{_p}?date={_d}")
-            # POST 根路径（带 date 参数）
-            _probe("POST /", f"{_url}", method="POST", body=json.dumps({"date": _d}))
-            _probe("POST /?date", f"{_url}?date={_d}", method="POST", body="{}")
-            # PUT 根路径
-            _probe("PUT /", f"{_url}", method="PUT", body=json.dumps({"date": _d}))
+            })
+            with _ur.urlopen(_req, timeout=20) as _r:
+                _raw = json.loads(_r.read().decode("utf-8", errors="replace"))
+            print(f"[aliyun] 状态: ok={_raw.get('ok')} http={_raw.get('http')} "
+                  f"matches={_raw.get('matches')} hist_games={_raw.get('hist_games')} "
+                  f"(状态接口，无比赛明细，赔率比对用竞彩+DK+预测市场)")
         else:
-            print("[aliyun-probe] ALIYUN_URL 未设置")
+            print("[aliyun] ALIYUN_URL 未设置")
     except Exception as _e:
-        print(f"[aliyun-probe] 失败: {_e}")
+        print(f"[aliyun] 状态探针失败: {_e}")
+
+    # 三源赔率比对（竞彩 vs DK vs 预测市场 → 竞彩贵贱判定，进邮件 HTML 比对板块）
+    try:
+        from nba_odds_compare import compare_odds as _cmp
+        _c = _cmp(date_et.strftime("%Y-%m-%d"))
+        print(f"[compare] 赔率比对: {len(_c.get('games', []))} 场 "
+              f"(便宜 {sum(1 for g in _c.get('games', []) if g.get('verdict') == 'cheap')} / "
+              f"贵 {sum(1 for g in _c.get('games', []) if g.get('verdict') == 'expensive')})")
+    except Exception as _e:
+        print(f"[compare] 赔率比对失败(不阻塞): {_e}")
+
     ledger = load_json(LEDGER, [])
     day = match_ledger(ledger, date_et)
     if a.predict:
