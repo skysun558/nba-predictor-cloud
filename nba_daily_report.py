@@ -1907,13 +1907,15 @@ def main():
         from nba_aliyun_data import fetch_aliyun_odds
         _ao = fetch_aliyun_odds(date_et.strftime("%Y-%m-%d"))
         _an = len(_ao) if isinstance(_ao, (list, dict)) else 0
-        print(f"[aliyun-probe] 美东 {date_et}: {_an} 场")
+        print(f"[aliyun-probe] 美东 {date_et}: {_an} 场, 顶层类型={type(_ao).__name__}")
         if _an > 0:
             _s = _ao[0] if isinstance(_ao, list) else list(_ao.values())[0]
             print(f"[aliyun-probe] 样本类型: {type(_s).__name__}")
             if isinstance(_s, dict):
                 print(f"[aliyun-probe] 样本 keys: {list(_s.keys())}")
-                print(f"[aliyun-probe] 样本内容: {json.dumps(_s, ensure_ascii=False)[:800]}")
+                print(f"[aliyun-probe] 样本内容: {json.dumps(_s, ensure_ascii=False)[:1200]}")
+            else:
+                print(f"[aliyun-probe] 样本内容: {str(_s)[:1200]}")
     except Exception as _e:
         print(f"[aliyun-probe] 失败: {_e}")
     ledger = load_json(LEDGER, [])
