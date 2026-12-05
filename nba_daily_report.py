@@ -1909,36 +1909,22 @@ def main():
         return
 
     # --- 简报模式（--predict / --report）
-    # 阿里云数据源探测（验证端点可达性 + 返回格式，结果进 daily_run.log）
+    # 阿里云数据源探测（裸拉原始响应完整 dump，确认真实数据结构，结果进 daily_run.log）
     try:
-        from nba_aliyun_data import fetch_aliyun_odds
-        _ao = fetch_aliyun_odds(date_et.strftime("%Y-%m-%d"))
-        print(f"[aliyun-probe] 顶层类型={type(_ao).__name__}")
-        if isinstance(_ao, dict):
-            print(f"[aliyun-probe] keys: {list(_ao.keys())}")
-            _m = _ao.get("matches")
-            print(f"[aliyun-probe] matches类型={type(_m).__name__}")
-            if isinstance(_m, list) and _m:
-                _g0 = _m[0]
-                print(f"[aliyun-probe] matches[0]类型={type(_g0).__name__}")
-                if isinstance(_g0, dict):
-                    print(f"[aliyun-probe] matches[0] keys={list(_g0.keys())}")
-                    print(f"[aliyun-probe] matches[0]内容={json.dumps(_g0, ensure_ascii=False)[:2000]}")
-                else:
-                    print(f"[aliyun-probe] matches[0]内容={repr(_g0)[:2000]}")
-            elif isinstance(_m, dict):
-                print(f"[aliyun-probe] matches keys={list(_m.keys())[:10]}")
-                _mv0 = list(_m.values())[0] if _m else None
-                print(f"[aliyun-probe] matches[第一个值]类型={type(_mv0).__name__}")
-                if isinstance(_mv0, dict):
-                    print(f"[aliyun-probe] matches[第一个值] keys={list(_mv0.keys())}")
-                    print(f"[aliyun-probe] matches[第一个值]内容={json.dumps(_mv0, ensure_ascii=False)[:2000]}")
-        elif isinstance(_ao, list) and _ao:
-            _g0 = _ao[0]
-            print(f"[aliyun-probe] 样本类型={type(_g0).__name__}")
-            if isinstance(_g0, dict):
-                print(f"[aliyun-probe] keys={list(_g0.keys())}")
-                print(f"[aliyun-probe] 内容={json.dumps(_g0, ensure_ascii=False)[:2000]}")
+        import urllib.request as _ur
+        _url = os.environ.get("ALIYUN_URL", "")
+        if _url:
+            _req = _ur.Request(f"{_url}?date={date_et.strftime('%Y-%m-%d')}", headers={
+                "Authorization": f"Basic {os.environ.get('ALIYUN_ACCOUNT', '')}:{os.environ.get('ALIYUN_PASSWORD', '')}",
+                "User-Agent": "Mozilla/5.0",
+            })
+            with _ur.urlopen(_req, timeout=30) as _r:
+                _raw = _r.read().decode("utf-8", errors="replace")
+            print(f"[aliyun-probe] 原始响应长度={len(_raw)}")
+            print(f"[aliyun-probe] 原始响应前4000字符:")
+            print(_raw[:4000])
+        else:
+            print("[aliyun-probe] ALIYUN_URL 未设置")
     except Exception as _e:
         print(f"[aliyun-probe] 失败: {_e}")
     ledger = load_json(LEDGER, [])
