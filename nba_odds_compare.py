@@ -195,9 +195,10 @@ def compare_odds(date_et_str):
             row["verdict_tag"] = "无外部市场对照"
 
         # 让分线/总分线差异（口径展示，不判定方向）
+        # 竞彩 rangfen 与 ESPN spread 同为"主队视角"（负=主队让分），直减得线差
         try:
             if row["dk"].get("spread") is not None and g.get("rangfen") is not None:
-                row["spread_diff"] = round(float(g["rangfen"]) + float(row["dk"]["spread"]), 2)
+                row["spread_diff"] = round(float(g["rangfen"]) - float(row["dk"]["spread"]), 2)
             if row["dk"].get("total") is not None and g.get("yszf") is not None:
                 row["total_diff"] = round(float(g["yszf"]) - float(row["dk"]["total"]), 2)
         except Exception:
