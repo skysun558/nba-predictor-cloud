@@ -79,11 +79,7 @@
   ],
   "n": 107,
   "method": "isotonic_binned_shrunk",
-<<<<<<< Updated upstream
-  "asof": "2026-12-05 08:20",
-=======
-  "asof": "2026-12-05 08:21",
->>>>>>> Stashed changes
+  "asof": "2026-12-05 08:25",
   "prior_strength": 50.0,
   "bins": 20,
   "min_n": 80,

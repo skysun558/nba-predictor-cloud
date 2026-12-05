@@ -1,7 +1,3 @@
-[fusion] 权重调优(收缩): 竞彩27%→27% DK37%→37% 预测市场37%→37%
-  jc: 18/24 = 75% (shrunk 0.500, n=24)
-  dk: 75/103 = 73% (shrunk 0.684, n=103)
-  poly: 72/98 = 73% (shrunk 0.687, n=98)
 [calibrate] n=107 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_calibration.json
   σ_residual=14.144 (MAD 15.123)
   calibration=isotonic_binned_shrunk (n=107)
