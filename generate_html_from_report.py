@@ -16,10 +16,20 @@ from generate_report_html import generate, TEAM_CN
 
 
 def build_from_ledger(date_et):
-    """从台账兜底构建 analyzed 数据。"""
+    """从台账兜底构建 analyzed 数据。
+
+    台账 game_date 是美东日期，UTC 日期可能差一天（美东 = UTC-5/-4）。
+    依次尝试 date_et 和 date_et-1。
+    """
+    from datetime import timedelta
     led = json.load(open("nba_predictions_log.json", encoding="utf-8"))
-    today = [r for r in led if r.get("game_date") == date_et]
-    if not today:
+    for delta in (0, -1):
+        d = (datetime.strptime(date_et, "%Y-%m-%d") + timedelta(days=delta)).strftime("%Y-%m-%d")
+        today = [r for r in led if r.get("game_date") == d]
+        if today:
+            date_et = d  # 用实际匹配到的日期
+            break
+    else:
         return []
     analyzed = []
     for r in today:
