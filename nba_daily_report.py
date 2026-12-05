@@ -103,14 +103,21 @@ EN2CN = {v: k for k, v in CN2EN.items()}
 # ---------------------------------------------------------------- 鍩虹宸ュ叿
 def load_json(path, default):
     if os.path.exists(path):
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return default
     return default
 
 
 def save_json(path, obj):
-    with open(path, "w", encoding="utf-8") as f:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 
 def norm_cdf(x):
