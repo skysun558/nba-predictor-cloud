@@ -1,10 +1,8 @@
-[fusion] 权重调优: 竞彩34%→34% DK33%→33% 预测市场33%→33%
-  jc: 18/24 = 75%
-  dk: 74/102 = 73%
-  poly: 72/98 = 73%
-[calibrate] 106 场 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_calibration.json
-  σ: 14.0 → 14.0
-  置信度分桶: 5 桶
-  信号调优: 3 信号
-  预测市场权重: 1.0
-  CLV 方向权重: 1.2
+[fusion] 权重调优(收缩): 竞彩34%→27% DK33%→37% 预测市场33%→37%
+  jc: 18/24 = 75% (shrunk 0.500, n=24)
+  dk: 75/103 = 73% (shrunk 0.684, n=103)
+  poly: 72/98 = 73% (shrunk 0.687, n=98)
+[calibrate] n=107 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_calibration.json
+  σ_residual=14.144 (MAD 15.123)
+  calibration=isotonic_binned_shrunk (n=107)
+  ECE 0.06610280373831773 → 0.06243486861523913
