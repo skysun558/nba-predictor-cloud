@@ -1,41 +1,4 @@
 {
-  "2026-10-31": {
-    "Portland Trail Blazers||Utah Jazz": {
-      "away": 60.6,
-      "home": 39.4,
-      "ts": "2026-10-31T08:47:18.545178"
-    },
-    "Philadelphia 76ers||Charlotte Hornets": {
-      "away": 71.6,
-      "home": 28.4,
-      "ts": "2026-10-31T08:47:23.043598"
-    },
-    "Atlanta Hawks||New Orleans Pelicans": {
-      "away": 67.2,
-      "home": 32.8,
-      "ts": "2026-10-31T08:47:26.200545"
-    },
-    "Sacramento Kings||Memphis Grizzlies": {
-      "away": 21.3,
-      "home": 78.7,
-      "ts": "2026-10-31T08:47:28.724770"
-    },
-    "Cleveland Cavaliers||Milwaukee Bucks": {
-      "away": 74.0,
-      "home": 26.0,
-      "ts": "2026-10-31T08:47:32.046498"
-    },
-    "Minnesota Timberwolves||San Antonio Spurs": {
-      "away": 30.6,
-      "home": 69.4,
-      "ts": "2026-10-31T08:47:41.783533"
-    },
-    "Oklahoma City Thunder||Houston Rockets": {
-      "away": 55.5,
-      "home": 44.5,
-      "ts": "2026-10-31T08:47:46.201870"
-    }
-  },
   "2026-11-01": {
     "Boston Celtics||Orlando Magic": {
       "away": 63.3,
@@ -412,6 +375,18 @@
       "away": 60.0,
       "home": 40.0,
       "ts": "2026-11-10T13:02:22.007793"
+    }
+  },
+  "2026-12-05": {
+    "Boston Celtics||Detroit Pistons": {
+      "away": 58.8,
+      "home": 41.2,
+      "ts": "2026-12-05T08:21:35.408451"
+    },
+    "Memphis Grizzlies||Portland Trail Blazers": {
+      "away": 40.3,
+      "home": 59.7,
+      "ts": "2026-12-05T08:21:35.506175"
     }
   }
 }

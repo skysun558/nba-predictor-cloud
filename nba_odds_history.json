@@ -13668,11 +13668,19 @@
     "ml_away": "+136"
   },
   {
+<<<<<<< Updated upstream
     "ts": "2026-12-05T08:19:34",
     "game_date": "2026-12-05",
     "away": "Boston Celtics",
     "home": "Detroit Pistons",
     "provider": "Draft Kings",
+=======
+    "ts": "2026-12-05T08:21:35",
+    "game_date": "2026-12-05",
+    "away": "Boston Celtics",
+    "home": "Detroit Pistons",
+    "provider": "DraftKings",
+>>>>>>> Stashed changes
     "spread": 4.5,
     "open_spread": 1.5,
     "total": 206.5,
@@ -13680,11 +13688,19 @@
     "ml_away": "-185"
   },
   {
+<<<<<<< Updated upstream
     "ts": "2026-12-05T08:19:34",
     "game_date": "2026-12-05",
     "away": "Memphis Grizzlies",
     "home": "Portland Trail Blazers",
     "provider": "Draft Kings",
+=======
+    "ts": "2026-12-05T08:21:35",
+    "game_date": "2026-12-05",
+    "away": "Memphis Grizzlies",
+    "home": "Portland Trail Blazers",
+    "provider": "DraftKings",
+>>>>>>> Stashed changes
     "spread": -3.5,
     "open_spread": -2.5,
     "total": 224.5,

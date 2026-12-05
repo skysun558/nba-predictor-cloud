@@ -1,7 +1,8 @@
-[aliyun-probe] 美东 2026-12-05: 6 场
+[aliyun-probe] 美东 2026-12-05: 6 场, 顶层类型=dict
 [aliyun-probe] 样本类型: str
+[aliyun-probe] 样本内容: 2026-12-05
 [pick] already logged for this date, skip pick
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205_card.html
-[report] 2 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205.md
+[report] 2 games, src=espn, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205.md
 [jc-track] 竞彩快照+追踪表已更新

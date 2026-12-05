@@ -4831,5 +4831,42 @@
     "dxf_under": null
    }
   ]
+ },
+ {
+  "ts": "2026-12-05 08:21:37",
+  "games": [
+   {
+    "num": "周六309",
+    "league": "美职篮",
+    "date": "2026-12-06",
+    "time": "08:30",
+    "home_cn": "活塞",
+    "away_cn": "凯尔特人",
+    "rangfen": 4.5,
+    "yszf": 205.5,
+    "odds_away": 1.54,
+    "odds_home": 2.41,
+    "rfsf_away": 1.7,
+    "rfsf_home": 1.7,
+    "dxf_over": 1.66,
+    "dxf_under": 1.74
+   },
+   {
+    "num": "周六310",
+    "league": "美职篮",
+    "date": "2026-12-06",
+    "time": "11:00",
+    "home_cn": "开拓者",
+    "away_cn": "灰熊",
+    "rangfen": -4.5,
+    "yszf": 220.5,
+    "odds_away": 2.41,
+    "odds_home": 1.53,
+    "rfsf_away": null,
+    "rfsf_home": null,
+    "dxf_over": null,
+    "dxf_under": null
+   }
+  ]
  }
 ]
