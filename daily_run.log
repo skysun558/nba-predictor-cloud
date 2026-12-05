@@ -1,21 +1,5 @@
-[pick] rc=1 games=2
-检查数据 ...
-==============================================================
-  NBA 盘口预测工具 · 模型 v1.0-20261110 (封装冻结版)
-  数据截至: 2026-11-08 (本季 146 场) | 模型: 收盘评分先验+盘口岭回归+状态修正
-  主场优势 2.0 分 | 预测残差 σ=14.0 分 | 赛程: 休息差 +0.21 分/天, 背靠背 +2.35 分, 行程 +0.18 分/千英里
-  状态层: form (walk-forward 胜出) + ESPN 日更补丁(近4日赛果实时进 form/战绩/行程)
-  单场波动大, 预测仅供研究参考, 不构成投注建议
-==============================================================
-
-Traceback (most recent call last):
-  File "/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_predict.py", line 5425, in <module>
-    main()
-  File "/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_predict.py", line 5314, in main
-    r = predict(away, home, model, inj, rest, gdate, inj_audit)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_predict.py", line 4188, in predict
-    tx_adj += lm_adj
-              ^^^^^^
-UnboundLocalError: cannot access local variable 'lm_adj' where it is not associated with a value
-
+[pick] rc=0 games=2
+[report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205.html
+[report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205_card.html
+[report] 2 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261205.md
+[jc-track] 竞彩快照+追踪表已更新
