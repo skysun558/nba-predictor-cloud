@@ -42,8 +42,9 @@ def main():
     with open(LEDGER, encoding="utf-8") as f:
         led = json.load(f)
 
-    obs, by_status, by_tier, by_src = [], {}, {}, {}
-    by_dur = {}   # ⑤ 缺席时长分桶 (2026-11-04 增; nba_injury_days 回填 out_days 后可用)
+    # 2026-12 审计: 先按球队去均值, 去掉“球队实力/系统性偏差”再回归,
+    # 避免把球队整体高估/低估误算成伤病影响; 要求 n>=100 才给建议。
+    raw = []
     for e in led:
         if not e.get("scored") or not e.get("inj_audit"):
             continue
@@ -51,7 +52,7 @@ def main():
         pm = e.get("margin")
         if am is None or pm is None:
             continue
-        err_home = am - pm        # 正=主队实际比预测好
+        err_home = float(am) - float(pm)
         for side in ("away", "home"):
             det = e["inj_audit"].get(side)
             if not det:
@@ -59,32 +60,46 @@ def main():
             D = min(sum(float(p.get("pts", 0.0)) for p in det), INJ_CAP)
             if D <= 0:
                 continue
-            # 队视角误差: 正=该队实际表现比预测好(模型扣多了)
+            team = e.get("home") if side == "home" else e.get("away")
             err_team = err_home if side == "home" else -err_home
-            obs.append((D, err_team))
-            for p in det:
-                st = p.get("status", "?")
-                src = p.get("src", "手工")   # 旧条目无 src = 手工档时代
-                by_status.setdefault(st, []).append(err_team / max(1e-9, D))
-                tier = TIER.get(p.get("player", ""), "未收录")
-                by_tier.setdefault(tier, []).append(err_team / max(1e-9, D))
-                by_src.setdefault(src, []).append(err_team / max(1e-9, D))
-                od = p.get("out_days")
-                if od is not None:
-                    bucket = "整季≥14天" if od >= 14 else ("中期8~13天" if od >= 8 else "新伤<8天")
-                    by_dur.setdefault(bucket, []).append(err_team / max(1e-9, D))
+            raw.append((D, err_team, team, det))
+
+    team_mean = {}
+    _tmp = {}
+    for D, err, team, det in raw:
+        _tmp.setdefault(team, []).append(err)
+    team_mean = {k: sum(v) / len(v) for k, v in _tmp.items() if v}
+
+    obs, by_status, by_tier, by_src = [], {}, {}, {}
+    by_dur = {}   # ⑤ 缺席时长分桶 (2026-11-04 增; nba_injury_days 回填 out_days 后可用)
+    for D, err_team, team, det in raw:
+        # 残差化: 去掉球队平均误差 (近似控制球队实力/系统性偏差)
+        resid = err_team - team_mean.get(team, 0.0)
+        obs.append((D, resid))
+        for p in det:
+            st = p.get("status", "?")
+            src = p.get("src", "手工")   # 旧条目无 src = 手工档时代
+            by_status.setdefault(st, []).append(resid / max(1e-9, D))
+            tier = TIER.get(p.get("player", ""), "未收录")
+            by_tier.setdefault(tier, []).append(resid / max(1e-9, D))
+            by_src.setdefault(src, []).append(resid / max(1e-9, D))
+            od = p.get("out_days")
+            if od is not None:
+                bucket = "整季≥14天" if od >= 14 else ("中期8~13天" if od >= 8 else "新伤<8天")
+                by_dur.setdefault(bucket, []).append(resid / max(1e-9, D))
 
     n = len(obs)
     print("=" * 64)
-    print("  球员级伤病影响校准器")
+    print("  球员级伤病影响校准器 (v2: 球队去均值 + n≥100)")
     print("=" * 64)
-    print(f"  可用观测: {n} 条 (要求 ≥30 才给调整建议)")
+    print(f"  可用观测: {n} 条 (要求 ≥100 才给调整建议)")
     print(f"  当前口径: EPM 缓存主源 (2026-10-29 接管) → 手工分档兑底 → 默认 0.3; STATUS_FACTOR {STATUS_APPLIED} × 上限 {INJ_CAP}")
     print()
 
-    if n < 30:
-        print(f"  ⏳ 样本不足 ({n}/30): 继续每日 --predict 带 --injury 球员级格式入账,")
-        print("     --score 对账后样本自动累积, 满 30 条后本工具输出调整建议。")
+    if n < 100:
+        print(f"  ⏳ 样本不足 ({n}/100): 继续每日 --predict 带 --injury 球员级格式入账,")
+        print("     --score 对账后样本自动累积, 满 100 条后本工具输出调整建议。")
+        print("     注: 本工具是观察性回归, 不是因果估计; 任何系数变更须人工确认。")
         return
 
     # ① 总体系数: err_team ~ D 的 OLS 斜率; slope>0 → 模型扣多了, 建议乘 (1-slope)

@@ -31,7 +31,7 @@ nba_value_gate.py — NBA 盈利门禁 (Value Gate)
 import argparse
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import nba_daily_report as R
 import nba_predict as NP
@@ -161,27 +161,29 @@ def _win_roi():
     用门禁日志记录的实际独赢赔率结算; 按台账 actual_margin 判方向胜负。"""
     log = R.load_json(GATE_LOG, [])
     led = R.load_json(R.LEDGER, [])
-    by_game = {}
+    # 同一天多场: 必须按 (日期, 客, 主) 匹配, 不能按日期只取第一场
+    by_date = {}
     for e in led:
         if e.get("scored") and e.get("actual_margin") is not None:
-            by_game.setdefault((e.get("game_date") or "")[:10], e)
+            by_date.setdefault((e.get("game_date") or "")[:10], []).append(e)
     wins = 0
     profit = 0.0
     for ent in log:
         gd = (ent.get("game_date") or "")[:10]
-        row = by_game.get(gd)
-        if not row:
+        rows = by_date.get(gd) or []
+        if not rows:
             continue
         for leg in ent.get("win_legs", []):
             cn = (leg.get("txt") or "").rstrip("胜")
             en = R.CN2EN.get(cn, cn)
             odds = leg.get("odds")
-            if row is None or not odds:
+            if not odds:
                 continue
-            if en not in (row["away"], row["home"]):
+            row = next((r for r in rows if en in (r.get("away"), r.get("home"))), None)
+            if row is None:
                 continue
             bet_home = (en == row["home"])
-            win = (row["actual_margin"] > 0) == bet_home
+            win = (float(row["actual_margin"]) > 0) == bet_home
             wins += 1
             profit += (odds if win else 0.0) - 1.0
     return wins, (profit / wins if wins else 0.0)
@@ -225,7 +227,11 @@ def main():
         print("[门禁] 场次与台账不匹配（队名/日期问题），无法裁决。")
         return 1
 
-    now_bj = datetime.now()
+    try:
+        from zoneinfo import ZoneInfo
+        now_bj = datetime.now(ZoneInfo("Asia/Shanghai"))
+    except Exception:
+        now_bj = datetime.now(timezone(timedelta(hours=8)))
     evo = R.load_json(R.EVO, {})
     st = evo.get("stats", {})
 
@@ -241,7 +247,8 @@ def main():
             txt, odds, p, ev = win_leg(x)
             win_ok.append({"num": x["num"], "txt": txt, "odds": odds, "p": p, "ev": ev})
         sl = spread_leg(x)
-        if sl and value_signal(x) and not started_game(x, now_bj) and spread_leg_admit(sl[1]):
+        if (sl and value_signal(x) and x["sig"] != "fade_home"
+                and not started_game(x, now_bj) and spread_leg_admit(sl[1])):
             sp_ok.append({"num": x["num"], "txt": sl[0], "cov": sl[1], "ev": sl[2]})
 
     bet_ok = bool(win_ok or sp_ok)

@@ -41,9 +41,17 @@ def load_weights():
         return {"jc": 0.333, "dk": 0.333, "poly": 0.334}
 
 
-def save_weights(w):
-    json.dump({"weights": w, "asof": __import__("datetime").datetime.now().strftime("%Y-%m-%d")},
-              open(WEIGHTS_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+def save_weights(w, extra=None):
+    payload = {"weights": w,
+               "asof": __import__("datetime").datetime.now().strftime("%Y-%m-%d")}
+    if extra:
+        payload.update(extra)
+    tmp = WEIGHTS_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, WEIGHTS_FILE)
 
 
 def jc_fair_prob(date, home_en, away_en):
@@ -191,22 +199,31 @@ def calibrate_weights():
                 if predicted_home == actual_home_win:
                     stats[src][0] += 1
 
-    # 按命中率调权（命中率高的源权重高）
-    rates = {k: (v[0] / v[1] if v[1] > 0 else 0.5) for k, v in stats.items()}
-    total_rate = sum(rates.values()) or 1
-    new_w = {k: max(0.1, rates[k] / total_rate) for k in rates}
-    # 归一化
-    s = sum(new_w.values())
+    # 2026-12 审计: 小样本不直接比例调权。
+    # 先向 0.5 收缩 (prior=25 场), n<30 的源退回等权; 再夹在 [0.15, 0.50]。
+    PRIOR_N, PRIOR_P = 25.0, 0.5
+    shrunk = {}
+    for k, (h, n) in stats.items():
+        if n < 30:
+            shrunk[k] = 0.5
+        else:
+            shrunk[k] = (h + PRIOR_N * PRIOR_P) / (n + PRIOR_N)
+    total = sum(shrunk.values()) or 1.0
+    new_w = {k: max(0.15, min(0.50, v / total)) for k, v in shrunk.items()}
+    s = sum(new_w.values()) or 1.0
     new_w = {k: v / s for k, v in new_w.items()}
 
     old_w = load_weights()
-    save_weights(new_w)
-    print(f"[fusion] 权重调优: 竞彩{old_w.get('jc',0):.0%}→{new_w['jc']:.0%} "
+    save_weights(new_w, extra={"sources": {k: {"hits": v[0], "n": v[1],
+                                               "shrunk_rate": round(shrunk[k], 4)}
+                                    for k, v in stats.items()}})
+    print(f"[fusion] 权重调优(收缩): 竞彩{old_w.get('jc',0):.0%}→{new_w['jc']:.0%} "
           f"DK{old_w.get('dk',0):.0%}→{new_w['dk']:.0%} "
           f"预测市场{old_w.get('poly',0):.0%}→{new_w['poly']:.0%}")
     for k, v in stats.items():
         if v[1] > 0:
-            print(f"  {k}: {v[0]}/{v[1]} = {100*v[0]/v[1]:.0f}%")
+            print(f"  {k}: {v[0]}/{v[1]} = {100*v[0]/v[1]:.0f}% "
+                  f"(shrunk {shrunk[k]:.3f}, n={v[1]})")
 
 
 if __name__ == "__main__":

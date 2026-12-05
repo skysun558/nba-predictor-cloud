@@ -5,11 +5,11 @@ gate_backtest.py — 盈利门禁历史重放 (Gate Backtest)
 回应 2026-10-29 评审的根本性质疑：门禁到底是"盈利生成器"还是"亏损限额器"？
 两个重放模式：
 
-  python gate_backtest.py             # 模式一: HF 43 场 walk-forward 重放（去水赔率口径）
+  python gate_backtest.py             # 模式一: HF 2026-27 全量 walk-forward 重放（去水赔率口径）
   python gate_backtest.py --ledger    # 模式二: 实盘台账重放（竞彩/DK 真实赔率口径，100 场判决用）
 
 模式一（HF 重放）口径：
-  · 模型预测 = build_model(asof=赛前日) → predict()，与当时 43 场回测完全同口径
+  · 模型预测 = build_model(asof=赛前日) → predict()，与历史回测同口径
     （先验=25-26 收盘评分，26-27 截至赛前，无未来信息泄漏）
   · 市场线/赔率 = HF 收盘数据（close_spread_home / close_fair_odds 去水公平赔率）
   · ROI 结算：独赢腿去水赔率×1.00（上界）与×0.95（≈5%抽水）双口径；让分腿按 1.90
@@ -22,7 +22,7 @@ gate_backtest.py — 盈利门禁历史重放 (Gate Backtest)
   · 门禁准则 = nba_gate_core 共享模块（与生产门禁同一套代码）
   · 用途：100 场里程碑（约 2026-11-09）判决日直接跑本模式，得门禁放行腿真实 ROI
 
-结论判读：43 场属于极小样本——放行子集若 <10 场，ROI 只有方向性参考意义，
+结论判读：2026-27 开季样本仍小——放行子集若 <30 场，ROI 只有方向性参考意义，
 不足以在统计上区分"有 edge"与"运气"。此处输出的是"第一个可审计的数字"，
 不是最终判决；100 场后（实盘台账）再复跑本脚本口径。
 """
@@ -112,12 +112,8 @@ def main():
         edge = (p - fair_h) if fair_h is not None else None
         cov_home = NP.phi((margin + line) / SIGMA_SPREAD)
         cov_away = 1 - cov_home
-        if sig == "fade":
-            cov_adj = min(cov_away * 1.10, 0.72)
-        elif sig == "fade_home":
-            cov_adj = cov_home * 0.75
-        else:
-            cov_adj = min(max(cov_home, cov_away), 0.65)
+        # 2026-12 审计: 删除方向乘子/封顶; 用被选侧真实覆盖概率。
+        cov_adj = max(cov_home, cov_away)
         # 门禁信号与准入 (单一事实源 nba_gate_core; 回测场全部赛前, 无 F 准则)
         sig_map = {"sig": sig, "edge": edge}
         signal = value_signal(sig_map)
@@ -130,7 +126,7 @@ def main():
             ok, _ = win_leg_admit(pp, odds, sig)
             if ok:
                 win_ok = True
-        sp_ok = bool(signal and spread_leg_admit(cov_adj))
+        sp_ok = bool(signal and sig != "fade_home" and spread_leg_admit(cov_adj))
         # 结算事实
         am = float(r["ats_margin"])                          # ats_margin>0 = 主队覆盖
         home_win = r["hs"] > r["as"]
@@ -152,12 +148,13 @@ def main():
     def roi_win(sub):
         if not sub:
             return None
-        ret_fair = sum((g["win_odds"] - 1) if g["win_hit"] else -1 for g in sub if g["win_odds"])
+        rows = [g for g in sub if g.get("win_odds")]
+        n = len(rows)
+        hit = sum(1 for g in rows if g["win_hit"])
+        ret_fair = sum((g["win_odds"] - 1) if g["win_hit"] else -1 for g in rows)
         ret_vig = sum((g["win_odds"] * VIG_DISCOUNT - 1) if g["win_hit"] else -1
-                      for g in sub if g["win_odds"])
-        n = sum(1 for g in sub if g["win_odds"])
-        hit = sum(1 for g in sub if g["win_hit"])
-        return {"n": n, "hit": hit, "rate": hit / len(sub) if sub else 0,
+                      for g in rows)
+        return {"n": n, "hit": hit, "rate": hit / n if n else 0,
                 "roi_fair": ret_fair / n if n else None,
                 "roi_vig": ret_vig / n if n else None}
 
@@ -175,7 +172,7 @@ def main():
     gate_s = [g for g in games if g["sp_ok"]]
 
     print("=" * 70)
-    print("  盈利门禁历史重放 · 43 场 walk-forward (2026-27 开季)")
+    print(f"  盈利门禁历史重放 · {len(rows)} 场 walk-forward (2026-27 开季)")
     print("=" * 70)
 
     print("\n■ 自检锚点（口径正确性验证）")
@@ -189,7 +186,7 @@ def main():
 
     print("\n■ 独赢口径：各子集命中率 / ROI")
     print(f"  {'子集':<24}{'场次':>4}{'命中':>8}{'ROI(去水上界)':>14}{'ROI(≈5%抽水)':>13}")
-    for label, sub in (("全43场跟模型方向", allg), ("fade 子集", fades),
+    for label, sub in ((f"全{len(allg)}场跟模型方向", allg), ("fade 子集", fades),
                        ("门禁放行独赢腿", gate_w)):
         r = roi_win(sub)
         if not r or r["n"] == 0:
@@ -200,7 +197,7 @@ def main():
 
     print("\n■ 让分口径（按真实赔率 1.90 结算）")
     print(f"  {'子集':<24}{'场次':>4}{'覆盖':>8}{'ROI':>10}")
-    for label, sub in (("全43场模型覆盖侧", allg), ("fade 子集", fades),
+    for label, sub in ((f"全{len(allg)}场模型覆盖侧", allg), ("fade 子集", fades),
                        ("门禁放行让分腿", gate_s)):
         r = roi_spread(sub)
         if not r:
@@ -232,7 +229,7 @@ def main():
     elif gw:
         verdicts.append(f"独赢腿仅 {gw['n']} 场放行——样本太小，只有方向性参考意义")
     else:
-        verdicts.append("独赢腿 0 场放行（门禁在 43 场内从未放行独赢）")
+        verdicts.append(f"独赢腿 0 场放行（门禁在 {len(rows)} 场内从未放行独赢）")
     if gs:
         verdicts.append(f"让分腿 n={gs['n']}: ROI@1.90 {gs['roi']:+.1%} → "
                         + ("正收益" if gs["roi"] > 0 else "负收益"))
@@ -240,8 +237,9 @@ def main():
         verdicts.append("让分腿 0 场放行")
     for v in verdicts:
         print(f"  · {v}")
-    print("\n  43 场属极小样本且全部落在开季红利期（10-20~10-25 前两周，市场对状态反应慢，")
-    print("  整体 77% 方向命中远超 67% 天花板）——红利期数字不可外推到全季。")
+    ar = roi_win(allg)
+    print(f"\n  {len(rows)} 场属开季小样本（{rows[0]['date_et']}~{rows[-1]['date_et']}），"
+          f"整体方向命中 {ar['rate']:.0%}；市场对状态反应慢，红利期数字不可外推到全季。")
     print("  本回测的可信结论只有一条：门禁放行子集 ROI > 全样本 ROI（选择性有效）。")
     print("  '+49%' 不是可持续预期；真实预期需大幅折减，待实盘 100+ 场复跑本口径再判。")
     print("  预测仅供研究参考，不构成投注建议。")
@@ -307,12 +305,9 @@ def main_ledger():
         cov_away = (1 - cov_home) if cov_home is not None else None
         if cov_home is None:
             cov_adj = None
-        elif sig == "fade":
-            cov_adj = min(cov_away * 1.10, 0.72)
-        elif sig == "fade_home":
-            cov_adj = cov_home * 0.75
         else:
-            cov_adj = min(max(cov_home, cov_away), 0.65)
+            # 2026-12 审计: 删除方向乘子/封顶; 用被选侧真实覆盖概率。
+            cov_adj = max(cov_home, cov_away)
         # ---- 准入 (纯口径, 共享模块)
         win_ok, ev_used, odds_used = False, None, None
         if signal and sig != "fade_home":
@@ -324,7 +319,7 @@ def main_ledger():
             if ok and odds_cand:
                 # 2026-11-10: EV 与 win_leg_admit 同用 calib_ml 校准口径 (P 映射解封校准)
                 win_ok, ev_used, odds_used = True, ev_pure(calib_ml(pp), odds_cand), odds_cand
-        sp_ok = bool(signal and spread_leg_admit(cov_adj))
+        sp_ok = bool(signal and sig != "fade_home" and spread_leg_admit(cov_adj))
         # ---- 结算事实
         win_hit = (p >= 0.5) == (am > 0)
         sp_hit = None

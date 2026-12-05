@@ -73,7 +73,7 @@ except Exception:
     ET = _ETDST()
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-LEDGER = os.path.join(BASE, "nba_predictions_log.json")
+LEDGER = os.environ.get("NBA_LEDGER", os.path.join(BASE, "nba_predictions_log.json"))
 EVO = os.path.join(BASE, "nba_evolution_log.json")
 ODDS_HISTORY = os.path.join(BASE, "nba_odds_history.json")
 SEASONS = ["hf_ats_2024_25.csv", "hf_ats_2025_26.csv", "hf_ats_2026_27.csv"]
@@ -486,15 +486,13 @@ def enrich(games, ledger_day, rows, rec26, injuries, sigma, inj_audit=None, espn
         # 信号分类
         if div is not None and div <= -3:
             sig = "fade"       # 模型看低主队（客队覆盖强信号）
-            cov_adj = min(cov_away * 1.10, 0.72) if cov_away else None
         elif div is not None and div >= 3:
-            sig = "fade_home"  # 模型看高主队（看高方向，打折）
-            cov_adj = cov_home * 0.75 if cov_home else None
+            sig = "fade_home"  # 模型看高主队
         else:
             sig = "neutral"
-            cov_adj = max(cov_home, cov_away) if cov_home is not None else None
-            if cov_adj is not None:
-                cov_adj = min(cov_adj, 0.65)
+        # 2026-12 审计: 删除 ×1.10/×0.75/封顶 等拍脑袋乘子。
+        # cov_adj 必须是被选侧的真实正态覆盖概率; 方向偏好只进星级展示, 不进 EV。
+        cov_adj = max(cov_home, cov_away) if cov_home is not None else None
         # 星级：看低信号最强可给三星；看高方向打折最多两星；模型翻向冷门方=博冷🎲
         mkt_fav_home = ph >= 0.5
         model_fav_home = p_home >= 0.5
@@ -1686,13 +1684,13 @@ def evolve(ledger, rows):
         _trigger = _wn >= 30 and _wr < 0.55
         _tail = (" ⚠️ <55% 触发预设条件：再议降权（须用户确认，冻结令期间不动系数）" if _trigger
                  else "（≥55%，未触发）" if _wn >= 30 else f"（滑窗 {_wn}/30 未满，未触发）")
-        md.append(f"- fade 30 场滑窗（建议 B）：{_wh}/{_wn}（{_wr:.0%}）"
-                  + (f'，block bootstrap 95% CI [{block_bootstrap_ci(
-                        [r.get("game_date", "") for r in _win],
-                        [1 if _sig_hit(r) else 0 for r in _win])[0]:.1%}–'
-                      f'{block_bootstrap_ci([r.get("game_date", "") for r in _win],
-                        [1 if _sig_hit(r) else 0 for r in _win])[1]:.1%}]'
-                   if _wn >= 10 else '') + _tail)
+        _ci_txt = ""
+        if _wn >= 10:
+            _bd = [r.get("game_date", "") for r in _win]
+            _bo = [1 if _sig_hit(r) else 0 for r in _win]
+            _bl, _bh = block_bootstrap_ci(_bd, _bo)
+            _ci_txt = f"，block bootstrap 95% CI [{_bl:.1%}–{_bh:.1%}]"
+        md.append(f"- fade 30 场滑窗（建议 B）：{_wh}/{_wn}（{_wr:.0%}）" + _ci_txt + _tail)
         evo["fade_monitor"] = {"asof": datetime.now().strftime("%Y-%m-%d %H:%M"),
                                "fade": _mon["fade"], "fade_home": _mon.get("fade_home"),
                                "window_n": _wn, "window_hit": _wh,
@@ -1887,85 +1885,18 @@ def main():
         print(evo_md)
         return
 
-    # --- 模式 2b：周期性严谨回测（Wilson CI + block bootstrap + 模型vs市场）
+    # --- 模式 2b：周期性严谨回测 (v2: 显式区分 ML / ⭐方向 / ATS / 市场基准)
     if a.backtest:
-        from nba_research_metrics import wilson_interval, date_block_bootstrap_interval
-        import numpy as np
-        scored = [r for r in load_json(LEDGER, []) if r.get("scored")]
-        if not scored:
+        from nba_eval import evaluate_ledger, render_md, load_hf_map
+        led = load_json(LEDGER, [])
+        if not any(r.get("scored") for r in led):
             print("[backtest] no scored games in ledger")
             return
-        total = len(scored)
-        hits = sum(1 for r in scored if r.get("hit"))
-        picks = [r for r in scored if r.get("pick")]
-        pick_hits = sum(1 for r in picks if r.get("hit"))
-        errs = [abs(r["err"]) for r in scored if r.get("err") is not None]
-        avg_err = sum(errs) / len(errs) if errs else 0
-        # Wilson CI
-        wl, wh = wilson_interval(hits, total)
-        pl, ph = wilson_interval(pick_hits, len(picks)) if picks else (None, None)
-        # fade subset
-        fades = [r for r in scored if r.get("sig") == "fade"]
-        fade_hits = sum(1 for r in fades if r.get("hit"))
-        fl, fh = wilson_interval(fade_hits, len(fades)) if fades else (None, None)
-        # block bootstrap on fade
-        fade_dates = [r.get("game_date", "") for r in fades]
-        fade_outcomes = [1 if r.get("hit") else 0 for r in fades]
-        bl, bh = date_block_bootstrap_interval(fade_dates, fade_outcomes) if len(fades) >= 10 else (None, None)
-        # 模型 vs 市场对比
-        model_mae = avg_err
-        market_lines = [r for r in scored if r.get("mkt_spread") is not None and r.get("actual_margin") is not None]
-        market_mae = sum(abs(r["actual_margin"] + r["mkt_spread"]) for r in market_lines) / len(market_lines) if market_lines else None
-        # log loss: model p_home vs actual
-        ll_model = 0.0
-        n_ll = 0
-        for r in scored:
-            p = r.get("p_home")
-            if p is None or r.get("actual_margin") is None:
-                continue
-            y = 1 if r["actual_margin"] > 0 else 0
-            p = max(1e-6, min(1 - 1e-6, p / 100.0))
-            ll_model += -(y * np.log(p) + (1 - y) * np.log(1 - p))
-            n_ll += 1
-        ll_model = ll_model / n_ll if n_ll else None
-        # 开盘线基准 log loss
-        ll_open = 0.0
-        n_open = 0
-        for r in scored:
-            ohp = r.get("open_home_win_prob")
-            if ohp is None or r.get("actual_margin") is None:
-                continue
-            y = 1 if r["actual_margin"] > 0 else 0
-            q = max(1e-6, min(1 - 1e-6, ohp))
-            ll_open += -(y * np.log(q) + (1 - y) * np.log(1 - q))
-            n_open += 1
-        ll_open = ll_open / n_open if n_open else None
-        # 输出
-        lines = [
-            "# 周期性严谨回测报告",
-            "",
-            f"- 台账实盘：{total} 场 {hits} 命中（{hits/total:.1%}）",
-            f"  Wilson 95% CI: [{wl:.1%}–{wh:.1%}]" if wl else "",
-            f"- ⭐推荐：{pick_hits}/{len(picks)}（{pick_hits/len(picks):.1%}）" if picks else "",
-            f"  Wilson 95% CI: [{pl:.1%}–{ph:.1%}]" if pl else "",
-            f"- fade 子集：{fade_hits}/{len(fades)}（{fade_hits/len(fades):.1%}）" if fades else "",
-            f"  Wilson 95% CI: [{fl:.1%}–{fh:.1%}]" if fl else "",
-            f"  block bootstrap 95% CI: [{bl:.1%}–{bh:.1%}]" if bl else "",
-            f"- 平均分差误差（模型）：{avg_err:.1f} 分",
-            f"- 平均分差误差（市场收盘线）：{market_mae:.1f} 分" if market_mae else "",
-            f"- 模型 log loss：{ll_model:.4f}（n={n_ll}）" if ll_model else "",
-            f"- 开盘线 log loss：{ll_open:.4f}（n={n_open}）" if ll_open else "",
-            f"- log loss 差值（模型-开盘）：{ll_model - ll_open:+.4f}" if (ll_model and ll_open) else "",
-            "",
-            "## 使用边界",
-            "区间只描述抽样不确定性，不能证明统计显著、可实现收益或市场优势。",
-            "模型 log loss < 开盘线 log loss = 模型优于市场定价。",
-        ]
-        report = "\n".join(l for l in lines if l)
+        res = evaluate_ledger(led, load_hf_map())
+        report = render_md(res, title="NBA 回测报告 v2 (ML / ⭐方向 / ATS / 市场基准)")
         print(report)
-        # 落盘
         bt_path = os.path.join(BASE, "nba_backtest_report.md")
-        with open(bt_path, "w", encoding="utf-8") as f:
+        with open(bt_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(report + "\n")
         print(f"\n[backtest] report saved → {bt_path}")
         return

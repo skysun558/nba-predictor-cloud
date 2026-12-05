@@ -9,11 +9,15 @@
 import os, sys, json, subprocess
 from datetime import datetime, timedelta, timezone
 
+try:
+    from zoneinfo import ZoneInfo
+    ET = ZoneInfo("America/New_York")
+except Exception:
+    ET = timezone(timedelta(hours=-5))
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 os.chdir(BASE)
-
-ET = timezone(timedelta(hours=-5))
 
 def run(cmd, label):
     print(f"\n{'='*50}\n[{label}]\n{'='*50}")

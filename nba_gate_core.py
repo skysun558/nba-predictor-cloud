@@ -47,31 +47,29 @@ def ev_pure(p, odds):
     return p * odds if odds else None
 
 
-# ---- 2026-11-10 解封校准 (用户批准“全部现在做”): 独赢胜率 P 映射 (实盘置信度分桶, 99 场) ----
-# 口径: live_buckets = 模型主队胜率 p_home 分桶 vs 主队实际胜率 (对账侧), 呈锯齿偏差:
-#   50-60%: 35/52(67%, 模型低估) / 60-70%: 11/20(55%, 高估) / 70-80%: 9/12(75%, 准)
-#   80-90%: 13/14(93%, 低估) / 90-100%: 1/1
-# 校准值 = n 加权收缩: cal = w*actual + (1-w)*桶中值, w = n/(n+30) (小样本自动靠回名义值防过拟合);
-# 5 桶中仅 50-60 桶偏差 >2σ 显著 (n=52, SE≈6.5pp), 其余桶收缩后靠近名义值。
-# σ 侧不动 (HF n=2775 让分残差 13.90 vs 模型 14.0 容差内)。应用点: 独赢腿 EV (门禁/简报/回测);
-# 模型内部 p_home (信号/分歧/覆盖计算) 保持原口径不变。200 场复检。
-P_CAL_BUCKETS = [  # (p_home 下沿, 上沿, 校准后主队胜率)
-    (0.50, 0.60, 0.627), (0.60, 0.70, 0.610), (0.70, 0.80, 0.750),
-    (0.80, 0.90, 0.874), (0.90, 1.00, 0.952),
-]
+# ---- 2026-12 审计后重构: 单层校准 ------------------------------------------
+# 旧实现有两套校准 (台账入账乘子 + 本模块硬编码分桶), 且会对已校准 p_home 再校准一次,
+# 能凭空放大 EV。现在统一由 nba_calibration.py 负责: 台账存 raw, 使用点调用一次,
+# 单调等渗 + 小样本收缩; 本模块不再维护任何硬编码分桶。
+# 保留 calib_ml 函数名作为兼容层, 内部走 nba_calibration.load_default().apply_sym。
+
+def calib_ml_with(cal, p):
+    """用显式校准器做一次对称校准 (测试/回测可注入)."""
+    if p is None:
+        return p
+    return cal.apply_sym(float(p))
 
 
 def calib_ml(p):
-    """独赢胜率分桶校准 (纯函数): p<0.5 时对称 1-cal(1-p); 无匹配桶原值返回"""
+    """独赢胜率单层校准 (p<0.5 对称), 校准器来自 nba_calibration.json。"""
     if p is None:
         return p
-    p = min(max(float(p), 0.0), 1.0)
-    if p < 0.50:
-        return 1.0 - calib_ml(1.0 - p)
-    for lo, hi, cal in P_CAL_BUCKETS:
-        if lo <= p <= hi:
-            return cal
-    return p
+    try:
+        from nba_calibration import load_default
+        return calib_ml_with(load_default(), p)
+    except Exception:
+        # 校准器不可用时保持原值, 绝不叠加第二套硬编码
+        return min(max(float(p), 0.0), 1.0)
 
 
 def ev_tag(ev):
