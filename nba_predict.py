@@ -107,33 +107,16 @@ def load_calibration():
 
 
 def _apply_calibration(p_home_pct: float) -> float:
-    """按置信度分桶用校准因子修正概率 (训练闭环)。
+    """仅用于展示的单层校准 (2026-12 审计后重构)。
 
-    校准因子 = 实际命中率 / 模型预测概率。
-    >1 = 模型低估 (上调), <1 = 模型高估 (下调)。
+    重要: 绝不把返回值写回 p_home。台账 p_home 必须是 raw 概率,
+    校准只在门禁/简报展示时调用一次 (nba_calibration.load_default().apply_sym)。
     """
-    calib = load_calibration()
-    buckets = calib.get("confidence_buckets", {})
-    if not buckets:
+    try:
+        from nba_calibration import load_default
+        return load_default().apply_sym(float(p_home_pct) / 100.0) * 100.0
+    except Exception:
         return p_home_pct
-    # 找最匹配的桶
-    p = p_home_pct / 100.0
-    best_key = None
-    best_diff = 1.0
-    for key in buckets:
-        model_prob = buckets[key].get("model_prob", 0.5)
-        diff = abs(model_prob - p)
-        if diff < best_diff:
-            best_diff = diff
-            best_key = key
-    if best_key is None:
-        return p_home_pct
-    factor = buckets[best_key].get("calibration_factor", 1.0)
-    if not (0.5 <= factor <= 2.0):  # 安全边界
-        return p_home_pct
-    calibrated = p * factor
-    # 截断到 [1, 99]
-    return max(1.0, min(99.0, calibrated * 100))
 
 
 TEAM_CN = {
@@ -4175,8 +4158,37 @@ def predict(away, home, model, inj=None, rest=None, date=None, inj_audit=None):
         if abs(roster_adj) >= 0.05:
             roster_desc = "阵容净变动修正: 主队 %+.1f / 客队 %+.1f (衰减后)" % (r_h, r_a)
 
+    # === 数据层融合: 交易影响 + 球员状态 + 轮休 ===
+    tx_adj, tx_desc = 0.0, ""
+    try:
+        from nba_transactions import get_recent_transactions, transaction_impact
+        from nba_data_input import load_manual
+        tx_data = get_recent_transactions()
+        manual = load_manual()
+        # 交易影响（EPM 折算）
+        impact_h = transaction_impact(home, tx_data)
+        impact_a = transaction_impact(away, tx_data)
+        tx_adj = impact_h["total_impact"] - impact_a["total_impact"]
+        if abs(tx_adj) >= 0.05:
+            tx_desc = "交易影响: 主%+.1f / 客%+.1f" % (
+                impact_h["total_impact"], impact_a["total_impact"])
+        # 手动球员状态（近 N 场 form）
+        ps_h = manual.get("player_status", {})
+        ps_a = manual.get("player_status", {})
+        # 轮休
+        lm_h = [l for l in manual.get("load_management", []) if home.lower() in l["team"].lower()]
+        lm_a = [l for l in manual.get("load_management", []) if away.lower() in l["team"].lower()]
+        lm_adj = 0.0
+        if lm_h or lm_a:
+            # 轮休影响：每个轮休球员约 -1.5 分（保守）
+            lm_adj = (len(lm_h) * -1.5) - (len(lm_a) * -1.5)
+            tx_desc += "｜轮休: 主%d人/客%d人" % (len(lm_h), len(lm_a))
+    except Exception:
+        pass
+    tx_adj += lm_adj
+
     margin = ((model["r_cur"][home] - ih) - (model["r_cur"][away] - ia)
-              + model["HCA"] + rest_adj + travel_adj + roster_adj)
+              + model["HCA"] + rest_adj + travel_adj + roster_adj + tx_adj)
 
     # 裁判效应 + 线移信号: 2026-11-05 评审后降级为纯展示层, 不计入 margin/total
     # 依据: ① 裁判倾向幅度小且已被市场定价(项目存档结论, 只作展示层);
@@ -4211,6 +4223,7 @@ def predict(away, home, model, inj=None, rest=None, date=None, inj_audit=None):
             "sd_dynamic": sd_dyn, "sd_model": model["sd"],
             "roster_adj": roster_adj, "roster_desc": roster_desc,
             "roster_home": r_h, "roster_away": r_a,
+            "tx_adj": tx_adj, "tx_desc": tx_desc,
             "travel_adj": travel_adj, "travel_desc": travel_desc,
             "away_miles": away_mi, "home_miles": home_mi,
             "audit_away": inj_audit.get(away), "audit_home": inj_audit.get(home),
@@ -4282,7 +4295,7 @@ def show_header(model):
 
 
 # ---------------------------------------------------------------- 预测台账
-LEDGER_FILE = os.path.join(BASE, "nba_predictions_log.json")
+LEDGER_FILE = os.environ.get("NBA_LEDGER", os.path.join(BASE, "nba_predictions_log.json"))
 
 
 def load_ledger():
@@ -4296,15 +4309,26 @@ def load_ledger():
 
 
 def save_ledger(led):
-    with io.open(LEDGER_FILE, "w", encoding="utf-8") as f:
+    """原子写: 防崩溃/并发时留下半截 JSON。"""
+    tmp = LEDGER_FILE + ".tmp"
+    with io.open(tmp, "w", encoding="utf-8") as f:
         json.dump(led, f, ensure_ascii=False, indent=1)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, LEDGER_FILE)
 
 
 # ---------------------------------------------------------------- balldontlie 兜底层
 # balldontlie v1 (.io) 需 API key；提供赛程/赛果/逐场统计，但不提供盘口(让分/总分)。
 # ESPN 403 时用 balldontlie 兜底赛程赛果；盘口仍走 ESPN(可能恢复)或 HF CSV。
 BDL_URL = "https://api.balldontlie.io/v1"
-BDL_KEY = "39c23f8f-4e38-41e3-94a5-34d710ca8d40"  # 免费层 5 req/min
+# 2026-12 安全修复: 不再硬编码密钥。优先环境变量, 其次 bdl_config.json。
+BDL_KEY = os.environ.get("BDL_API_KEY", "")
+try:
+    with io.open(os.path.join(BASE, "bdl_config.json"), "r", encoding="utf-8") as _f:
+        BDL_KEY = json.load(_f).get("api_key", BDL_KEY)
+except Exception:
+    pass
 BDL_ABBR2FULL = {  # balldontlie abbreviation → 标准队名
     "ATL": "Atlanta Hawks", "BOS": "Boston Celtics", "BKN": "Brooklyn Nets",
     "CHA": "Charlotte Hornets", "CHI": "Chicago Bulls", "CLE": "Cleveland Cavaliers",
@@ -5333,8 +5357,9 @@ def main():
                         "game_date": str(gdate),
                         "away": away, "home": home,
                        "margin": round(r["margin"], 1),
-                       "p_home": round(p_cal, 1),  # 校准后概率
-                       "p_home_raw": round(p_raw, 1),  # 原始概率 (供校准回归)
+                       "p_home": round(p_raw, 1),      # 原始概率 (唯一信号/EV口径)
+                       "p_home_raw": round(p_raw, 1),  # 兼容字段, 与 p_home 同值
+                       "p_home_cal": round(p_cal, 1),  # 仅展示; 禁止回写/禁止二次校准
                        "total": round(r["total"]) if r["total"] else None,
                        # 新增三字段
                        "home_score": _home_score, "away_score": _away_score,
