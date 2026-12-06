@@ -2,7 +2,7 @@
   "daily": [],
   "changes": [],
   "stats": {
-    "asof": "2026-12-05 14:25",
+    "asof": "2026-12-06 06:52",
     "scored": 107,
     "hit": 77,
     "rate": 0.72,
@@ -42,7 +42,7 @@
     "90%-100%": "1/1"
   },
   "fade_monitor": {
-    "asof": "2026-12-05 14:25",
+    "asof": "2026-12-06 06:52",
     "fade": {
       "n": 18,
       "hit": 10,
@@ -71,5 +71,16 @@
     "n": 7,
     "agree": 5,
     "disagree": 2
+  },
+  "clv": {
+    "n": 1,
+    "spread_avg": null,
+    "total_avg": null,
+    "ml_avg": 0.0
+  },
+  "clv_shadow": {
+    "spread_avg": 0.0,
+    "ml_avg": 0.0,
+    "n": 8
   }
 }
