@@ -54,11 +54,11 @@ def fetch_aliyun_odds(date_str=None):
         })
         with urllib.request.urlopen(req, timeout=30) as r:
             data = json.load(r)
-        # 阿里云返回 {date, err_get, hist_games, http, matches, ok}
-        # 提取 matches 字段（比赛数据）
-        if isinstance(data, dict) and "matches" in data:
-            data = data["matches"]
-        if isinstance(data, dict) and "data" in data:
+        # 新格式（自建 FC 函数）：{"ok":true, "games":[{...赔率明细}], ...}
+        if isinstance(data, dict) and isinstance(data.get("games"), list):
+            data = data["games"]
+        # 旧格式兼容：状态摘要 {date, matches:int, ...} 或 {"data": ...}
+        elif isinstance(data, dict) and "data" in data:
             data = data["data"]
         _save_cache(data)
         return data
@@ -69,26 +69,51 @@ def fetch_aliyun_odds(date_str=None):
 def get_game_odds(date_str, home_en, away_en):
     """获取单场赔率。
 
-    返回 {spread, total, odds_home, odds_away} 或 None。
+    返回 {spread, total, odds_home, odds_away, rfsf_home, rfsf_away, dxf_over, dxf_under} 或 None。
+    支持英文全名匹配与新格式中文简称（home_cn/away_cn）匹配。
     """
     all_odds = fetch_aliyun_odds(date_str)
-    if not all_odds:
+    if not all_odds or not isinstance(all_odds, (list, dict)):
         return None
-    # 阿里云数据可能是 list 或 dict
     games = all_odds if isinstance(all_odds, list) else list(all_odds.values())
+
+    # 英文全名 → 中文简称（竞彩页面用纯队名，取 generate_report_html 的 TEAM_CN）
+    home_short = away_short = ""
+    try:
+        from generate_report_html import TEAM_CN as _TCN2
+        home_short = _TCN2.get(home_en, "")
+        away_short = _TCN2.get(away_en, "")
+    except Exception:
+        try:
+            from nba_daily_report import TEAM_CN
+            home_short = TEAM_CN.get(home_en, "")
+            away_short = TEAM_CN.get(away_en, "")
+        except Exception:
+            pass
+
     for g in games:
         if not isinstance(g, dict):
             continue
-        # 按队名匹配
-        home = g.get("home", g.get("home_team", g.get("home_en", "")))
-        away = g.get("away", g.get("away_team", g.get("away_en", "")))
-        if (home_en.lower() in home.lower() or away_en.lower() in away.lower()) or            (home.lower() in home_en.lower() or away.lower() in away_en.lower()):
+        home = str(g.get("home", g.get("home_team", g.get("home_en", ""))) or "")
+        away = str(g.get("away", g.get("away_team", g.get("away_en", ""))) or "")
+        home_cn_g = str(g.get("home_cn", "") or "")
+        away_cn_g = str(g.get("away_cn", "") or "")
+        matched = False
+        # 英文全名匹配
+        if home and away and (home_en.lower() in home.lower() and away_en.lower() in away.lower()):
+            matched = True
+        # 中文简称匹配（新格式）
+        elif home_short and away_short and home_short in home_cn_g and away_short in away_cn_g:
+            matched = True
+        if matched:
             return {
                 "spread": g.get("spread", g.get("rangfen", g.get("mkt_spread"))),
                 "total": g.get("total", g.get("yszf", g.get("preset_total"))),
                 "odds_home": g.get("odds_home", g.get("h", g.get("home_odds"))),
                 "odds_away": g.get("odds_away", g.get("a", g.get("away_odds"))),
-                "mkt_spread": g.get("mkt_spread", g.get("spread")),
+                "rfsf_home": g.get("rfsf_home"), "rfsf_away": g.get("rfsf_away"),
+                "dxf_over": g.get("dxf_over"), "dxf_under": g.get("dxf_under"),
+                "mkt_spread": g.get("mkt_spread", g.get("spread", g.get("rangfen"))),
             }
     return None
 
@@ -97,17 +122,6 @@ if __name__ == "__main__":
     if ALIYUN_URL:
         print(f"[aliyun] 端点: {ALIYUN_URL}")
         odds = fetch_aliyun_odds()
-        n = len(odds) if isinstance(odds, (list, dict)) else 0
-        print(f"[aliyun] 赔率数据: {n} 场")
-        if n > 0:
-            sample = odds[0] if isinstance(odds, list) else list(odds.values())[0]
-            print(f"[aliyun] 样本类型: {type(sample).__name__}")
-            if isinstance(sample, dict):
-                print(f"[aliyun] 样本 keys: {list(sample.keys())}")
-                print(f"[aliyun] 样本内容: {json.dumps(sample, ensure_ascii=False)[:800]}")
-            else:
-                print(f"[aliyun] 样本内容: {str(sample)[:800]}")
-        else:
-            print("[aliyun] 无数据（端点不可达或返回空）")
+        print(f"[aliyun] 赔率数据: {len(odds) if isinstance(odds, (list, dict)) else 0} 场")
     else:
         print("[aliyun] ALIYUN_URL 未设置")
