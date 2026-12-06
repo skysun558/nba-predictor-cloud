@@ -61,37 +61,54 @@ def _fetch_github_file(path: str) -> dict | None:
         return None
 
 
-def fetch_volume_data() -> dict:
+def fetch_volume_data(max_age_hours: float = 26.0) -> dict:
     """从 nba-volume 仓库拉取 pregame.json + volume.json 到本地。
 
-    优先读本地缓存（BDL_DATA_DIR），不存在则从 GitHub API 拉取。
+    优先读本地缓存（BDL_DATA_DIR，超过 max_age_hours 会重新拉），
     返回 {date: [{away, home, ...}]} 的字典。
+    pregame.json 数据止于 2026-11-11（上游停更），volume.json 每小时更新——
+    未结算市场的 last/bid/ask 作为预测市场概率的活跃来源。
     """
     os.makedirs(BDL_DATA_DIR, exist_ok=True)
 
+    def _stale(path):
+        if not os.path.exists(path):
+            return True
+        try:
+            age_h = (datetime.now() - datetime.fromtimestamp(os.path.getmtime(path))).total_seconds() / 3600
+            return age_h > max_age_hours
+        except Exception:
+            return True
+
     # 拉 pregame.json
-    if not os.path.exists(PREGAME_FILE):
+    if _stale(PREGAME_FILE):
         data = _fetch_github_file("data/pregame.json")
         if data:
             with open(PREGAME_FILE, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False)
         else:
-            return {}
+            pass  # pregame 停更不致命，继续走 volume.json
 
-    with open(PREGAME_FILE, encoding="utf-8") as f:
-        pregame = json.load(f)
+    try:
+        with open(PREGAME_FILE, encoding="utf-8") as f:
+            pregame = json.load(f)
+    except Exception:
+        pregame = {"games": []}
 
-    # 拉 volume.json（未平仓市场，可选）
-    if not os.path.exists(VOLUME_FILE):
-        vol_data = _fetch_github_file("data/volume.json")
-        if vol_data:
+    # 拉 volume.json（活跃市场快照，每小时更新）
+    vol_data = {}
+    if _stale(VOLUME_FILE):
+        data = _fetch_github_file("data/volume.json")
+        if data:
             with open(VOLUME_FILE, "w", encoding="utf-8") as f:
-                json.dump(vol_data, f, ensure_ascii=False)
-    else:
+                json.dump(data, f, ensure_ascii=False)
+    try:
         with open(VOLUME_FILE, encoding="utf-8") as f:
             vol_data = json.load(f)
+    except Exception:
+        vol_data = {}
 
-    # 解析 pregame → 按日期索引
+    # 解析 pregame → 按日期索引（历史概率）
     out: dict[str, list[dict]] = {}
     for g in pregame.get("games", []):
         parsed = parse_event_ticker(g.get("event", ""))
@@ -99,7 +116,6 @@ def fetch_volume_data() -> dict:
             continue
         date_str, abbr1, abbr2 = parsed
         sides = g.get("sides", {})
-        # 两个 side 的 price = 预测市场隐含胜率
         p1 = sides.get(abbr1, {}).get("price")
         p2 = sides.get(abbr2, {}).get("price")
         v1 = sides.get(abbr1, {}).get("volume", 0) or 0
@@ -107,12 +123,55 @@ def fetch_volume_data() -> dict:
         rec = {
             "date": date_str,
             "abbr1": abbr1, "abbr2": abbr2,
-            "prob1": p1, "prob2": p2,          # 预测市场隐含胜率
-            "vol1": v1, "vol2": v2,            # 各方向赛前成交量
+            "prob1": p1, "prob2": p2,
+            "vol1": v1, "vol2": v2,
             "pregame_volume": g.get("pregame_volume", 0),
             "total_volume": g.get("total_volume", 0),
         }
         out.setdefault(date_str, []).append(rec)
+
+    # 解析 volume.json 活跃市场 → 概率来自 last/bid/ask，未结算才有效
+    for m in (vol_data.get("markets") or []):
+        ev = m.get("event", "")
+        parsed = parse_event_ticker(ev)
+        if not parsed or m.get("settled"):
+            continue
+        date_str, abbr1, abbr2 = parsed
+        # last 优先；无 last 用 (bid+ask)/2
+        p1 = m.get("last")
+        if p1 in (None, "", 0):
+            bid, ask = m.get("bid"), m.get("ask")
+            try:
+                if bid is not None and ask is not None:
+                    p1 = (float(bid) + float(ask)) / 2
+            except Exception:
+                p1 = None
+        if p1 in (None, ""):
+            continue
+        try:
+            p1 = float(p1)
+        except Exception:
+            continue
+        if not (0.01 <= p1 <= 0.99):
+            continue
+        p2 = 1.0 - p1
+        v = float(m.get("volume") or 0)
+        rec = {
+            "date": date_str,
+            "abbr1": abbr1, "abbr2": abbr2,
+            "prob1": p1, "prob2": p2,          # abbr1 的隐含概率（last/bid/ask）
+            "vol1": v, "vol2": 0,
+            "pregame_volume": v,
+            "total_volume": v,
+            "src": "live_market",
+        }
+        # 覆盖同日同队的 pregame 记录（活跃价 > 历史价）
+        lst = out.setdefault(date_str, [])
+        dup = [i for i, r in enumerate(lst)
+               if {r["abbr1"], r["abbr2"]} == {abbr1, abbr2}]
+        for i in dup:
+            lst.pop(i)
+        lst.append(rec)
 
     return out
 
