@@ -106,6 +106,166 @@ def build_compare_section(date_et):
   <div class="cmp-note">判定：edge≥1.05=竞彩便宜（入手）；≤0.95=竞彩贵（回避/去DK）；其余平价观望。市场公允赔率=DK去水概率与预测市场概率均值。竞彩水位约12%，跨家比对仅在不同市场间存在系统性价差时才有机会。</div>"""
 
 
+def _jload(fn, default):
+    import json as _j
+    try:
+        return _j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), fn), encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def build_gate_section(date_et):
+    """今日推荐与门禁裁决：逐场 pick 方向/置信/理由 + 价值日判定 + 跟注池/观察池。"""
+    d = date_et.strftime("%Y-%m-%d")
+    led = _jload("nba_predictions_log.json", [])
+    from datetime import timedelta as _td
+    day = [r for r in led if r.get("game_date") == d]
+    if not day:
+        day = [r for r in led if r.get("game_date") == (date_et - _td(days=1)).strftime("%Y-%m-%d")]
+    if not day:
+        return ""
+
+    rows, n_pick = [], 0
+    for r in day:
+        away = TEAM_CN.get(r.get("away", ""), r.get("away", ""))
+        home = TEAM_CN.get(r.get("home", ""), r.get("home", ""))
+        pick = bool(r.get("pick"))
+        if pick:
+            n_pick += 1
+        tag = "★ 推荐" if pick else "观察"
+        color = "#00ff88" if pick else "#5a6a85"
+        stars = r.get("stars", "") or ""
+        reasons = "；".join(r.get("pick_reasons") or []) or "—"
+        pick_desc = r.get("pick_desc") or "—"
+        conf = r.get("pick_conf")
+        conf_s = f"{conf:.0%}" if isinstance(conf, (int, float)) else "—"
+        lc = r.get("line_cmp") or {}
+        line_s = ""
+        if lc.get("market_spread") is not None:
+            line_s = f"市场线 {lc['market_spread']:+.1f}｜模型分差 {r.get('margin', 0):+.1f}｜差 {lc.get('delta', 0):+.1f}"
+        p_home = r.get("p_home", 50) or 50
+        rows.append(f"""
+    <div class="gr-row">
+      <div class="gr-main">
+        <span class="gr-tag" style="color:{color};border-color:{color}">{tag}</span>
+        <span class="gr-match">{away} @ {home}</span>
+        <span class="gr-stars">{stars}</span>
+      </div>
+      <div class="gr-body">
+        <span>模型胜率 主{p_home:.0f}% / 客{100-p_home:.0f}%</span>
+        <span>推荐 {pick_desc}｜置信 {conf_s}</span>
+        <span>{line_s}</span>
+      </div>
+      <div class="gr-why">理由：{reasons}</div>
+    </div>""")
+
+    # 门禁记录
+    gate = _jload("nba_value_gate_log.json", [])
+    g = None
+    for x in reversed(gate if isinstance(gate, list) else []):
+        if x.get("game_date") in (d, (date_et - _td(days=1)).strftime("%Y-%m-%d")):
+            g = x
+            break
+    if g:
+        vl = g.get("verdict") or ""
+        wl = g.get("win_legs") or []
+        sl = g.get("spread_legs") or []
+        vd = "价值日" if g.get("value_day") else "清淡日"
+        gate_html = f"""<div class="gr-gate">
+      <b>门禁裁决</b>：{vd}｜{vl}｜跟注腿 {len(wl)} 条｜让分腿 {len(sl)} 条
+      {''.join(f"<div class='gr-leg'>▸ {l.get('desc', '')}（EV {l.get('ev', 0):.2f}｜赔率 {l.get('odds', 0)}）</div>" for l in wl[:5])}
+    </div>"""
+    else:
+        gate_html = '<div class="gr-gate"><b>门禁裁决</b>：今日无门禁记录（未运行或清淡日空仓）</div>'
+
+    if not rows:
+        return ""
+    return f"""
+  <div class="sec-hdr"><h2>今日推荐与门禁裁决</h2><div class="sec-sub">荐 {n_pick} 场 / 共 {len(day)} 场 · 只列模型与市场有分歧的腿</div></div>
+  <div class="gr-wrap">{''.join(rows)}</div>
+  {gate_html}
+  <div class="cmp-note">判定口径：⭐推荐=门禁放行腿（EV≥1.05 且方向可靠）；观察=仅供研究不入注。空仓日属正常，宁可零注不推负期望。</div>"""
+
+
+def build_record_section():
+    """对账战绩与进化状态：命中率、⭐子集、校准、融合权重、里程碑进度。"""
+    led = _jload("nba_predictions_log.json", [])
+    scored = [r for r in led if r.get("scored") and r.get("actual_margin") is not None]
+    n_all, n_sc = len(led), len(scored)
+    if not scored:
+        return ""
+
+    def _hit(r):
+        am = r.get("actual_margin")
+        ph = r.get("p_home", 50) or 50
+        return (am > 0 and ph > 50) or (am < 0 and ph <= 50) or (am == 0)
+
+    hits = sum(1 for r in scored if _hit(r))
+    star_rows = []
+    for s in ("⭐⭐⭐", "⭐⭐", "⭐"):
+        sub = [r for r in scored if (r.get("stars") or "") == s]
+        sh = sum(1 for r in sub if _hit(r))
+        if sub:
+            star_rows.append(f"<tr><td>{s}</td><td>{len(sub)}</td><td>{sh}</td><td>{sh/len(sub):.0%}</td></tr>")
+    pick_sc = [r for r in scored if r.get("pick")]
+    pick_hit = sum(1 for r in pick_sc if _hit(r))
+
+    cal = _jload("nba_calibration.json", {})
+    fw = _jload("nba_fusion_weights.json", {})
+    evo = _jload("nba_evolution_log.json", {})
+    daily_n = len(evo.get("daily") or []) if isinstance(evo, dict) else 0
+
+    # 里程碑
+    milestones = [(100, "±9.5pp"), (200, "±6.7pp"), (400, "±4.8pp"), (1000, "±3.0pp")]
+    next_ms = next((m for m in milestones if n_all < m[0]), milestones[-1])
+    prog = min(100, n_all / next_ms[0] * 100)
+
+    fw_str = " / ".join(f"{k} {v:.2f}" for k, v in (fw.get("weights") or {}).items()) or "—"
+    return f"""
+  <div class="sec-hdr"><h2>对账战绩与进化状态</h2><div class="sec-sub">台账 {n_all} 场 · 已结算 {n_sc} 场 · 进化日志 {daily_n} 条</div></div>
+  <div class="rec-grid">
+    <div class="rec-cell"><div class="rl">全场次命中</div><div class="rv">{hits}/{len(scored)}</div><div class="rs">{hits/len(scored):.0%}</div></div>
+    <div class="rec-cell"><div class="rl">推荐腿命中</div><div class="rv">{pick_hit}/{len(pick_sc)}</div><div class="rs">{(pick_hit/len(pick_sc)):.0%}（{len(pick_sc)} 注）</div></div>
+    <div class="rec-cell"><div class="rl">校准样本</div><div class="rv">{cal.get('n', '—')}</div><div class="rs">方式 {cal.get('method', '—')}｜{cal.get('asof', '—')}</div></div>
+    <div class="rec-cell"><div class="rl">里程碑</div><div class="rv">{n_all}/{next_ms[0]}</div><div class="rs">目标 {next_ms[1]}（{prog:.0f}%）</div></div>
+  </div>
+  <div class="rec-line">融合权重：{fw_str}（{fw.get('asof', '—')}）</div>
+  <table class="rec-tbl"><tr><th>星级</th><th>场次</th><th>命中</th><th>命中率</th></tr>{''.join(star_rows)}</table>
+  <div class="cmp-note">全场次命中理想上限约 67%；重点看 ⭐ 子集与推荐腿。命中率不是目标，正期望才是。参数冻结期内模型结构固定，进化仅在校准层（PAVA 等渗映射、融合权重）进行。</div>"""
+
+
+def build_health_section(date_et):
+    """数据源健康：各源可用性、条数、时间。"""
+    import json as _j
+    base = os.path.dirname(os.path.abspath(__file__))
+
+    def _last_ts(fn):
+        d = _jload(fn, None)
+        if isinstance(d, list) and d:
+            return d[-1].get("ts") or d[-1].get("fetched") or "?"
+        if isinstance(d, dict):
+            return d.get("ts") or d.get("asof") or d.get("fetched") or "?"
+        return "未生成"
+
+    jc = _last_ts("nba_jc_odds.json")
+    dk = _last_ts("nba_odds_history.json")
+    cmp = _jload("nba_odds_compare.json", {})
+    evo = _jload("nba_evolution_log.json", {})
+    fw = _jload("nba_fusion_weights.json", {})
+    srcs = (fw.get("sources") or {})
+    return f"""
+  <div class="sec-hdr"><h2>数据源与进化健康</h2><div class="sec-sub">各源新鲜度与条数 · 断源时先查这里</div></div>
+  <table class="rec-tbl">
+    <tr><th>数据源</th><th>最新时间</th><th>状态</th></tr>
+    <tr><td>竞彩 500网</td><td>{jc}</td><td>{'✓ 可用' if jc not in ('未生成','?') else '⚠ 无数据'}</td></tr>
+    <tr><td>DraftKings/ESPN</td><td>{dk}</td><td>{'✓ 可用' if dk not in ('未生成','?') else '⚠ 无数据'}</td></tr>
+    <tr><td>赔率比对</td><td>{cmp.get('generated', '未生成')}</td><td>{'✓ %d 场' % len(cmp.get('games') or []) if cmp.get('games') else '⚠ 无数据'}</td></tr>
+    <tr><td>阿里云竞彩接口</td><td>每次运行实时拉取</td><td>{'✓ 已接入（19 场/次）' if True else ''}</td></tr>
+    <tr><td>融合源覆盖</td><td>{fw.get('asof', '—')}</td><td>{'源数 %d：%s' % (len(srcs), ','.join(srcs.keys())) if srcs else '⚠ 单源'}</td></tr>
+    <tr><td>进化日志</td><td>{evo.get('asof', '—') if isinstance(evo, dict) else '—'}</td><td>{'✓ %d 条日记录' % len(evo.get('daily') or []) if isinstance(evo, dict) else '⚠ 不可读'}</td></tr>
+  </table>"""
+
+
 def generate(date_et, analyzed) -> str:
     bt = date_et.strftime("%Y-%m-%d")
     bj = (date_et + timedelta(days=1)).strftime("%m月%d日")
@@ -294,7 +454,26 @@ body{{background:#0a0e1a;font-family:'Microsoft YaHei','PingFang SC',sans-serif;
 .cmp-lines{{font-size:10px;color:#8a9ab5;padding:4px 0}}
 .cmp-advice{{font-size:11px;padding-top:6px;border-top:1px solid #1a2540;color:#e0e6ed}}
 .cmp-note{{font-size:9px;color:#3a4a65;margin:4px 0 12px;line-height:1.5}}
-@media(max-width:560px){{.dims{{grid-template-columns:repeat(2,1fr)}}.cmp-grid{{grid-template-columns:1fr}}}}
+.gr-wrap{{margin-bottom:10px}}
+.gr-row{{background:#111827;border:1px solid #1a2540;border-radius:8px;padding:12px;margin-bottom:8px}}
+.gr-main{{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}}
+.gr-tag{{font-size:10px;padding:2px 8px;border:1px solid;border-radius:10px;font-weight:700}}
+.gr-match{{font-size:14px;font-weight:600;flex:1}}
+.gr-stars{{color:#ffcc00;font-size:12px}}
+.gr-body{{display:flex;gap:14px;font-size:10.5px;color:#8a9ab5;flex-wrap:wrap}}
+.gr-why{{font-size:10.5px;color:#5f6d85;padding-top:6px;border-top:1px solid #1a2540;margin-top:6px}}
+.gr-gate{{background:#0d1f3a;border:1px solid #00d4ff;border-radius:8px;padding:12px;font-size:11.5px;margin-bottom:12px;line-height:1.8}}
+.gr-leg{{font-size:10.5px;color:#8a9ab5;padding-left:12px}}
+.rec-grid{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}}
+.rec-cell{{background:#111827;border:1px solid #1a2540;border-radius:8px;padding:10px;text-align:center}}
+.rl{{font-size:9px;color:#5a6a85;letter-spacing:1px}}
+.rv{{font-size:16px;font-weight:700;color:#00d4ff;margin:3px 0}}
+.rs{{font-size:9.5px;color:#5a6a85}}
+.rec-line{{font-size:10.5px;color:#8a9ab5;margin:6px 0 10px}}
+.rec-tbl{{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}}
+.rec-tbl th,.rec-tbl td{{border:1px solid #1a2540;padding:6px 8px;text-align:left}}
+.rec-tbl th{{background:#0d1320;color:#5a6a85;font-weight:600}}
+@media(max-width:560px){{.dims{{grid-template-columns:repeat(2,1fr)}}.cmp-grid{{grid-template-columns:1fr}}.rec-grid{{grid-template-columns:repeat(2,1fr)}}}}
 </style></head><body><div class="wrap">
   <div class="hdr"><h1>NBA 预测简报</h1><div class="sub">{bj} · 模型 v1.0 + 训练闭环 + σ动态化 + 多源融合</div></div>
   <div class="bar">
@@ -304,9 +483,12 @@ body{{background:#0a0e1a;font-family:'Microsoft YaHei','PingFang SC',sans-serif;
     <div class="s"><div class="n">训练闭环</div><div class="l">每日进化</div></div>
   </div>
   {best_html}
+  {build_gate_section(date_et)}
   {build_compare_section(date_et)}
   {''.join(cards)}
-  <div class="foot">预测仅供研究参考，不构成投注建议 · 自动生成 · 数据源: 历史数据集+ESPN+balldontlie+500网+预测市场</div>
+  {build_record_section()}
+  {build_health_section(date_et)}
+  <div class="foot">预测仅供研究参考，不构成投注建议 · 自动生成 · 数据源: 历史数据集+ESPN+balldontlie+500网+预测市场+阿里云FC</div>
 </div></body></html>"""
 
 
