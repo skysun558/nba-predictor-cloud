@@ -862,5 +862,89 @@
     "total": 229.5,
     "ml_home": "-980",
     "ml_away": "+650"
+  },
+  {
+    "ts": "2026-12-06T14:19:56",
+    "game_date": "2026-12-06",
+    "away": "Phoenix Suns",
+    "home": "Houston Rockets",
+    "provider": "DraftKings",
+    "spread": -9.5,
+    "open_spread": -8.5,
+    "total": 220.5,
+    "ml_home": "-440",
+    "ml_away": "+343"
+  },
+  {
+    "ts": "2026-12-06T14:19:56",
+    "game_date": "2026-12-06",
+    "away": "Milwaukee Bucks",
+    "home": "Utah Jazz",
+    "provider": "DraftKings",
+    "spread": -2.5,
+    "open_spread": -2.5,
+    "total": 230.5,
+    "ml_home": "-143",
+    "ml_away": "+121"
+  },
+  {
+    "ts": "2026-12-06T14:19:56",
+    "game_date": "2026-12-06",
+    "away": "Orlando Magic",
+    "home": "Cleveland Cavaliers",
+    "provider": "DraftKings",
+    "spread": -1.5,
+    "open_spread": -3.5,
+    "total": 223.5,
+    "ml_home": "-122",
+    "ml_away": "+103"
+  },
+  {
+    "ts": "2026-12-06T14:19:56",
+    "game_date": "2026-12-06",
+    "away": "Washington Wizards",
+    "home": "New York Knicks",
+    "provider": "DraftKings",
+    "spread": -10.5,
+    "open_spread": -12.5,
+    "total": 216.5,
+    "ml_home": "-468",
+    "ml_away": "+361"
+  },
+  {
+    "ts": "2026-12-06T14:19:56",
+    "game_date": "2026-12-06",
+    "away": "Los Angeles Clippers",
+    "home": "Minnesota Timberwolves",
+    "provider": "DraftKings",
+    "spread": -8.5,
+    "open_spread": -7.5,
+    "total": 217.5,
+    "ml_home": "-326",
+    "ml_away": "+262"
+  },
+  {
+    "ts": "2026-12-06T14:19:56",
+    "game_date": "2026-12-06",
+    "away": "Los Angeles Lakers",
+    "home": "Oklahoma City Thunder",
+    "provider": "DraftKings",
+    "spread": 2.5,
+    "open_spread": 2.5,
+    "total": 224.5,
+    "ml_home": "+110",
+    "ml_away": "-130"
+  },
+  {
+    "ts": "2026-12-06T14:19:56",
+    "game_date": "2026-12-06",
+    "away": "Sacramento Kings",
+    "home": "Denver Nuggets",
+    "provider": "DraftKings",
+    "spread": -13.5,
+    "open_spread": -14.5,
+    "total": 228.5,
+    "ml_home": "-940",
+    "ml_away": "+630"
   }
 ]
