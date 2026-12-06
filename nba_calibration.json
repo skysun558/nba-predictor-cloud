@@ -79,7 +79,7 @@
   ],
   "n": 109,
   "method": "isotonic_binned_shrunk",
-  "asof": "2026-12-06 06:52",
+  "asof": "2026-12-06 10:02",
   "prior_strength": 50.0,
   "bins": 20,
   "min_n": 80,
