@@ -1546,6 +1546,21 @@ def evolve(ledger, rows):
                     "avg_err": round(avg_err, 1), "hf_std": round(std_err, 2), "hf_n": n_err,
                     "buckets": {f"{0.3 + k * 0.1:.0%}-{0.3 + (k + 1) * 0.1:.0%}":
                                 f"{v[0]}/{v[1]}" for k, v in sorted(buckets.items())}}
+    # ── 每日日记录 (2026-12-06 修复1: 进化闭环三件套——daily 数组从未被写入, 导致进化日志空转)
+    # 每次运行追加一条快照 (同日重复运行则覆盖当日条目), 供简报"进化状态"板块与里程碑回溯
+    _today_key = datetime.now().strftime("%Y-%m-%d")
+    _daily_entry = {"ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    "date": _today_key,
+                    "scored": total, "hit": hits,
+                    "rate": round(hits / total, 3) if total else None,
+                    "pick_scored": len(picks), "pick_hit": pick_hit,
+                    "avg_err": round(avg_err, 1)}
+    if not isinstance(evo.get("daily"), list):
+        evo["daily"] = []
+    evo["daily"] = [x for x in evo["daily"]
+                    if not (isinstance(x, dict) and x.get("date") == _today_key)]
+    evo["daily"].append(_daily_entry)
+    evo["daily"] = evo["daily"][-400:]
     # 里程碑阶段判定 (2026-10-29 盈利导向): 100/200/400/1000 场到点自动输出一次
     # 带宽=1.96*sqrt(p(1-p)/n); 三线并看: 整体命中 + ⭐推荐 + fade 子集
     MILESTONES = {100: "粗判 ±9.5pp", 200: "区间雏形 ±6.7pp",
@@ -1957,6 +1972,20 @@ def main():
             if rc != 0:
                 print(out[-1500:])
                 return
+    # ── 门禁前置 (2026-12-06 任务②: 简报①板块"门禁裁决"要有当日真实数据) ──
+    # predict 入账后立即跑价值门禁, 结果写 nba_value_gate_log.json, 简报板块读取它;
+    # 此前门禁从未部署上云(日志停在 11-11), 板块长期显示"无记录"
+    try:
+        import subprocess as _sp
+        _gate_args = [sys.executable, os.path.join(BASE, "nba_value_gate.py"),
+                      "--date", date_et.strftime("%Y-%m-%d")]
+        _gp = _sp.run(_gate_args, cwd=BASE, capture_output=True, text=True,
+                      encoding="utf-8", errors="replace", timeout=180)
+        _gout = (_gp.stdout or "") + (_gp.stderr or "")
+        print(f"[gate] rc={_gp.returncode} " + (_gout.strip().splitlines()[-1][:120] if _gout.strip() else "无输出"))
+    except Exception as _e:
+        print(f"[gate] 门禁运行失败(不阻塞): {_e}")
+
     day = match_ledger(load_json(LEDGER, []), date_et)
     if not day:
         print(f"[report] no ledger rows for {date_et}, nothing to report")
