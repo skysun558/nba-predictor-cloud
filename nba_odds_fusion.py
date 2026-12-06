@@ -139,13 +139,20 @@ def poly_fair_prob(date, home_en, away_en):
 def fuse_prob(date, home_en, away_en):
     """三源融合 → 主队公平概率。
 
-    返回 dict: {fused, sources, weights} 或 None。
+    返回 dict: {fused, sources, weights, src_status} 或 None。
+    源缺失时自动降级（少源重归一化），src_status 如实标注各源可用性——
+    预测市场断价期间 poly 会标 "断价"，简报显示"双源融合"而非假装三源。
     """
     w = load_weights()
     sources = {}
+    status = {}
     p_jc = jc_fair_prob(date, home_en, away_en)
     p_dk = dk_fair_prob(date, home_en, away_en)
     p_poly = poly_fair_prob(date, home_en, away_en)
+
+    status["jc"] = "可用" if p_jc is not None else "无数据"
+    status["dk"] = "可用" if p_dk is not None else "无数据"
+    status["poly"] = "可用" if p_poly is not None else "断价"
 
     if p_jc is not None:
         sources["jc"] = p_jc
@@ -165,6 +172,7 @@ def fuse_prob(date, home_en, away_en):
         "fused": round(fused, 4),
         "sources": {k: round(v, 4) for k, v in sources.items()},
         "weights": {k: round(w[k] / total_w, 3) for k in sources},
+        "src_status": status,
     }
 
 
