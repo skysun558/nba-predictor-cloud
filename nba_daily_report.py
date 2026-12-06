@@ -1909,24 +1909,19 @@ def main():
         return
 
     # --- 简报模式（--predict / --report）
-    # 阿里云数据源状态探针（端点为状态摘要接口，仅暴露计数不暴露比赛明细）
+    # 阿里云数据源（自建 FC 函数：抓竞彩官方挂盘→games 明细）
+    _aliyun_games = []
     try:
-        import urllib.request as _ur
-        _url = os.environ.get("ALIYUN_URL", "").rstrip("/")
-        if _url:
-            _req = _ur.Request(f"{_url}?date={date_et.strftime('%Y-%m-%d')}", headers={
-                "Authorization": f"Basic {os.environ.get('ALIYUN_ACCOUNT', '')}:{os.environ.get('ALIYUN_PASSWORD', '')}",
-                "User-Agent": "Mozilla/5.0",
-            })
-            with _ur.urlopen(_req, timeout=20) as _r:
-                _raw = json.loads(_r.read().decode("utf-8", errors="replace"))
-            print(f"[aliyun] 状态: ok={_raw.get('ok')} http={_raw.get('http')} "
-                  f"matches={_raw.get('matches')} hist_games={_raw.get('hist_games')} "
-                  f"(状态接口，无比赛明细，赔率比对用竞彩+DK+预测市场)")
-        else:
-            print("[aliyun] ALIYUN_URL 未设置")
+        from nba_aliyun_data import fetch_aliyun_odds as _fao
+        _ao = _fao(date_et.strftime("%Y-%m-%d"))
+        if isinstance(_ao, list):
+            _aliyun_games = [g for g in _ao if isinstance(g, dict)]
+        elif isinstance(_ao, dict):
+            _aliyun_games = [g for g in (_ao.get("games") or []) if isinstance(g, dict)]
+        print(f"[aliyun] 数据: {len(_aliyun_games)} 场竞彩明细"
+              + (f"（前3: {', '.join(g.get('home_cn','?') + ' vs ' + g.get('away_cn','?') for g in _aliyun_games[:3])}）" if _aliyun_games else ""))
     except Exception as _e:
-        print(f"[aliyun] 状态探针失败: {_e}")
+        print(f"[aliyun] 拉取失败(不阻塞): {_e}")
 
     # 三源赔率比对（竞彩 vs DK vs 预测市场 → 竞彩贵贱判定，进邮件 HTML 比对板块）
     try:
