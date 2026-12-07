@@ -1,8 +1,8 @@
-[aliyun] 数据: 19 场竞彩明细（前3: 墨尔本联 vs 布里斯班子弹, 曼雷萨 vs 拉科鲁尼亚, 赫罗纳 vs 巴萨）
-[compare] 赔率比对: 2 场 (便宜 0 / 贵 0)
-[pick] already logged for this date, skip pick
+[aliyun] 数据: 5 场竞彩明细（前3: 乌尔姆 vs 班堡, 步行者 vs 热火, 猛龙 vs 黄蜂）
+[compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
+[pick] rc=0 games=4
 [gate] rc=0   预测仅供研究参考，不构成投注建议。
-[report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261206.html
-[report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261206_card.html
-[report] 7 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261206.md
+[report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261207.html
+[report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261207_card.html
+[report] 4 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261207.md
 [jc-track] 竞彩快照+追踪表已更新

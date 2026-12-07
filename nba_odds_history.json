@@ -946,5 +946,101 @@
     "total": 228.5,
     "ml_home": "-940",
     "ml_away": "+630"
+  },
+  {
+    "ts": "2026-12-07T17:59:07",
+    "game_date": "2026-12-07",
+    "away": "Miami Heat",
+    "home": "Indiana Pacers",
+    "provider": "Draft Kings",
+    "spread": -2.5,
+    "open_spread": -1.5,
+    "total": 235.5,
+    "ml_home": "-130",
+    "ml_away": "+110"
+  },
+  {
+    "ts": "2026-12-07T17:59:07",
+    "game_date": "2026-12-07",
+    "away": "Charlotte Hornets",
+    "home": "Toronto Raptors",
+    "provider": "Draft Kings",
+    "spread": -6.5,
+    "open_spread": -6.5,
+    "total": 208.5,
+    "ml_home": "-237",
+    "ml_away": "+196"
+  },
+  {
+    "ts": "2026-12-07T17:59:07",
+    "game_date": "2026-12-07",
+    "away": "Brooklyn Nets",
+    "home": "Chicago Bulls",
+    "provider": "Draft Kings",
+    "spread": -3.5,
+    "open_spread": -2.5,
+    "total": 228.5,
+    "ml_home": "-161",
+    "ml_away": "+136"
+  },
+  {
+    "ts": "2026-12-07T17:59:07",
+    "game_date": "2026-12-07",
+    "away": "Golden State Warriors",
+    "home": "New Orleans Pelicans",
+    "provider": "Draft Kings",
+    "spread": 3.5,
+    "open_spread": 3.5,
+    "total": 232.5,
+    "ml_home": "+130",
+    "ml_away": "-155"
+  },
+  {
+    "ts": "2026-12-07T17:59:14",
+    "game_date": "2026-12-07",
+    "away": "Miami Heat",
+    "home": "Indiana Pacers",
+    "provider": "Draft Kings",
+    "spread": -2.5,
+    "open_spread": -1.5,
+    "total": 235.5,
+    "ml_home": "-130",
+    "ml_away": "+110"
+  },
+  {
+    "ts": "2026-12-07T17:59:14",
+    "game_date": "2026-12-07",
+    "away": "Charlotte Hornets",
+    "home": "Toronto Raptors",
+    "provider": "Draft Kings",
+    "spread": -6.5,
+    "open_spread": -6.5,
+    "total": 208.5,
+    "ml_home": "-237",
+    "ml_away": "+196"
+  },
+  {
+    "ts": "2026-12-07T17:59:14",
+    "game_date": "2026-12-07",
+    "away": "Brooklyn Nets",
+    "home": "Chicago Bulls",
+    "provider": "Draft Kings",
+    "spread": -3.5,
+    "open_spread": -2.5,
+    "total": 228.5,
+    "ml_home": "-161",
+    "ml_away": "+136"
+  },
+  {
+    "ts": "2026-12-07T17:59:14",
+    "game_date": "2026-12-07",
+    "away": "Golden State Warriors",
+    "home": "New Orleans Pelicans",
+    "provider": "Draft Kings",
+    "spread": 3.5,
+    "open_spread": 3.5,
+    "total": 232.5,
+    "ml_home": "+130",
+    "ml_away": "-155"
   }
 ]
