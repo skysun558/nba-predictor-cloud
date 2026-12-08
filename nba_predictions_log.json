@@ -7389,7 +7389,14 @@
   "mkt_total": 208.5,
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 67.2
+  "bpi_home": 67.2,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": 6,
+  "hit": true,
+  "err": 2.4,
+  "dir_hit": true
  },
  {
   "logged": "2026-12-07T17:59:09",
@@ -7434,7 +7441,13 @@
   "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 +0.5 (衰减后)",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 63.4
+  "bpi_home": 63.4,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -27,
+  "hit": false,
+  "err": 29.9
  },
  {
   "logged": "2026-12-07T17:59:09",
@@ -7477,6 +7490,12 @@
   "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 +0.1 (衰减后)",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 46.1
+  "bpi_home": 46.1,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -1,
+  "hit": true,
+  "err": -2.9
  }
 ]
