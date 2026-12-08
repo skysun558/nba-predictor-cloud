@@ -1986,6 +1986,19 @@ def main():
     except Exception as _e:
         print(f"[gate] 门禁运行失败(不阻塞): {_e}")
 
+    # ── 数据增强 (2026-12-08): 球员真实分钟数 + 赛前最终名单 ──
+    try:
+        from nba_player_minutes import collect as _pm_collect
+        _pm_collect(quiet=True)
+        print("[minutes] 真实分钟采集完成")
+    except Exception as _e:
+        print(f"[minutes] 采集失败(不阻塞): {_e}")
+    try:
+        from nba_final_roster import collect as _fr_collect
+        _fr_collect(date_et.strftime("%Y-%m-%d"))
+    except Exception as _e:
+        print(f"[final_roster] 采集失败(不阻塞): {_e}")
+
     day = match_ledger(load_json(LEDGER, []), date_et)
     if not day:
         print(f"[report] no ledger rows for {date_et}, nothing to report")
