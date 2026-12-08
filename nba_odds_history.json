@@ -1186,5 +1186,29 @@
     "total": 219.5,
     "ml_home": "+283",
     "ml_away": "-354"
+  },
+  {
+    "ts": "2026-12-08T07:21:56",
+    "game_date": "2026-12-08",
+    "away": "Boston Celtics",
+    "home": "Atlanta Hawks",
+    "provider": "DraftKings",
+    "spread": 5.5,
+    "open_spread": 4.5,
+    "total": 216.5,
+    "ml_home": "+165",
+    "ml_away": "-197"
+  },
+  {
+    "ts": "2026-12-08T07:21:56",
+    "game_date": "2026-12-08",
+    "away": "San Antonio Spurs",
+    "home": "Memphis Grizzlies",
+    "provider": "DraftKings",
+    "spread": 8.5,
+    "open_spread": 7.5,
+    "total": 219.5,
+    "ml_home": "+283",
+    "ml_away": "-354"
   }
 ]
