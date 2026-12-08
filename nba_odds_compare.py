@@ -101,6 +101,59 @@ def _poly_probs(date_et_str, teams_of_day):
     return out
 
 
+def _aliyun_crosscheck(date_et_str, jc_games):
+    """阿里云实时竞彩价 vs 500网快照竞彩价 → 双源交叉校验。
+
+    返回 {(away_en, home_en): {"jc_odds_home":, "jc_odds_away":,
+                              "aliyun_odds_home":, "aliyun_odds_away":,
+                              "diff_home":, "diff_away":, "fresh": bool}}
+    价差 >2% = 500网有缓存延迟，阿里云实时价更准。
+    """
+    try:
+        from nba_aliyun_data import fetch_aliyun_odds
+        ao = fetch_aliyun_odds(date_et_str)
+        if not isinstance(ao, list):
+            return {}
+    except Exception:
+        return {}
+    out = {}
+    for g in ao:
+        if not isinstance(g, dict):
+            continue
+        away_en = CN2EN.get(g.get("away_cn", ""), "")
+        home_en = CN2EN.get(g.get("home_cn", ""), "")
+        if not away_en or not home_en:
+            continue
+        key = (away_en, home_en)
+        out[key] = {
+            "jc_odds_home": None, "jc_odds_away": None,
+            "aliyun_odds_home": g.get("odds_home"),
+            "aliyun_odds_away": g.get("odds_away"),
+            "diff_home": None, "diff_away": None,
+            "fresh": True,
+        }
+    # 匹配 500 网快照赔率
+    for g in jc_games:
+        away_en = CN2EN.get(g.get("away_cn", ""), "")
+        home_en = CN2EN.get(g.get("home_cn", ""), "")
+        key = (away_en, home_en)
+        if key in out:
+            out[key]["jc_odds_home"] = g.get("odds_home")
+            out[key]["jc_odds_away"] = g.get("odds_away")
+            try:
+                if out[key]["jc_odds_home"] and out[key]["aliyun_odds_home"]:
+                    out[key]["diff_home"] = round(
+                        abs(float(out[key]["jc_odds_home"]) - float(out[key]["aliyun_odds_home"]))
+                        / float(out[key]["jc_odds_home"]) * 100, 1)
+                if out[key]["jc_odds_away"] and out[key]["aliyun_odds_away"]:
+                    out[key]["diff_away"] = round(
+                        abs(float(out[key]["jc_odds_away"]) - float(out[key]["aliyun_odds_away"]))
+                        / float(out[key]["jc_odds_away"]) * 100, 1)
+            except Exception:
+                pass
+    return out
+
+
 def _model_totals(date_et_str):
     """从台账读当日模型总分预测 {(away_en, home_en): total}。"""
     try:
@@ -138,6 +191,7 @@ def compare_odds(date_et_str):
     model_totals = _model_totals(date_et_str)
     teams_of_day = [(CN2EN.get(g.get("away_cn", ""), ""), CN2EN.get(g.get("home_cn", ""), "")) for g in jc_games]
     poly = _poly_probs(date_et_str, [t for t in teams_of_day if t[0] and t[1]])
+    aliyun_xc = _aliyun_crosscheck(date_et_str, jc_games)
 
     result = []
     for g in jc_games:
@@ -177,6 +231,7 @@ def compare_odds(date_et_str):
             },
             "dk": {"spread": dkd.get("spread") if dkd else None,
                    "total": dkd.get("total") if dkd else None},
+            "aliyun": aliyun_xc.get(key, {}),
             "mkt_p_home": round(mkt_p_home, 4) if mkt_p_home is not None else None,
             "mkt_p_away": round(mkt_p_away, 4) if mkt_p_away is not None else None,
             "mkt_sources": sources,
