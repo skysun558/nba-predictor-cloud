@@ -1,8 +1,8 @@
-[aliyun] 数据: 4 场竞彩明细（前3: 步行者 vs 热火, 猛龙 vs 黄蜂, 鹈鹕 vs 勇士）
+[aliyun] 数据: 0 场竞彩明细
 [compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
 [pick] already logged for this date, skip pick
 [gate] rc=0   预测仅供研究参考，不构成投注建议。
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261207.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261207_card.html
-[report] 4 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261207.md
+[report] 4 games, src=espn, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261207.md
 [jc-track] 竞彩快照+追踪表已更新
