@@ -70,6 +70,18 @@ def build_compare_section(date_et):
             line_parts.append(f"总分线 竞彩 {jc['yszf']:.1f} vs DK {dk['total']}"
                                + (f"（差 {td:+.1f}）" if td is not None else ""))
         lines_html = "<br>".join(line_parts)
+        # ── 大小分方向推荐 ──
+        ou_tag = g.get("ou_tag", "无模型对照")
+        ou_delta = g.get("ou_delta")
+        mt = g.get("model_total")
+        mkt_t = g.get("mkt_total")
+        OU_COLOR = {"大分": "#00ff88", "小分": "#ff6666", "胶着": "#ffcc00",
+                    "无模型对照": "#5a6a85"}
+        ou_color = OU_COLOR.get(ou_tag, "#5a6a85")
+        ou_s = (f"大小分倾向：<b style='color:{ou_color}'>{ou_tag}</b>"
+                f"（模型 {mt:.0f} vs 市场 {mkt_t:.1f}，差 {ou_delta:+.1f}）"
+                if mt is not None and mkt_t is not None else
+                f"大小分倾向：{ou_tag}（模型总分未入库）")
         # 入手建议
         advice = ""
         side_name = "主胜" if g.get("best_side") == "home" else "客胜"
@@ -94,6 +106,7 @@ def build_compare_section(date_et):
         <div class="cmp-cell"><div class="cl">竞彩让分/总分</div><div class="cv">{jc.get('rangfen') if jc.get('rangfen') is not None else '—'} / {jc.get('yszf') or '—'}</div><div class="cs">{src_s}</div></div>
       </div>
       <div class="cmp-lines">{lines_html}</div>
+      <div class="cmp-lines">{ou_s}</div>
       <div class="cmp-advice">{advice}</div>
     </div>""")
 
@@ -210,6 +223,32 @@ def build_record_section():
     pick_sc = [r for r in scored if r.get("pick")]
     pick_hit = sum(1 for r in pick_sc if _hit(r))
 
+    # ── 大小分命中台账（2026-12-08 用户要求）──
+    # 模型总分预测 vs 市场总分线，方向命中 = (模型倾向大/小) == (实际大/小)
+    ou_games = []
+    for r in scored:
+        mt = r.get("total")
+        mlt = r.get("mkt_total")
+        hs, as_ = r.get("home_score"), r.get("away_score")
+        if mt is None or mlt is None or hs is None or as_ is None:
+            continue
+        actual_total = hs + as_
+        model_over = mt > mlt
+        actual_over = actual_total > mlt
+        ou_games.append({"game_date": r.get("game_date", ""),
+                         "model_total": mt, "mkt_total": mlt,
+                         "actual_total": actual_total,
+                         "hit": model_over == actual_over,
+                         "model_over": model_over})
+    ou_hit = sum(1 for g in ou_games if g["hit"])
+    ou_n = len(ou_games)
+    ou_rate = f"{ou_hit/ou_n:.0%}" if ou_n else "—"
+    # 大分/小分各自倾向命中（分方向统计）
+    over_games = [g for g in ou_games if g["model_over"]]
+    under_games = [g for g in ou_games if not g["model_over"]]
+    over_hit = sum(1 for g in over_games if g["hit"])
+    under_hit = sum(1 for g in under_games if g["hit"])
+
     cal = _jload("nba_calibration.json", {})
     fw = _jload("nba_fusion_weights.json", {})
     evo = _jload("nba_evolution_log.json", {})
@@ -226,10 +265,12 @@ def build_record_section():
   <div class="rec-grid">
     <div class="rec-cell"><div class="rl">全场次命中</div><div class="rv">{hits}/{len(scored)}</div><div class="rs">{hits/len(scored):.0%}</div></div>
     <div class="rec-cell"><div class="rl">推荐腿命中</div><div class="rv">{pick_hit}/{len(pick_sc)}</div><div class="rs">{(pick_hit/len(pick_sc)):.0%}（{len(pick_sc)} 注）</div></div>
+    <div class="rec-cell"><div class="rl">大小分命中</div><div class="rv">{ou_hit}/{ou_n}</div><div class="rs">{ou_rate}（大分 {over_hit}/{len(over_games)} · 小分 {under_hit}/{len(under_games)}）</div></div>
     <div class="rec-cell"><div class="rl">校准样本</div><div class="rv">{cal.get('n', '—')}</div><div class="rs">方式 {cal.get('method', '—')}｜{cal.get('asof', '—')}</div></div>
     <div class="rec-cell"><div class="rl">里程碑</div><div class="rv">{n_all}/{next_ms[0]}</div><div class="rs">目标 {next_ms[1]}（{prog:.0f}%）</div></div>
   </div>
   <div class="rec-line">融合权重：{fw_str}（{fw.get('asof', '—')}）</div>
+  <div class="rec-line">大小分明细：{' | '.join(f"{g['game_date']} 模型{g['model_total']:.0f}/市场{g['mkt_total']:.1f}/实际{g['actual_total']} → {'✓' if g['hit'] else '✗'}" for g in ou_games[-6:])}</div>
   <table class="rec-tbl"><tr><th>星级</th><th>场次</th><th>命中</th><th>命中率</th></tr>{''.join(star_rows)}</table>
   <div class="cmp-note">全场次命中理想上限约 67%；重点看 ⭐ 子集与推荐腿。命中率不是目标，正期望才是。参数冻结期内模型结构固定，进化仅在校准层（PAVA 等渗映射、融合权重）进行。</div>"""
 
