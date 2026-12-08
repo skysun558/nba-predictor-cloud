@@ -70,18 +70,31 @@ def build_compare_section(date_et):
             line_parts.append(f"总分线 竞彩 {jc['yszf']:.1f} vs DK {dk['total']}"
                                + (f"（差 {td:+.1f}）" if td is not None else ""))
         lines_html = "<br>".join(line_parts)
-        # ── 大小分方向推荐 ──
+        # ── 大小分方向推荐（三源对比：模型 / 竞彩 / DK）──
         ou_tag = g.get("ou_tag", "无模型对照")
         ou_delta = g.get("ou_delta")
         mt = g.get("model_total")
         mkt_t = g.get("mkt_total")
+        jc_yszf = g.get("jc", {}).get("yszf")
+        dk_total = g.get("dk", {}).get("total")
         OU_COLOR = {"大分": "#00ff88", "小分": "#ff6666", "胶着": "#ffcc00",
                     "无模型对照": "#5a6a85"}
         ou_color = OU_COLOR.get(ou_tag, "#5a6a85")
+        # 三源总分对比行
+        parts = []
+        if mt is not None:
+            parts.append(f"模型 {mt:.0f}")
+        if jc_yszf is not None:
+            parts.append(f"竞彩 {jc_yszf:.1f}")
+        if dk_total is not None:
+            parts.append(f"DK {dk_total:.1f}")
+        if mkt_t is not None:
+            parts.append(f"市场线 {mkt_t:.1f}")
+        src_str = " / ".join(parts) if parts else "无数据"
         ou_s = (f"大小分倾向：<b style='color:{ou_color}'>{ou_tag}</b>"
-                f"（模型 {mt:.0f} vs 市场 {mkt_t:.1f}，差 {ou_delta:+.1f}）"
+                f"（{src_str}，差 {ou_delta:+.1f}）"
                 if mt is not None and mkt_t is not None else
-                f"大小分倾向：{ou_tag}（模型总分未入库）")
+                f"大小分倾向：<b style='color:{ou_color}'>{ou_tag}</b>（{src_str}）")
         # 入手建议
         advice = ""
         side_name = "主胜" if g.get("best_side") == "home" else "客胜"
@@ -317,8 +330,11 @@ def build_final_roster_section():
     """临场最终名单：赛前伤停变化（竞彩挂盘后→开赛前窗口，竞彩错价高发区）。"""
     fr = _jload("nba_final_roster.json", {})
     games = fr.get("games") or []
+    total_chg = sum(g.get("n_changed", 0) for g in games)
     if not games:
-        return ""
+        return f"""
+  <div class="sec-hdr"><h2>临场最终名单</h2><div class="sec-sub">赛前伤停变化 · {fr.get('generated','')} · 今日无临场变化</div></div>
+  <div class="cmp-note">窗口意义：竞彩挂盘后突发缺阵若未被市场定价（DK 线未移），即错价机会。今日无变化属正常。</div>"""
     rows = []
     for g in games:
         team = g.get("team", "")
@@ -333,11 +349,10 @@ def build_final_roster_section():
       <span class="fr-team">{team}</span>
       <span class="fr-chg">{'；'.join(parts)}</span>
     </div>""")
-    if not rows:
-        return ""
+    body = ''.join(rows) if rows else '<div class="cmp-note">今日无临场伤停变化。</div>'
     return f"""
-  <div class="sec-hdr"><h2>临场最终名单</h2><div class="sec-sub">赛前伤停变化 · {fr.get('generated','')} · 共 {fr.get('n_teams_changed',0)} 队 {sum(g.get('n_changed',0) for g in games)} 人变动</div></div>
-  {''.join(rows)}
+  <div class="sec-hdr"><h2>临场最终名单</h2><div class="sec-sub">赛前伤停变化 · {fr.get('generated','')} · 共 {fr.get('n_teams_changed',0)} 队 {total_chg} 人变动</div></div>
+  {body}
   <div class="cmp-note">窗口意义：竞彩挂盘后突发缺阵若未被市场定价（DK 线未移），即错价机会；变动已同步给伤停突变检测器交叉验证。</div>"""
 
 
@@ -501,54 +516,54 @@ body{{background:#0a0e1a;font-family:'Microsoft YaHei','PingFang SC',sans-serif;
 .card{{background:#111827;border:1px solid #1a2540;border-radius:8px;padding:14px;margin-bottom:12px;transition:border-color .2s}}
 .card:hover{{border-color:#00d4ff}}
 .card .hd{{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #1a2540}}
-.card .num{{background:#00d4ff;color:#0a0e1a;font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px}}
+.card .num{{background:#00d4ff;color:#0a0e1a;font-size:11px;font-weight:700;padding:2px 6px;border-radius:3px}}
 .card .match{{font-size:15px;font-weight:600;flex:1}}
-.card .time{{color:#5a6a85;font-size:11px}}
-.card .stars{{color:#ffcc00;font-size:12px}}
+.card .time{{color:#5a6a85;font-size:12px}}
+.card .stars{{color:#ffcc00;font-size:13px}}
 .dims{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}}
 .dim{{background:#0d1320;border-radius:5px;padding:8px;text-align:center}}
-.dim .dl{{font-size:9px;color:#5a6a85;letter-spacing:1px}}
-.dim .dv{{font-size:13px;font-weight:600;margin:3px 0}}
-.dim .ds{{font-size:9px;color:#5a6a85}}
-.meta{{display:flex;justify-content:space-between;font-size:10px;color:#5a6a85;padding-top:6px;border-top:1px solid #1a2540;margin-top:6px;flex-wrap:wrap;gap:4px}}
-.foot{{text-align:center;padding:16px 0;color:#3a4a65;font-size:10px;border-top:1px solid #1a2540;margin-top:16px}}
+.dim .dl{{font-size:11px;color:#5a6a85;letter-spacing:1px}}
+.dim .dv{{font-size:14px;font-weight:600;margin:3px 0}}
+.dim .ds{{font-size:11px;color:#5a6a85}}
+.meta{{display:flex;justify-content:space-between;font-size:12px;color:#8a9ab5;padding-top:6px;border-top:1px solid #1a2540;margin-top:6px;flex-wrap:wrap;gap:4px}}
+.foot{{text-align:center;padding:16px 0;color:#5a6a85;font-size:11px;border-top:1px solid #1a2540;margin-top:16px}}
 .sec-hdr{{margin:8px 0 12px;padding-top:12px;border-top:1px dashed #1a2540}}
 .sec-hdr h2{{font-size:15px;color:#00d4ff;letter-spacing:1px}}
-.sec-hdr .sec-sub{{color:#5a6a85;font-size:10px;margin-top:3px}}
+.sec-hdr .sec-sub{{color:#5a6a85;font-size:12px;margin-top:3px}}
 .cmp-bar{{display:flex;gap:12px;font-size:11px;color:#8a9ab5;margin-bottom:12px;flex-wrap:wrap}}
 .cmp-card{{background:#111827;border:1px solid #1a2540;border-radius:8px;padding:12px;margin-bottom:10px}}
 .cmp-hdr{{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #1a2540}}
 .cmp-match{{font-size:14px;font-weight:600}}
-.cmp-badge{{font-size:10px;padding:2px 8px;border:1px solid;border-radius:10px;font-weight:700}}
+.cmp-badge{{font-size:12px;padding:3px 10px;border:1px solid;border-radius:10px;font-weight:700}}
 .cmp-grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}}
 .cmp-cell{{background:#0d1320;border-radius:5px;padding:8px;text-align:center}}
-.cl{{font-size:9px;color:#5a6a85;letter-spacing:1px}}
-.cv{{font-size:12px;font-weight:600;margin:3px 0}}
-.vs{{color:#3a4a65;font-size:10px}}
-.cs{{font-size:9px;color:#5a6a85}}
-.cmp-lines{{font-size:10px;color:#8a9ab5;padding:4px 0}}
-.cmp-advice{{font-size:11px;padding-top:6px;border-top:1px solid #1a2540;color:#e0e6ed}}
-.cmp-note{{font-size:9px;color:#3a4a65;margin:4px 0 12px;line-height:1.5}}
+.cl{{font-size:11px;color:#5a6a85;letter-spacing:1px}}
+.cv{{font-size:13px;font-weight:600;margin:3px 0}}
+.vs{{color:#3a4a65;font-size:11px}}
+.cs{{font-size:11px;color:#5a6a85}}
+.cmp-lines{{font-size:12px;color:#8a9ab5;padding:4px 0}}
+.cmp-advice{{font-size:13px;padding-top:6px;border-top:1px solid #1a2540;color:#e0e6ed}}
+.cmp-note{{font-size:11px;color:#5a6a85;margin:4px 0 12px;line-height:1.6}}
 .gr-wrap{{margin-bottom:10px}}
 .gr-row{{background:#111827;border:1px solid #1a2540;border-radius:8px;padding:12px;margin-bottom:8px}}
 .gr-main{{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}}
-.gr-tag{{font-size:10px;padding:2px 8px;border:1px solid;border-radius:10px;font-weight:700}}
+.gr-tag{{font-size:12px;padding:3px 10px;border:1px solid;border-radius:10px;font-weight:700}}
 .gr-match{{font-size:14px;font-weight:600;flex:1}}
 .gr-stars{{color:#ffcc00;font-size:12px}}
-.gr-body{{display:flex;gap:14px;font-size:10.5px;color:#8a9ab5;flex-wrap:wrap}}
-.gr-why{{font-size:10.5px;color:#5f6d85;padding-top:6px;border-top:1px solid #1a2540;margin-top:6px}}
-.gr-gate{{background:#0d1f3a;border:1px solid #00d4ff;border-radius:8px;padding:12px;font-size:11.5px;margin-bottom:12px;line-height:1.8}}
-.gr-leg{{font-size:10.5px;color:#8a9ab5;padding-left:12px}}
+.gr-body{{display:flex;gap:14px;font-size:12px;color:#8a9ab5;flex-wrap:wrap}}
+.gr-why{{font-size:12px;color:#5f6d85;padding-top:6px;border-top:1px solid #1a2540;margin-top:6px}}
+.gr-gate{{background:#0d1f3a;border:1px solid #00d4ff;border-radius:8px;padding:12px;font-size:13px;margin-bottom:12px;line-height:1.8}}
+.gr-leg{{font-size:12px;color:#8a9ab5;padding-left:12px}}
 .rec-grid{{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}}
 .rec-cell{{background:#111827;border:1px solid #1a2540;border-radius:8px;padding:10px;text-align:center}}
-.rl{{font-size:9px;color:#5a6a85;letter-spacing:1px}}
+.rl{{font-size:11px;color:#5a6a85;letter-spacing:1px}}
 .rv{{font-size:16px;font-weight:700;color:#00d4ff;margin:3px 0}}
-.rs{{font-size:9.5px;color:#5a6a85}}
-.rec-line{{font-size:10.5px;color:#8a9ab5;margin:6px 0 10px}}
-.rec-tbl{{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}}
+.rs{{font-size:11px;color:#5a6a85}}
+.rec-line{{font-size:12px;color:#8a9ab5;margin:6px 0 10px}}
+.rec-tbl{{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}}
 .rec-tbl th,.rec-tbl td{{border:1px solid #1a2540;padding:6px 8px;text-align:left}}
 .rec-tbl th{{background:#0d1320;color:#5a6a85;font-weight:600}}
-.fr-row{{display:flex;gap:10px;font-size:11px;padding:6px 10px;background:#111827;border:1px solid #1a2540;border-radius:6px;margin-bottom:6px;align-items:baseline}}
+.fr-row{{display:flex;gap:10px;font-size:12px;padding:6px 10px;background:#111827;border:1px solid #1a2540;border-radius:6px;margin-bottom:6px;align-items:baseline}}
 .fr-team{{color:#00d4ff;font-weight:700;min-width:90px}}
 .fr-chg{{color:#e0e6ed}}
 @media(max-width:560px){{.dims{{grid-template-columns:repeat(2,1fr)}}.cmp-grid{{grid-template-columns:1fr}}.rec-grid{{grid-template-columns:repeat(2,1fr)}}}}
