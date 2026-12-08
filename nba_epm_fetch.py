@@ -166,12 +166,39 @@ def build_cache(body):
     return cache
 
 
+def _apply_actual_mpg(cache):
+    """用 ESPN box score 真实分钟（nba_player_minutes.json）覆盖 EPM 预计 MPG，重算影响分。
+
+    2026-12-08 新增：伤病折算从"预计分钟"变"真实分钟"——
+    缺阵分钟少的老将不再按满勤高估影响。无分钟数据时原样返回。
+    """
+    if not cache or not isinstance(cache.get("players"), list):
+        return cache
+    try:
+        from nba_player_minutes import actual_mpg as _ampg
+    except Exception:
+        return cache
+    n = 0
+    for p in cache["players"]:
+        try:
+            am = _ampg(p.get("name", ""))
+        except Exception:
+            am = None
+        if am is not None and am > 0:
+            p["mpg"] = am
+            p["impact_suggested"] = impact_from_epm(p.get("epm"), am)
+            p["mpg_src"] = "actual"
+            n += 1
+    cache["n_actual_mpg"] = n
+    return cache
+
+
 def load_cache(offline=False):
     """读缓存; 过期(非今日)且允许联网时自动刷新"""
     try:
         c = json.load(open(CACHE, encoding="utf-8"))
         if c.get("asof") == datetime.now().strftime("%Y-%m-%d") or offline:
-            return c
+            return _apply_actual_mpg(c)
     except Exception:
         if offline:
             return None
@@ -180,12 +207,12 @@ def load_cache(offline=False):
     body = fetch_data()
     if body is None:
         try:
-            return json.load(open(CACHE, encoding="utf-8"))
+            return _apply_actual_mpg(json.load(open(CACHE, encoding="utf-8")))
         except Exception:
             return None
     c = build_cache(body)
     json.dump(c, open(CACHE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    return c
+    return _apply_actual_mpg(c)
 
 
 def find_player(cache, query):
