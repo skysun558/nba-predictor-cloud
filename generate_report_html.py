@@ -313,6 +313,34 @@ def build_health_section(date_et):
   </table>"""
 
 
+def build_final_roster_section():
+    """临场最终名单：赛前伤停变化（竞彩挂盘后→开赛前窗口，竞彩错价高发区）。"""
+    fr = _jload("nba_final_roster.json", {})
+    games = fr.get("games") or []
+    if not games:
+        return ""
+    rows = []
+    for g in games:
+        team = g.get("team", "")
+        chg = g.get("changed") or {}
+        if not chg:
+            continue
+        parts = []
+        for pn, c in list(chg.items())[:6]:
+            parts.append(f"{pn}（{c.get('from','')}→{c.get('to','')}）")
+        rows.append(f"""
+    <div class="fr-row">
+      <span class="fr-team">{team}</span>
+      <span class="fr-chg">{'；'.join(parts)}</span>
+    </div>""")
+    if not rows:
+        return ""
+    return f"""
+  <div class="sec-hdr"><h2>临场最终名单</h2><div class="sec-sub">赛前伤停变化 · {fr.get('generated','')} · 共 {fr.get('n_teams_changed',0)} 队 {sum(g.get('n_changed',0) for g in games)} 人变动</div></div>
+  {''.join(rows)}
+  <div class="cmp-note">窗口意义：竞彩挂盘后突发缺阵若未被市场定价（DK 线未移），即错价机会；变动已同步给伤停突变检测器交叉验证。</div>"""
+
+
 def generate(date_et, analyzed) -> str:
     bt = date_et.strftime("%Y-%m-%d")
     bj = (date_et + timedelta(days=1)).strftime("%m月%d日")
@@ -520,6 +548,9 @@ body{{background:#0a0e1a;font-family:'Microsoft YaHei','PingFang SC',sans-serif;
 .rec-tbl{{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}}
 .rec-tbl th,.rec-tbl td{{border:1px solid #1a2540;padding:6px 8px;text-align:left}}
 .rec-tbl th{{background:#0d1320;color:#5a6a85;font-weight:600}}
+.fr-row{{display:flex;gap:10px;font-size:11px;padding:6px 10px;background:#111827;border:1px solid #1a2540;border-radius:6px;margin-bottom:6px;align-items:baseline}}
+.fr-team{{color:#00d4ff;font-weight:700;min-width:90px}}
+.fr-chg{{color:#e0e6ed}}
 @media(max-width:560px){{.dims{{grid-template-columns:repeat(2,1fr)}}.cmp-grid{{grid-template-columns:1fr}}.rec-grid{{grid-template-columns:repeat(2,1fr)}}}}
 </style></head><body><div class="wrap">
   <div class="hdr"><h1>NBA 预测简报</h1><div class="sub">{bj} · 模型 v1.0 + 训练闭环 + σ动态化 + 多源融合</div></div>
@@ -531,6 +562,7 @@ body{{background:#0a0e1a;font-family:'Microsoft YaHei','PingFang SC',sans-serif;
   </div>
   {best_html}
   {build_gate_section(date_et)}
+  {build_final_roster_section()}
   {build_compare_section(date_et)}
   {''.join(cards)}
   {build_record_section()}
