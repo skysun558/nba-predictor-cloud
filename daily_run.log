@@ -1,10 +1,8 @@
 [aliyun] 数据: 6 场竞彩明细（前3: 巴斯克 vs 奥布拉多伊罗, 巴萨 vs 列伊达, 拉科鲁尼亚 vs 皇马）
 [compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
-[pick] rc=0 games=2
+[pick] already logged for this date, skip pick
 [gate] rc=0   预测仅供研究参考，不构成投注建议。
 [minutes] 真实分钟采集完成
-[volume_bridge] GitHub API fetch data/pregame.json failed: HTTP Error 403: rate limit exceeded
-[volume_bridge] GitHub API fetch data/volume.json failed: HTTP Error 403: rate limit exceeded
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261208.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261208_card.html
 [report] 2 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261208.md
