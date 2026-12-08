@@ -203,24 +203,30 @@ def build_gate_section(date_et):
 def build_record_section():
     """对账战绩与进化状态：命中率、⭐子集、校准、融合权重、里程碑进度。"""
     led = _jload("nba_predictions_log.json", [])
-    scored = [r for r in led if r.get("scored") and r.get("actual_margin") is not None]
+    # 已结算判定：scored 标记 或 已有实际比分（ESPN 结算场次常缺 scored 标记）
+    scored = [r for r in led
+              if r.get("scored") or (r.get("home_score") is not None and r.get("away_score") is not None)]
     n_all, n_sc = len(led), len(scored)
     if not scored:
         return ""
 
     def _hit(r):
         am = r.get("actual_margin")
+        if am is None:
+            return False
         ph = r.get("p_home", 50) or 50
         return (am > 0 and ph > 50) or (am < 0 and ph <= 50) or (am == 0)
 
-    hits = sum(1 for r in scored if _hit(r))
+    # ML 命中率只统计有 actual_margin 的场次（无 margin 的新结算场不计入分母）
+    ml_scored = [r for r in scored if r.get("actual_margin") is not None]
+    hits = sum(1 for r in ml_scored if _hit(r))
     star_rows = []
     for s in ("⭐⭐⭐", "⭐⭐", "⭐"):
-        sub = [r for r in scored if (r.get("stars") or "") == s]
+        sub = [r for r in ml_scored if (r.get("stars") or "") == s]
         sh = sum(1 for r in sub if _hit(r))
         if sub:
             star_rows.append(f"<tr><td>{s}</td><td>{len(sub)}</td><td>{sh}</td><td>{sh/len(sub):.0%}</td></tr>")
-    pick_sc = [r for r in scored if r.get("pick")]
+    pick_sc = [r for r in ml_scored if r.get("pick")]
     pick_hit = sum(1 for r in pick_sc if _hit(r))
 
     # ── 大小分命中台账（2026-12-08 用户要求）──
@@ -263,7 +269,7 @@ def build_record_section():
     return f"""
   <div class="sec-hdr"><h2>对账战绩与进化状态</h2><div class="sec-sub">台账 {n_all} 场 · 已结算 {n_sc} 场 · 进化日志 {daily_n} 条</div></div>
   <div class="rec-grid">
-    <div class="rec-cell"><div class="rl">全场次命中</div><div class="rv">{hits}/{len(scored)}</div><div class="rs">{hits/len(scored):.0%}</div></div>
+    <div class="rec-cell"><div class="rl">全场次命中</div><div class="rv">{hits}/{len(ml_scored)}</div><div class="rs">{hits/len(ml_scored):.0%}</div></div>
     <div class="rec-cell"><div class="rl">推荐腿命中</div><div class="rv">{pick_hit}/{len(pick_sc)}</div><div class="rs">{(pick_hit/len(pick_sc)):.0%}（{len(pick_sc)} 注）</div></div>
     <div class="rec-cell"><div class="rl">大小分命中</div><div class="rv">{ou_hit}/{ou_n}</div><div class="rs">{ou_rate}（大分 {over_hit}/{len(over_games)} · 小分 {under_hit}/{len(under_games)}）</div></div>
     <div class="rec-cell"><div class="rl">校准样本</div><div class="rv">{cal.get('n', '—')}</div><div class="rs">方式 {cal.get('method', '—')}｜{cal.get('asof', '—')}</div></div>
