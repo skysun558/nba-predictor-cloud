@@ -116,9 +116,10 @@ jobs:
             daily_run.log \
             score_run.log \
             calibrate_run.log \
-            pool_run.log \
-            nba_final_roster.json \
-            nba_player_minutes.json 2>/dev/null
+            pool_run.log 2>/dev/null
+            for f in nba_final_roster.json nba_player_minutes.json; do
+              [ -f "$f" ] && git add "$f" 2>/dev/null
+            done
           git diff --cached --quiet || git commit -m "daily evolve: $(date -u +%Y-%m-%d)"
           git push
 
