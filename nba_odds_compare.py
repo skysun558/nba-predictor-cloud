@@ -101,6 +101,22 @@ def _poly_probs(date_et_str, teams_of_day):
     return out
 
 
+def _model_totals(date_et_str):
+    """从台账读当日模型总分预测 {(away_en, home_en): total}。"""
+    try:
+        led = json.load(open(os.path.join(BASE, "nba_predictions_log.json"), encoding="utf-8"))
+    except Exception:
+        return {}
+    out = {}
+    for r in led:
+        if r.get("game_date") != date_et_str:
+            continue
+        if r.get("total") is None:
+            continue
+        out[(r.get("away", ""), r.get("home", ""))] = float(r["total"])
+    return out
+
+
 def compare_odds(date_et_str):
     """生成逐场三源比对表 → 写 nba_odds_compare.json 并返回。
 
@@ -119,6 +135,7 @@ def compare_odds(date_et_str):
         return {"date": date_et_str, "games": [], "note": "无竞彩挂盘数据"}
 
     dk = _dk_probs(date_et_str)
+    model_totals = _model_totals(date_et_str)
     teams_of_day = [(CN2EN.get(g.get("away_cn", ""), ""), CN2EN.get(g.get("home_cn", ""), "")) for g in jc_games]
     poly = _poly_probs(date_et_str, [t for t in teams_of_day if t[0] and t[1]])
 
@@ -203,6 +220,24 @@ def compare_odds(date_et_str):
                 row["total_diff"] = round(float(g["yszf"]) - float(row["dk"]["total"]), 2)
         except Exception:
             pass
+
+        # ── 大小分方向推荐（2026-12-08 用户要求）──
+        # 模型总分 vs 市场总分线：模型明显高于线→大分；明显低于→小分；±4 分内→胶着无倾向
+        model_total = model_totals.get((away_en, home_en))
+        mkt_total = row["dk"].get("total") if row["dk"].get("total") is not None else g.get("yszf")
+        row["model_total"] = model_total
+        row["mkt_total"] = mkt_total
+        if model_total is not None and mkt_total is not None:
+            delta = model_total - float(mkt_total)
+            row["ou_delta"] = round(delta, 1)
+            if delta >= 4.0:
+                row["ou_verdict"], row["ou_tag"] = "over", "大分"
+            elif delta <= -4.0:
+                row["ou_verdict"], row["ou_tag"] = "under", "小分"
+            else:
+                row["ou_verdict"], row["ou_tag"] = "tossup", "胶着"
+        else:
+            row["ou_verdict"], row["ou_tag"] = "no_model", "无模型对照"
 
         result.append(row)
 
