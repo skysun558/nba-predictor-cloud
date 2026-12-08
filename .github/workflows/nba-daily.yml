@@ -141,13 +141,10 @@ jobs:
         run: |
           TECH_HTML=$(ls -t nba_report_*_tech.html 2>/dev/null | head -1)
           TODAY_BJ=$(TZ=Asia/Shanghai date +%Y%m%d)
-          # 2026-12-08: 今日已发过则跳过 (catch-up cron 兜底时不重复发)
-          if [ -f "nba_email_sent_${TODAY_BJ}" ]; then
-            echo "[email] 今日已发送过, 跳过 (catch-up 兜底)"
-          elif [ -n "$TECH_HTML" ] && [ -n "$SMTP_HOST" ]; then
+          # 2026-12-08: temp remove idempotent for forced resend
+          if [ -n "$TECH_HTML" ] && [ -n "$SMTP_HOST" ]; then
             SUBJECT="NBA 每日简报 $(date -u +%Y-%m-%d)"
             python send_email.py --subject "$SUBJECT" --body-file "$TECH_HTML" --html
-            touch "nba_email_sent_${TODAY_BJ}"
           else
             echo "[email] no tech HTML or no SMTP config, skip"
           fi
