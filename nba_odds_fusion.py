@@ -124,16 +124,28 @@ def dk_fair_prob(date, home_en, away_en):
 
 
 def poly_fair_prob(date, home_en, away_en):
-    """预测市场公平概率（nba-volume）"""
+    """预测市场公平概率（nba-volume）。
+
+    返回 (prob, vol_signal) 或 (None, None)。
+    prob: 预测市场隐含概率（断价时 None）
+    vol_signal: 成交量辅助信号 {"volume_ratio":, "pregame_volume":, "active": bool}
+               —— 即使断价，成交量仍可作为"市场分歧度"辅助特征。
+    """
     try:
         from nba_volume_bridge import fetch_volume_data, volume_features_for_game
         vol_data = fetch_volume_data()
         vf = volume_features_for_game(away_en, home_en, date, vol_data)
-        if vf and vf.get("poly_home_prob") is not None:
-            return vf["poly_home_prob"]
+        if vf:
+            prob = vf.get("poly_home_prob")
+            vol_sig = {
+                "volume_ratio": vf.get("volume_ratio"),
+                "pregame_volume": vf.get("pregame_volume"),
+                "active": vf.get("pregame_volume", 0) > 0,
+            }
+            return prob, vol_sig
     except Exception:
         pass
-    return None
+    return None, None
 
 
 def fuse_prob(date, home_en, away_en):
@@ -148,11 +160,11 @@ def fuse_prob(date, home_en, away_en):
     status = {}
     p_jc = jc_fair_prob(date, home_en, away_en)
     p_dk = dk_fair_prob(date, home_en, away_en)
-    p_poly = poly_fair_prob(date, home_en, away_en)
+    p_poly, vol_sig = poly_fair_prob(date, home_en, away_en)
 
     status["jc"] = "可用" if p_jc is not None else "无数据"
     status["dk"] = "可用" if p_dk is not None else "无数据"
-    status["poly"] = "可用" if p_poly is not None else "断价"
+    status["poly"] = "可用" if p_poly is not None else "断价(成交量辅助)"
 
     if p_jc is not None:
         sources["jc"] = p_jc
@@ -173,6 +185,7 @@ def fuse_prob(date, home_en, away_en):
         "sources": {k: round(v, 4) for k, v in sources.items()},
         "weights": {k: round(w[k] / total_w, 3) for k in sources},
         "src_status": status,
+        "poly_volume": vol_sig,
     }
 
 
@@ -199,13 +212,20 @@ def calibrate_weights():
         home, away = r["home"], r["away"]
         actual_home_win = r["actual_margin"] > 0
 
-        for src, func in (("jc", jc_fair_prob), ("dk", dk_fair_prob), ("poly", poly_fair_prob)):
+        for src, func in (("jc", jc_fair_prob), ("dk", dk_fair_prob)):
             p = func(date, home, away)
             if p is not None:
                 predicted_home = p >= 0.5
                 stats[src][1] += 1
                 if predicted_home == actual_home_win:
                     stats[src][0] += 1
+        # poly: 新签名返回 (prob, vol_sig)
+        p_poly, _ = poly_fair_prob(date, home, away)
+        if p_poly is not None:
+            predicted_home = p_poly >= 0.5
+            stats["poly"][1] += 1
+            if predicted_home == actual_home_win:
+                stats["poly"][0] += 1
 
     # 2026-12 审计: 小样本不直接比例调权。
     # 先向 0.5 收缩 (prior=25 场), n<30 的源退回等权; 再夹在 [0.15, 0.50]。
