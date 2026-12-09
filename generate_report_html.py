@@ -366,10 +366,38 @@ def build_final_roster_section():
   <div class="cmp-note">窗口意义：竞彩挂盘后突发缺阵若未被市场定价（DK 线未移），即错价机会；变动已同步给伤停突变检测器交叉验证。</div>"""
 
 
-def build_ou_section(date_et):
-    """大小分独立模块：每场一张卡，四维度列示 + 推荐方向。"""
+def build_ou_section(date_et, analyzed=None):
+    """大小分独立模块：每场一张卡，四维度列示 + 推荐方向。
+
+    优先从比对数据取（有竞彩赔率+DK线），无比对数据时从 analyzed 兜底（有模型总分+市场线）。
+    """
     cmp = _jload("nba_odds_compare.json", {})
     games = cmp.get("games") or []
+    # 兜底：比对数据为空时，从 analyzed 数据构建
+    if not games and analyzed:
+        for x in analyzed:
+            mt = x.get("total") or x.get("pred_total")
+            mlt = x.get("mkt_total")
+            if mt is None or mlt is None:
+                continue
+            away_cn = x.get("away_cn", "")
+            home_cn = x.get("home_cn", "")
+            if not away_cn or not home_cn:
+                    continue
+            delta = mt - float(mlt)
+            if delta >= 4.0:
+                tag = "大分"
+            elif delta <= -4.0:
+                tag = "小分"
+            else:
+                tag = "胶着"
+            games.append({
+                "away_cn": away_cn, "home_cn": home_cn,
+                "model_total": mt, "mkt_total": mlt,
+                "jc": {}, "dk": {},
+                "ou_tag": tag, "ou_delta": round(delta, 1),
+                "dxf_over": None, "dxf_under": None,
+            })
     if not games:
         return ""
     rows = []
@@ -683,7 +711,7 @@ body{{background:#0a0e1a;font-family:'Microsoft YaHei','PingFang SC',sans-serif;
   {best_html}
   {build_gate_section(date_et)}
   {build_final_roster_section()}
-  {build_ou_section(date_et)}
+  {build_ou_section(date_et, analyzed)}
   {build_compare_section(date_et)}
   {''.join(cards)}
   {build_record_section()}
