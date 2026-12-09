@@ -7603,6 +7603,13 @@
   "mkt_total": 219.5,
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 25.8
+  "bpi_home": 25.8,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -18,
+  "hit": true,
+  "err": 9.3,
+  "dir_hit": true
  }
 ]
