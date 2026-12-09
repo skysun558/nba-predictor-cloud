@@ -107,6 +107,16 @@ def build_compare_section(date_et):
             advice = "入手建议：观望（竞彩与市场价差在噪声内，无显著错价）"
         srcs = g.get("mkt_sources", 0)
         src_s = f"外部市场 {srcs} 源" if srcs else "无外部市场"
+        # ── 阿里云双源交叉校验 ──
+        ay = g.get("aliyun", {})
+        ay_html = ""
+        if ay.get("fresh") and ay.get("jc_odds_home") is not None and ay.get("aliyun_odds_home") is not None:
+            dh = ay.get("diff_home")
+            da = ay.get("diff_away")
+            if dh is not None and dh > 2.0:
+                ay_html = f'<div class="cmp-lines" style="color:#ffcc00">阿里云实时 vs 500网快照：主胜差 {dh:+.1f}%（500网有缓存延迟，实时价更准）</div>'
+            elif dh is not None:
+                ay_html = f'<div class="cmp-lines" style="color:#5a6a85">阿里云实时 vs 500网快照：主胜差 {dh:+.1f}%（双源一致）</div>'
         rows.append(f"""
     <div class="cmp-card">
       <div class="cmp-hdr">
@@ -119,7 +129,7 @@ def build_compare_section(date_et):
         <div class="cmp-cell"><div class="cl">竞彩让分/总分</div><div class="cv">{jc.get('rangfen') if jc.get('rangfen') is not None else '—'} / {jc.get('yszf') or '—'}</div><div class="cs">{src_s}</div></div>
       </div>
       <div class="cmp-lines">{lines_html}</div>
-      <div class="cmp-lines">{ou_s}</div>
+      {ay_html}
       <div class="cmp-advice">{advice}</div>
     </div>""")
 
@@ -356,6 +366,92 @@ def build_final_roster_section():
   <div class="cmp-note">窗口意义：竞彩挂盘后突发缺阵若未被市场定价（DK 线未移），即错价机会；变动已同步给伤停突变检测器交叉验证。</div>"""
 
 
+def build_ou_section(date_et):
+    """大小分独立模块：每场一张卡，四维度列示 + 推荐方向。"""
+    cmp = _jload("nba_odds_compare.json", {})
+    games = cmp.get("games") or []
+    if not games:
+        return ""
+    rows = []
+    n_over = n_under = n_toss = 0
+    for g in games:
+        mt = g.get("model_total")
+        mkt_t = g.get("mkt_total")
+        jc = g.get("jc", {})
+        dk = g.get("dk", {})
+        dxf_over = jc.get("dxf_over")
+        dxf_under = jc.get("dxf_under")
+        jc_yszf = jc.get("yszf")
+        dk_total = dk.get("total")
+        ou_tag = g.get("ou_tag", "无模型对照")
+        ou_delta = g.get("ou_delta")
+
+        # 推荐方向
+        if ou_tag == "大分":
+            rec_dir, rec_color = "买大分", "#00ff88"
+            n_over += 1
+        elif ou_tag == "小分":
+            rec_dir, rec_color = "买小分", "#ff6666"
+            n_under += 1
+        elif ou_tag == "胶着":
+            rec_dir, rec_color = "胶着·观望", "#ffcc00"
+            n_toss += 1
+        else:
+            rec_dir, rec_color = "无模型对照", "#5a6a85"
+
+        # 四列总分对比
+        cols = []
+        if mt is not None:
+            cols.append(f"模型 {mt:.0f}")
+        if jc_yszf is not None:
+            cols.append(f"竞彩 {jc_yszf:.1f}")
+        if dk_total is not None:
+            cols.append(f"DK {dk_total:.1f}")
+        if mkt_t is not None:
+            cols.append(f"市场线 {mkt_t:.1f}")
+        src_str = " / ".join(cols) if cols else "无数据"
+
+        # 竞彩大小分赔率
+        odds_s = ""
+        if dxf_over is not None and dxf_under is not None:
+            odds_s = f"竞彩 大 {dxf_over:.2f} / 小 {dxf_under:.2f}"
+        elif dxf_over is not None:
+            odds_s = f"竞彩 大 {dxf_over:.2f}"
+        elif dxf_under is not None:
+            odds_s = f"竞彩 小 {dxf_under:.2f}"
+
+        # 赔率 edge（竞彩大小分赔率 vs 公允赔率 1/概率）
+        edge_s = ""
+        if dxf_over and mkt_t:
+            fair_over = 1.0  # 简化：大分公允赔率≈1/0.5=2.0（市场线附近五五开）
+            edge_over = dxf_over / fair_over
+            if edge_over >= 1.05:
+                edge_s = f"大分赔率偏贵 {edge_over:.2f}x"
+            elif edge_over <= 0.95:
+                edge_s = f"大分赔率便宜 {edge_over:.2f}x"
+        delta_s = f"差 {ou_delta:+.1f}" if ou_delta is not None else ""
+
+        rows.append(f"""
+    <div class="ou-card">
+      <div class="ou-hdr">
+        <span class="ou-match">{g.get('away_cn','')} @ {g.get('home_cn','')}</span>
+        <span class="ou-rec" style="color:{rec_color};border-color:{rec_color}">{rec_dir}</span>
+      </div>
+      <div class="ou-grid">
+        <div class="ou-cell"><div class="ou-cl">总分对比</div><div class="ou-cv">{src_str}</div><div class="ou-cs">{delta_s}</div></div>
+        <div class="ou-cell"><div class="ou-cl">竞彩赔率</div><div class="ou-cv">{odds_s or '—'}</div><div class="ou-cs">{edge_s}</div></div>
+        <div class="ou-cell"><div class="ou-cl">推荐方向</div><div class="ou-cv" style="color:{rec_color}">{ou_tag}</div><div class="ou-cs">模型 vs 市场 {delta_s}</div></div>
+      </div>
+    </div>""")
+
+    if not rows:
+        return ""
+    return f"""
+  <div class="sec-hdr"><h2>大小分推荐 · 逐场规划</h2><div class="sec-sub">模型总分 vs 市场线 · 竞彩赔率 · 推荐方向 · 大分 {n_over} 场 / 小分 {n_under} 场 / 胶着 {n_toss} 场</div></div>
+  {''.join(rows)}
+  <div class="cmp-note">判定：模型总分高于市场线 ≥4 分→买大分；≤-4 分→买小分；±4 分内→胶着观望。竞彩赔率偏贵（>1.05x）说明竞彩水位高，去 DK 更划算；偏便宜（<0.95x）有正期望。大分命中台账见下方"对账战绩"板块。</div>"""
+
+
 def generate(date_et, analyzed) -> str:
     bt = date_et.strftime("%Y-%m-%d")
     bj = (date_et + timedelta(days=1)).strftime("%m月%d日")
@@ -566,7 +662,16 @@ body{{background:#0a0e1a;font-family:'Microsoft YaHei','PingFang SC',sans-serif;
 .fr-row{{display:flex;gap:10px;font-size:12px;padding:6px 10px;background:#111827;border:1px solid #1a2540;border-radius:6px;margin-bottom:6px;align-items:baseline}}
 .fr-team{{color:#00d4ff;font-weight:700;min-width:90px}}
 .fr-chg{{color:#e0e6ed}}
-@media(max-width:560px){{.dims{{grid-template-columns:repeat(2,1fr)}}.cmp-grid{{grid-template-columns:1fr}}.rec-grid{{grid-template-columns:repeat(2,1fr)}}}}
+.ou-card{{background:#111827;border:1px solid #1a2540;border-radius:8px;padding:14px;margin-bottom:10px}}
+.ou-hdr{{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #1a2540}}
+.ou-match{{font-size:14px;font-weight:600}}
+.ou-rec{{font-size:12px;padding:3px 10px;border:1px solid;border-radius:10px;font-weight:700}}
+.ou-grid{{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}}
+.ou-cell{{background:#0d1320;border-radius:5px;padding:8px;text-align:center}}
+.ou-cl{{font-size:11px;color:#5a6a85;letter-spacing:1px}}
+.ou-cv{{font-size:13px;font-weight:600;margin:3px 0}}
+.ou-cs{{font-size:11px;color:#5a6a85}}
+@media(max-width:560px){{.dims{{grid-template-columns:repeat(2,1fr)}}.cmp-grid{{grid-template-columns:1fr}}.rec-grid{{grid-template-columns:repeat(2,1fr)}}.ou-grid{{grid-template-columns:1fr}}}}
 </style></head><body><div class="wrap">
   <div class="hdr"><h1>NBA 预测简报</h1><div class="sub">{bj} · 模型 v1.0 + 训练闭环 + σ动态化 + 多源融合</div></div>
   <div class="bar">
@@ -578,6 +683,7 @@ body{{background:#0a0e1a;font-family:'Microsoft YaHei','PingFang SC',sans-serif;
   {best_html}
   {build_gate_section(date_et)}
   {build_final_roster_section()}
+  {build_ou_section(date_et)}
   {build_compare_section(date_et)}
   {''.join(cards)}
   {build_record_section()}
