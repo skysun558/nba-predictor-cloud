@@ -474,8 +474,23 @@ def build_ou_section(date_et, analyzed=None):
 
     if not rows:
         return ""
+    # 历史命中率标注
+    led = _jload("nba_predictions_log.json", [])
+    ou_hist = []
+    for r in led:
+        mt = r.get("total")
+        mlt = r.get("mkt_total")
+        hs, as_ = r.get("home_score"), r.get("away_score")
+        if mt is None or mlt is None or hs is None or as_ is None:
+            continue
+        ou_hist.append({"hit": (mt > mlt) == ((hs + as_) > mlt)})
+    hist_n = len(ou_hist)
+    hist_hit = sum(1 for g in ou_hist if g["hit"])
+    hist_rate = f"{hist_hit}/{hist_n} ({hist_hit/hist_n*100:.0f}%)" if hist_n >= 5 else f"{hist_hit}/{hist_n} (样本不足)"
+    sample_warn = " ⚠ 样本<5场，命中率仅供参考" if hist_n < 5 else ""
     return f"""
   <div class="sec-hdr"><h2>大小分推荐 · 逐场规划</h2><div class="sec-sub">模型总分 vs 市场线 · 竞彩赔率 · 推荐方向 · 大分 {n_over} 场 / 小分 {n_under} 场 / 胶着 {n_toss} 场</div></div>
+  <div class="rec-line">历史大小分命中：{hist_rate}{sample_warn}（阈值 ±4 分）</div>
   {''.join(rows)}
   <div class="cmp-note">判定：模型总分高于市场线 ≥4 分→买大分；≤-4 分→买小分；±4 分内→胶着观望。竞彩赔率偏贵（>1.05x）说明竞彩水位高，去 DK 更划算；偏便宜（<0.95x）有正期望。大分命中台账见下方"对账战绩"板块。</div>"""
 
