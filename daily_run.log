@@ -1,9 +1,9 @@
-[aliyun] 数据: 2 场竞彩明细（前3: 老鹰 vs 凯尔特人, 灰熊 vs 马刺）
+[aliyun] 数据: 1 场竞彩明细（前3: 灰熊 vs 马刺）
 [compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
 [pick] already logged for this date, skip pick
 [gate] rc=0   预测仅供研究参考，不构成投注建议。
 [minutes] 真实分钟采集完成
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261208.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261208_card.html
-[report] 2 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261208.md
+[report] 1 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261208.md
 [jc-track] 竞彩快照+追踪表已更新
