@@ -43,6 +43,7 @@ def build_from_ledger(date_et):
             "margin": r.get("margin", 0) or 0,
             "pred_total": r.get("total") or 230,
             "total": r.get("total") or 230,
+            "mkt_total": r.get("mkt_total"),
             "stars": r.get("stars", ""),
             "conf_score": 0.5,
             "div": r.get("div"), "sig": r.get("sig", ""),
