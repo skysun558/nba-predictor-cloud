@@ -29,8 +29,8 @@
       0.335443561734525
     ],
     [
-      0.42442857142857143,
-      0.40739348370927314
+      0.424375,
+      0.40032327586206895
     ],
     [
       0.47533333333333333,
@@ -77,23 +77,23 @@
       1.0
     ]
   ],
-  "n": 120,
+  "n": 121,
   "method": "isotonic_binned_shrunk",
-  "asof": "2026-12-09 01:25",
+  "asof": "2026-12-09 03:56",
   "prior_strength": 50.0,
   "bins": 20,
   "min_n": 80,
   "note": "single-layer monotonic calibration",
   "source": "nba_calibrate: raw p_home",
   "metrics": {
-    "n": 120,
-    "ece_before": 0.05172499999999999,
-    "ece_after": 0.07529423560256156,
-    "brier_before": 0.20245059166666665,
-    "brier_after": 0.19647889657359088,
-    "logloss_before": 0.5889046087943903,
-    "logloss_after": 0.5742388300537852
+    "n": 121,
+    "ece_before": 0.05187603305785123,
+    "ece_after": 0.07754833253946328,
+    "brier_before": 0.20226319834710743,
+    "brier_after": 0.19603115421102993,
+    "logloss_before": 0.5885966997819263,
+    "logloss_after": 0.5734058030411747
   },
   "version": 2,
-  "hash": "be4e9a5afc7e877b"
+  "hash": "c2cf847424dc025c"
 }

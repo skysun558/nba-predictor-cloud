@@ -1,7 +1,7 @@
-[aliyun] 数据: 1 场竞彩明细（前3: 灰熊 vs 马刺）
+[aliyun] 数据: 6 场竞彩明细（前3: 凯恩斯毒蛇 vs 阿德莱德36人, 安道尔BC vs 萨拉戈萨, 费内巴切 vs 埃菲斯）
 [compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
 [pick] already logged for this date, skip pick
-[gate] rc=0   预测仅供研究参考，不构成投注建议。
+[gate] rc=1 [门禁] 场次与台账不匹配（队名/日期问题），无法裁决。
 [minutes] 真实分钟采集完成
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261208.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261208_card.html
