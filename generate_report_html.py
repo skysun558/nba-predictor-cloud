@@ -367,10 +367,10 @@ def build_final_roster_section():
 
 
 def build_ou_section(date_et, analyzed=None):
-    """大小分歧辅助视角：模型 vs 市场分歧度 + 去哪买（竞彩贵贱）。
+    """大小分歧辅助视角：模型 vs 市场分歧度 + 竞彩反向跟（贵→反，便宜→跟）。
 
     定位：2775 场证明市场高效定价大小分，模型不预测方向，
-    而是看模型与市场分歧大不大（分歧大=值得门禁重点审查）+ 竞彩赔率贵贱（去哪买）。
+    而是看模型与市场分歧大不大（分歧大=值得门禁重点审查）+ 竞彩赔率反向跟（大分偏贵→跟小分，便宜→跟大分）。
     """
     cmp = _jload("nba_odds_compare.json", {})
     games = cmp.get("games") or []
@@ -430,23 +430,31 @@ def build_ou_section(date_et, analyzed=None):
             cols.append(f"市场线 {mkt_t:.1f}")
         src_str = " / ".join(cols) if cols else "无数据"
 
-        # 竞彩赔率 + 去哪买
+        # 竞彩赔率 + 反向跟（竞彩大分偏贵→反向跟小分）
         odds_s = ""
         buy_where = "—"
         if dxf_over is not None and dxf_under is not None:
             odds_s = f"竞彩 大 {dxf_over:.2f} / 小 {dxf_under:.2f}"
-            # 竞彩大分赔率 vs 公允 2.0
-            if dxf_over >= 1.90:
-                buy_where = "竞彩偏贵→去DK"
-            elif dxf_over <= 1.80:
-                buy_where = "竞彩便宜→可跟"
+            # 公允赔率≈2.0（市场线附近五五开）
+            # 大分便宜(<1.95)→跟大分；大分偏贵(>2.05)→反向跟小分
+            if dxf_over < 1.95:
+                buy_where = "跟竞彩大分（便宜）"
+            elif dxf_over > 2.05:
+                buy_where = "反向跟竞彩小分（大分偏贵）"
             else:
-                buy_where = "竞彩平价"
+                buy_where = "竞彩平价·观望"
         elif dxf_over is not None:
             odds_s = f"竞彩 大 {dxf_over:.2f}"
-            buy_where = "去DK" if dxf_over >= 1.90 else "可跟"
+            if dxf_over < 1.95:
+                buy_where = "跟竞彩大分"
+            else:
+                buy_where = "反向跟竞彩小分"
         elif dxf_under is not None:
             odds_s = f"竞彩 小 {dxf_under:.2f}"
+            if dxf_under < 1.95:
+                buy_where = "跟竞彩小分"
+            else:
+                buy_where = "反向跟竞彩大分"
 
         delta_s = f"差 {ou_delta:+.1f}" if ou_delta is not None else ""
 
@@ -458,8 +466,8 @@ def build_ou_section(date_et, analyzed=None):
       </div>
       <div class="ou-grid">
         <div class="ou-cell"><div class="ou-cl">总分对比</div><div class="ou-cv">{src_str}</div><div class="ou-cs">{delta_s}</div></div>
-        <div class="ou-cell"><div class="ou-cl">竞彩赔率</div><div class="ou-cv">{odds_s or '—'}</div><div class="ou-cs">{'去DK' if buy_where.startswith('去') else '竞彩可跟' if '便宜' in buy_where or '可跟' in buy_where else buy_where}</div></div>
-        <div class="ou-cell"><div class="ou-cl">去哪买</div><div class="ou-cv" style="color:{div_color}">{buy_where}</div><div class="ou-cs">模型 vs 市场 {delta_s}</div></div>
+        <div class="ou-cell"><div class="ou-cl">竞彩赔率</div><div class="ou-cv">{odds_s or '—'}</div><div class="ou-cs">公允≈2.0</div></div>
+        <div class="ou-cell"><div class="ou-cl">反向跟</div><div class="ou-cv" style="color:{div_color}">{buy_where}</div><div class="ou-cs">模型 vs 市场 {delta_s}</div></div>
       </div>
     </div>""")
 
@@ -479,10 +487,10 @@ def build_ou_section(date_et, analyzed=None):
     hist_rate = f"{hist_hit}/{hist_n} ({hist_hit/hist_n*100:.0f}%)" if hist_n >= 5 else f"{hist_hit}/{hist_n} (样本不足)"
     sample_warn = " ⚠ 样本<5场" if hist_n < 5 else ""
     return f"""
-  <div class="sec-hdr"><h2>大小分分歧 · 辅助视角</h2><div class="sec-sub">模型 vs 市场分歧度 · 竞彩贵贱 · 去哪买 · 分歧大 {n_div} 场 / 分歧小 {n_low} 场</div></div>
-  <div class="rec-line">历史大小分命中：{hist_rate}{sample_warn}（2775场证明市场高效定价，模型不预测方向，看分歧+去哪买）</div>
+  <div class="sec-hdr"><h2>大小分分歧 · 辅助视角</h2><div class="sec-sub">模型 vs 市场分歧度 · 竞彩反向跟 · 分歧大 {n_div} 场 / 分歧小 {n_low} 场</div></div>
+  <div class="rec-line">历史大小分命中：{hist_rate}{sample_warn}（2775场证明市场高效定价，模型不预测方向，看分歧+反向跟）</div>
   {''.join(rows)}
-  <div class="cmp-note">定位：2775场证明市场高效定价大小分（50%概率→51.8%命中），模型不预测方向。分歧大（≥4分）=模型与市场分歧显著=值得门禁重点审查（可能伤停/背靠背被低估）；竞彩偏贵（≥1.90）→去DK更划算；竞彩便宜（≤1.80）→可跟。主推荐方向交给门禁裁决。</div>"""
+  <div class="cmp-note">定位：2775场证明市场高效定价大小分（50%概率→51.8%命中），模型不预测方向。分歧大（≥4分）=模型与市场分歧显著=值得门禁重点审查（可能伤停/背靠背被低估）；竞彩大分便宜（<1.95）→跟大分；竞彩大分偏贵（>2.05）→反向跟小分。主推荐方向交给门禁裁决。</div>"""
 
 
 def generate(date_et, analyzed) -> str:
