@@ -2008,9 +2008,21 @@ def main():
     src_note = "jingcai"
     # 竞彩页用北京比赛日（美东+1），台账用美东日期
     jc_date = (date_et + timedelta(days=1)).strftime("%Y-%m-%d")
-    games = [g for g in games if g["date"] == jc_date] or \
-            [g for g in fetch_espn_odds(date_et)]
-    if games and games[0]["src"] == "espn":
+    jc_games = [g for g in games if g.get("date") == jc_date]
+    # 合并而非"或"：500网有的用500网，没有的用ESPN补（修复：只显示1场的问题）
+    espn_games = fetch_espn_odds(date_et)
+    # 去重合并：用英文队名做键（500网中文→CN2EN转英文）
+    jc_keys = set()
+    for g in jc_games:
+        ae = CN2EN.get(g.get("away_cn",""), g.get("away_en",""))
+        he = CN2EN.get(g.get("home_cn",""), g.get("home_en",""))
+        jc_keys.add((ae, he))
+    for g in espn_games:
+        key = (g.get("away_en",""), g.get("home_en",""))
+        if key not in jc_keys:
+            jc_games.append(g)
+    games = jc_games
+    if games and games[0].get("src") == "espn":
         src_note = "espn"
 
     rows = load_csv_rows()
