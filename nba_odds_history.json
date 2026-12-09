@@ -1342,5 +1342,17 @@
     "total": 216.5,
     "ml_home": "+312",
     "ml_away": "-395"
+  },
+  {
+    "ts": "2026-12-09T00:54:54",
+    "game_date": "2026-12-08",
+    "away": "San Antonio Spurs",
+    "home": "Memphis Grizzlies",
+    "provider": "DraftKings",
+    "spread": 9.5,
+    "open_spread": 7.5,
+    "total": 217.5,
+    "ml_home": "+312",
+    "ml_away": "-395"
   }
 ]
