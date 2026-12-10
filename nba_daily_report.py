@@ -1955,16 +1955,25 @@ def main():
             print("[pick] already logged for this date, skip pick")
         else:
             # 场次来源：ESPN 记分板（免费无 key）
+            # 今天没赛程→自动往后找一天（用户要的是"明天/下一天"的比赛）
             sched = fetch_espn_odds(date_et)
+            predict_date = date_et
             if not sched:
-                print("[pick] no ESPN schedule for date; abort")
+                for delta in (1, 2, 3):
+                    sched = fetch_espn_odds(date_et + timedelta(days=delta))
+                    if sched:
+                        predict_date = date_et + timedelta(days=delta)
+                        print(f"[pick] today no games, found {delta}d ahead: {predict_date}")
+                        break
+            if not sched:
+                print("[pick] no ESPN schedule for date or next 3 days; abort")
                 return
             try:
-                fetch_espn_odds_full(date_et, archive=True)  # 下注时点快照 (CLV before 点, 2026-10-29 补)
+                fetch_espn_odds_full(predict_date, archive=True)
             except Exception:
                 pass
             args = ["--pick"] + [f'{g["away_en"]} @ {g["home_en"]}' for g in sched]
-            args += ["--date", date_et.strftime("%Y-%m-%d"), "--log"]
+            args += ["--date", predict_date.strftime("%Y-%m-%d"), "--log"]
             if a.injury:
                 args += ["--injury", a.injury]
             rc, out = run_predict(args)
@@ -1975,10 +1984,16 @@ def main():
     # ── 门禁前置 (2026-12-06 任务②: 简报①板块"门禁裁决"要有当日真实数据) ──
     # predict 入账后立即跑价值门禁, 结果写 nba_value_gate_log.json, 简报板块读取它;
     # 此前门禁从未部署上云(日志停在 11-11), 板块长期显示"无记录"
+    # 写 predict_date 供 yml HTML 步骤使用（今天没赛程时 predict_date=明天）
+    try:
+        with open(os.path.join(BASE, "predict_date.txt"), "w") as _f:
+            _f.write(predict_date.strftime("%Y-%m-%d"))
+    except Exception:
+        pass
     try:
         import subprocess as _sp
         _gate_args = [sys.executable, os.path.join(BASE, "nba_value_gate.py"),
-                      "--date", date_et.strftime("%Y-%m-%d")]
+                      "--date", predict_date.strftime("%Y-%m-%d")]
         _gp = _sp.run(_gate_args, cwd=BASE, capture_output=True, text=True,
                       encoding="utf-8", errors="replace", timeout=180)
         _gout = (_gp.stdout or "") + (_gp.stderr or "")
@@ -1995,13 +2010,13 @@ def main():
         print(f"[minutes] 采集失败(不阻塞): {_e}")
     try:
         from nba_final_roster import collect as _fr_collect
-        _fr_collect(date_et.strftime("%Y-%m-%d"))
+        _fr_collect(predict_date.strftime("%Y-%m-%d"))
     except Exception as _e:
         print(f"[final_roster] 采集失败(不阻塞): {_e}")
 
-    day = match_ledger(load_json(LEDGER, []), date_et)
+    day = match_ledger(load_json(LEDGER, []), predict_date)
     if not day:
-        print(f"[report] no ledger rows for {date_et}, nothing to report")
+        print(f"[report] no ledger rows for {predict_date}, nothing to report")
         return
 
     games = fetch_jingcai()
