@@ -128,7 +128,8 @@ jobs:
           PYTHONUTF8: '1'
         run: |
           ET_TODAY=$(TZ=America/New_York date +%Y-%m-%d)
-          python generate_html_from_report.py --date "$ET_TODAY" 2>&1 | tee html_run.log
+          PREDICT_DATE=$(cat predict_date.txt 2>/dev/null || echo "$ET_TODAY")
+          python generate_html_from_report.py --date "$PREDICT_DATE" 2>&1 | tee html_run.log
 
       - name: Send email (tech HTML as body)
         env:
