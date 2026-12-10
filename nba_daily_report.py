@@ -1949,24 +1949,25 @@ def main():
         print(f"[compare] 赔率比对失败(不阻塞): {_e}")
 
     ledger = load_json(LEDGER, [])
-    day = match_ledger(ledger, date_et)
+    # 永远预测明天（date_et + 1 天）——今天比赛已开打没法下注
+    predict_date = date_et + timedelta(days=1)
+    day = match_ledger(ledger, predict_date)
     if a.predict:
         if day:
-            print("[pick] already logged for this date, skip pick")
+            print(f"[pick] already logged for {predict_date}, skip pick")
         else:
             # 场次来源：ESPN 记分板（免费无 key）
-            # 今天没赛程→自动往后找一天（用户要的是"明天/下一天"的比赛）
-            sched = fetch_espn_odds(date_et)
-            predict_date = date_et
+            sched = fetch_espn_odds(predict_date)
             if not sched:
-                for delta in (1, 2, 3):
-                    sched = fetch_espn_odds(date_et + timedelta(days=delta))
+                # 明天没赛程→往后找（最多 3 天）
+                for delta in (2, 3, 4):
+                    sched = fetch_espn_odds(predict_date + timedelta(days=delta - 1))
                     if sched:
-                        predict_date = date_et + timedelta(days=delta)
-                        print(f"[pick] today no games, found {delta}d ahead: {predict_date}")
+                        predict_date = predict_date + timedelta(days=delta - 1)
+                        print(f"[pick] no games tomorrow, found {delta}d ahead: {predict_date}")
                         break
             if not sched:
-                print("[pick] no ESPN schedule for date or next 3 days; abort")
+                print(f"[pick] no ESPN schedule for {predict_date} or next 3 days; abort")
                 return
             try:
                 fetch_espn_odds_full(predict_date, archive=True)
