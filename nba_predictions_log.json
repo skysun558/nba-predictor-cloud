@@ -8156,5 +8156,58 @@
   "roster_home": -0.76,
   "roster_away": 0.0,
   "roster_desc": "阵容净变动修正: 主队 -0.8 / 客队 +0.0 (衰减后)"
+ },
+ {
+  "logged": "2026-12-10T05:05:08",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-11",
+  "away": "San Antonio Spurs",
+  "home": "Boston Celtics",
+  "margin": 1.2,
+  "p_home": 52.9,
+  "p_home_raw": 52.9,
+  "p_home_cal": 55.3,
+  "total": 224,
+  "home_score": 113,
+  "away_score": 112,
+  "confidence": "低",
+  "conf_sigma": 16.0,
+  "line_cmp": {
+   "market_spread": 2.5,
+   "model_margin": 1.2,
+   "delta": 3.7,
+   "provider": "DraftKings"
+  },
+  "sd_dynamic": 16.0,
+  "fused_prob": {
+   "fused": 0.4279,
+   "sources": {
+    "dk": 0.4279
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.17,
+  "roster_away": 0.0,
+  "roster_desc": "阵容净变动修正: 主队 +0.2 / 客队 +0.0 (衰减后)",
+  "pick": true,
+  "pick_score": 0.499,
+  "pick_reasons": [
+   "模型看高主队盘口(回测较弱)",
+   "小让分(方差小)"
+  ],
+  "pick_dir": "让分",
+  "pick_desc": "波士顿凯尔特人 +2.5 覆盖盘口",
+  "pick_conf": 0.6,
+  "pick_side": "home",
+  "mkt_spread": 2.5,
+  "mkt_total": 211.5
  }
 ]
