@@ -3,6 +3,8 @@
 [pick] already logged for 2026-12-10, skip pick
 [gate] rc=0   预测仅供研究参考，不构成投注建议。
 [minutes] 真实分钟采集完成
+[volume_bridge] GitHub API fetch data/pregame.json failed: HTTP Error 403: rate limit exceeded
+[volume_bridge] GitHub API fetch data/volume.json failed: HTTP Error 403: rate limit exceeded
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261210.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261210_card.html
 [report] 13 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261210.md
