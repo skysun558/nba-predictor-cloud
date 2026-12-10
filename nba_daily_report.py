@@ -1949,8 +1949,9 @@ def main():
         print(f"[compare] 赔率比对失败(不阻塞): {_e}")
 
     ledger = load_json(LEDGER, [])
-    # 永远预测明天（date_et + 1 天）——今天比赛已开打没法下注
-    predict_date = date_et + timedelta(days=1)
+    # 预测"明天北京时间"的比赛 = 今天美东（美东比北京慢13小时，今天美东=明天北京）
+    # 不加 +1 天：date_et 就是明天北京时间的比赛日
+    predict_date = date_et
     day = match_ledger(ledger, predict_date)
     if a.predict:
         if day:
