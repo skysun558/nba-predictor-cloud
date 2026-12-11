@@ -2272,5 +2272,17 @@
     "rejects": {
       "周四320": "⛔已开赛(竞彩停售)"
     }
+  },
+  {
+    "ts": "2026-12-11T03:45:49",
+    "game_date": "2026-12-10",
+    "value_day": false,
+    "signals": {},
+    "verdict": "空仓",
+    "win_legs": [],
+    "spread_legs": [],
+    "rejects": {
+      "-": "无价值信号(清淡)"
+    }
   }
 ]
