@@ -51,26 +51,26 @@
       "avg_err": 11.5
     },
     {
-      "ts": "2026-12-11 03:46",
+      "ts": "2026-12-11 06:05",
       "date": "2026-12-11",
-      "scored": 127,
-      "hit": 87,
-      "rate": 0.685,
+      "scored": 130,
+      "hit": 88,
+      "rate": 0.677,
       "pick_scored": 20,
       "pick_hit": 18,
-      "avg_err": 11.7
+      "avg_err": 11.8
     }
   ],
   "changes": [],
   "stats": {
-    "asof": "2026-12-11 03:46",
-    "scored": 127,
-    "hit": 87,
-    "rate": 0.685,
+    "asof": "2026-12-11 06:05",
+    "scored": 130,
+    "hit": 88,
+    "rate": 0.677,
     "pick_scored": 20,
     "pick_hit": 18,
     "pick_rate": 0.9,
-    "avg_err": 11.7,
+    "avg_err": 11.8,
     "hf_std": 13.9,
     "hf_n": 2775,
     "buckets": {
@@ -91,19 +91,19 @@
     "until": "2026-11-09(原定满百)",
     "unfrozen": "2026-11-10",
     "since": "2026-10-29",
-    "status": "已解封（用户指令，解封时已结算 127 场）",
+    "status": "已解封（用户指令，解封时已结算 130 场）",
     "scope": "σ/λ/HCA/状态层系数/信号系数/SD_TOTAL 校准通道开启",
     "note": "任何参数变更仍须用户确认后才动；满 100 场时 MILESTONES 自动三线判定"
   },
   "live_buckets": {
-    "50%-60%": "47/69",
+    "50%-60%": "48/72",
     "60%-70%": "11/21",
     "70%-80%": "13/19",
     "80%-90%": "14/16",
     "90%-100%": "2/2"
   },
   "fade_monitor": {
-    "asof": "2026-12-11 03:46",
+    "asof": "2026-12-11 06:05",
     "fade": {
       "n": 18,
       "hit": 10,
@@ -129,19 +129,19 @@
     }
   ],
   "bpi_buckets": {
-    "n": 27,
-    "agree": 20,
-    "disagree": 7
+    "n": 30,
+    "agree": 22,
+    "disagree": 8
   },
   "clv": {
-    "n": 4,
-    "spread_avg": null,
+    "n": 5,
+    "spread_avg": 1.0,
     "total_avg": null,
     "ml_avg": 0.0086
   },
   "clv_shadow": {
-    "spread_avg": 0.5,
-    "ml_avg": -0.0007,
-    "n": 30
+    "spread_avg": 0.6,
+    "ml_avg": 0.0019,
+    "n": 32
   }
 }

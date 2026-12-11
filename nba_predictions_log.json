@@ -8056,7 +8056,13 @@
   "lm_applied": false,
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 38.3
+  "bpi_home": 38.3,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -19,
+  "hit": true,
+  "err": 11.9
  },
  {
   "logged": "2026-12-10T04:50:39",
@@ -8100,7 +8106,13 @@
   "roster_desc": "",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 46.7
+  "bpi_home": 46.7,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": 25,
+  "hit": false,
+  "err": -26.1
  },
  {
   "logged": "2026-12-10T04:50:40",
@@ -8144,7 +8156,13 @@
   "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 -0.2 (衰减后)",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 56.4
+  "bpi_home": 56.4,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -1,
+  "hit": false,
+  "err": 13.6
  },
  {
   "logged": "2026-12-10T04:50:40",
@@ -8196,7 +8214,14 @@
   "mkt_total": 218.5,
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 16.3
+  "bpi_home": 16.3,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": 3,
+  "hit": false,
+  "err": -13.9,
+  "dir_hit": false
  },
  {
   "logged": "2026-12-10T04:50:41",
@@ -8242,7 +8267,13 @@
   "roster_desc": "阵容净变动修正: 主队 -0.8 / 客队 +0.0 (衰减后)",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 21.3
+  "bpi_home": 21.3,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -14,
+  "hit": true,
+  "err": 7.6
  },
  {
   "logged": "2026-12-10T05:05:08",
@@ -8295,6 +8326,9 @@
   "pick_conf": 0.6,
   "pick_side": "home",
   "mkt_spread": 2.5,
-  "mkt_total": 211.5
+  "mkt_total": 211.5,
+  "stars": "⭐",
+  "sig": "neutral",
+  "bpi_home": 57.3
  }
 ]
