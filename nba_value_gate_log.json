@@ -2320,5 +2320,17 @@
     "rejects": {
       "周五306": "无价值信号(清淡)"
     }
+  },
+  {
+    "ts": "2026-12-11T07:13:44",
+    "game_date": "2026-12-11",
+    "value_day": false,
+    "signals": {},
+    "verdict": "空仓",
+    "win_legs": [],
+    "spread_legs": [],
+    "rejects": {
+      "周五306": "无价值信号(清淡)"
+    }
   }
 ]
