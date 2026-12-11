@@ -3382,5 +3382,17 @@
     "total": 214.5,
     "ml_home": "+110",
     "ml_away": "-130"
+  },
+  {
+    "ts": "2026-12-11T13:45:52",
+    "game_date": "2026-12-11",
+    "away": "San Antonio Spurs",
+    "home": "Boston Celtics",
+    "provider": "Draft Kings",
+    "spread": 2.5,
+    "open_spread": 2.5,
+    "total": 213.5,
+    "ml_home": "+110",
+    "ml_away": "-130"
   }
 ]
