@@ -1,9 +1,9 @@
-[aliyun] 数据: 1 场竞彩明细（前3: 凯尔特人 vs 马刺）
+[aliyun] 数据: 0 场竞彩明细
 [compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
 [pick] already logged for 2026-12-11, skip pick
 [gate] rc=0   预测仅供研究参考，不构成投注建议。
 [minutes] 真实分钟采集完成
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261211.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261211_card.html
-[report] 1 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261211.md
+[report] 1 games, src=espn, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261211.md
 [jc-track] 竞彩快照+追踪表已更新
