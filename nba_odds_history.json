@@ -4282,5 +4282,101 @@
     "total": 228.5,
     "ml_home": "-117",
     "ml_away": "-101"
+  },
+  {
+    "ts": "2026-12-12T21:22:14",
+    "game_date": "2026-12-12",
+    "away": "Milwaukee Bucks",
+    "home": "Memphis Grizzlies",
+    "provider": "DraftKings",
+    "spread": -8.5,
+    "open_spread": -8.5,
+    "total": 227.5,
+    "ml_home": "-344",
+    "ml_away": "+276"
+  },
+  {
+    "ts": "2026-12-12T21:22:14",
+    "game_date": "2026-12-12",
+    "away": "Charlotte Hornets",
+    "home": "Washington Wizards",
+    "provider": "DraftKings",
+    "spread": 1.5,
+    "open_spread": -1.5,
+    "total": 215.5,
+    "ml_home": "-102",
+    "ml_away": "-116"
+  },
+  {
+    "ts": "2026-12-12T21:22:14",
+    "game_date": "2026-12-12",
+    "away": "Orlando Magic",
+    "home": "Philadelphia 76ers",
+    "provider": "DraftKings",
+    "spread": -2.5,
+    "open_spread": -3.5,
+    "total": 213.5,
+    "ml_home": "-135",
+    "ml_away": "+114"
+  },
+  {
+    "ts": "2026-12-12T21:22:14",
+    "game_date": "2026-12-12",
+    "away": "Golden State Warriors",
+    "home": "Cleveland Cavaliers",
+    "provider": "DraftKings",
+    "spread": -2.5,
+    "open_spread": -3.5,
+    "total": 233.5,
+    "ml_home": "-142",
+    "ml_away": "+120"
+  },
+  {
+    "ts": "2026-12-12T21:22:14",
+    "game_date": "2026-12-12",
+    "away": "New York Knicks",
+    "home": "Miami Heat",
+    "provider": "DraftKings",
+    "spread": -2.5,
+    "open_spread": -2.5,
+    "total": 221.5,
+    "ml_home": "-135",
+    "ml_away": "+114"
+  },
+  {
+    "ts": "2026-12-12T21:22:14",
+    "game_date": "2026-12-12",
+    "away": "Minnesota Timberwolves",
+    "home": "Phoenix Suns",
+    "provider": "DraftKings",
+    "spread": 1.5,
+    "open_spread": 2.5,
+    "total": 215.5,
+    "ml_home": "+105",
+    "ml_away": "-125"
+  },
+  {
+    "ts": "2026-12-12T21:22:14",
+    "game_date": "2026-12-12",
+    "away": "Denver Nuggets",
+    "home": "Utah Jazz",
+    "provider": "DraftKings",
+    "spread": 5.5,
+    "open_spread": 6.5,
+    "total": 236.5,
+    "ml_home": "+190",
+    "ml_away": "-229"
+  },
+  {
+    "ts": "2026-12-12T21:22:14",
+    "game_date": "2026-12-12",
+    "away": "Atlanta Hawks",
+    "home": "Portland Trail Blazers",
+    "provider": "DraftKings",
+    "spread": -1.5,
+    "open_spread": -1.5,
+    "total": 227.5,
+    "ml_home": "-121",
+    "ml_away": "+103"
   }
 ]
