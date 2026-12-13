@@ -4630,5 +4630,77 @@
     "total": 230.5,
     "ml_home": "+140",
     "ml_away": "-166"
+  },
+  {
+    "ts": "2026-12-13T07:00:49",
+    "game_date": "2026-12-13",
+    "away": "Boston Celtics",
+    "home": "Brooklyn Nets",
+    "provider": "Draft Kings",
+    "spread": 8.5,
+    "open_spread": 8.5,
+    "total": 212.5,
+    "ml_home": "+251",
+    "ml_away": "-310"
+  },
+  {
+    "ts": "2026-12-13T07:00:49",
+    "game_date": "2026-12-13",
+    "away": "Toronto Raptors",
+    "home": "Oklahoma City Thunder",
+    "provider": "Draft Kings",
+    "spread": -4.5,
+    "open_spread": -5.5,
+    "total": 223.5,
+    "ml_home": "-184",
+    "ml_away": "+154"
+  },
+  {
+    "ts": "2026-12-13T07:00:49",
+    "game_date": "2026-12-13",
+    "away": "Detroit Pistons",
+    "home": "Indiana Pacers",
+    "provider": "Draft Kings",
+    "spread": -1.5,
+    "open_spread": 1.5,
+    "total": 218.5,
+    "ml_home": "-114",
+    "ml_away": "-104"
+  },
+  {
+    "ts": "2026-12-13T07:00:49",
+    "game_date": "2026-12-13",
+    "away": "Houston Rockets",
+    "home": "Chicago Bulls",
+    "provider": "Draft Kings",
+    "spread": 10.5,
+    "open_spread": 11.5,
+    "total": 226.5,
+    "ml_home": "+348",
+    "ml_away": "-448"
+  },
+  {
+    "ts": "2026-12-13T07:00:49",
+    "game_date": "2026-12-13",
+    "away": "Los Angeles Clippers",
+    "home": "San Antonio Spurs",
+    "provider": "Draft Kings",
+    "spread": -6.5,
+    "open_spread": -7.5,
+    "total": 221.5,
+    "ml_home": "-237",
+    "ml_away": "+196"
+  },
+  {
+    "ts": "2026-12-13T07:00:49",
+    "game_date": "2026-12-13",
+    "away": "New Orleans Pelicans",
+    "home": "Sacramento Kings",
+    "provider": "Draft Kings",
+    "spread": 4.5,
+    "open_spread": 4.5,
+    "total": 231.5,
+    "ml_home": "+140",
+    "ml_away": "-166"
   }
 ]
