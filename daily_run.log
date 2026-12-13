@@ -1,9 +1,9 @@
-[aliyun] 数据: 15 场竞彩明细（前3: 东南墨尔本凤凰 vs 珀斯野猫, 约文图特 vs 奥布拉多伊罗, 毕尔巴鄂 vs 萨拉戈萨）
+[aliyun] 数据: 4 场竞彩明细（前3: 步行者 vs 活塞, 公牛 vs 火箭, 马刺 vs 快船）
 [compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
 [pick] already logged for 2026-12-13, skip pick
 [gate] rc=0   预测仅供研究参考，不构成投注建议。
 [minutes] 真实分钟采集完成
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261213.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261213_card.html
-[report] 6 games, src=espn, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261213.md
+[report] 6 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261213.md
 [jc-track] 竞彩快照+追踪表已更新
