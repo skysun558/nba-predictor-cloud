@@ -8745,7 +8745,13 @@
   "roster_desc": "阵容净变动修正: 主队 +0.7 / 客队 -0.2 (衰减后)",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 52.6
+  "bpi_home": 52.6,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -7,
+  "hit": false,
+  "err": 9.2
  },
  {
   "logged": "2026-12-13T05:19:31",
