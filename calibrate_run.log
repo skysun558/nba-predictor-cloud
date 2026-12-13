@@ -1,8 +1,8 @@
-[fusion] 权重调优(收缩): 竞彩29%→29% DK31%→32% 预测市场40%→39%
+[fusion] 权重调优(收缩): 竞彩29%→29% DK32%→32% 预测市场39%→39%
   jc: 19/26 = 73% (shrunk 0.500, n=26)
-  dk: 21/35 = 60% (shrunk 0.558, n=35)
+  dk: 22/36 = 61% (shrunk 0.566, n=36)
   poly: 72/98 = 73% (shrunk 0.687, n=98)
-[calibrate] n=142 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_calibration.json
-  σ_residual=15.298 (MAD 15.419)
-  calibration=isotonic_binned_shrunk (n=142)
-  ECE 0.06271830985915493 → 0.06696565901584035
+[calibrate] n=143 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_calibration.json
+  σ_residual=15.249 (MAD 15.271)
+  calibration=isotonic_binned_shrunk (n=143)
+  ECE 0.06388811188811189 → 0.06787290528832492
