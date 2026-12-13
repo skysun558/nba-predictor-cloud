@@ -4378,5 +4378,41 @@
     "total": 227.5,
     "ml_home": "-121",
     "ml_away": "+103"
+  },
+  {
+    "ts": "2026-12-13T01:53:14",
+    "game_date": "2026-12-12",
+    "away": "Minnesota Timberwolves",
+    "home": "Phoenix Suns",
+    "provider": "DraftKings",
+    "spread": 1.5,
+    "open_spread": 2.5,
+    "total": 214.5,
+    "ml_home": "-102",
+    "ml_away": "-116"
+  },
+  {
+    "ts": "2026-12-13T01:53:14",
+    "game_date": "2026-12-12",
+    "away": "Denver Nuggets",
+    "home": "Utah Jazz",
+    "provider": "DraftKings",
+    "spread": 5.5,
+    "open_spread": 6.5,
+    "total": 236.5,
+    "ml_home": "+180",
+    "ml_away": "-217"
+  },
+  {
+    "ts": "2026-12-13T01:53:14",
+    "game_date": "2026-12-12",
+    "away": "Atlanta Hawks",
+    "home": "Portland Trail Blazers",
+    "provider": "DraftKings",
+    "spread": -1.5,
+    "open_spread": -1.5,
+    "total": 227.5,
+    "ml_home": "-117",
+    "ml_away": "-101"
   }
 ]
