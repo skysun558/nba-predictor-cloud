@@ -1,7 +1,7 @@
-[aliyun] 数据: 3 场竞彩明细（前3: 太阳 vs 森林狼, 爵士 vs 掘金, 开拓者 vs 老鹰）
+[aliyun] 数据: 15 场竞彩明细（前3: 东南墨尔本凤凰 vs 珀斯野猫, 约文图特 vs 奥布拉多伊罗, 毕尔巴鄂 vs 萨拉戈萨）
 [compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
 [pick] already logged for 2026-12-12, skip pick
-[gate] rc=0   预测仅供研究参考，不构成投注建议。
+[gate] rc=1 [门禁] 场次与台账不匹配（队名/日期问题），无法裁决。
 [minutes] 真实分钟采集完成
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261212.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261212_card.html
