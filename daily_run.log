@@ -1,9 +1,9 @@
-[aliyun] 数据: 1 场竞彩明细（前3: 国王 vs 鹈鹕）
+[aliyun] 数据: 11 场竞彩明细（前3: 魔术 vs 76人, 黄蜂 vs 猛龙, 活塞 vs 篮网）
 [compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
 [pick] already logged for 2026-12-13, skip pick
 [gate] rc=0   预测仅供研究参考，不构成投注建议。
 [minutes] 真实分钟采集完成
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261213.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261213_card.html
-[report] 6 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261213.md
+[report] 6 games, src=espn, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261213.md
 [jc-track] 竞彩快照+追踪表已更新
