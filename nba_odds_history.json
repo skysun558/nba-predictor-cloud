@@ -5050,5 +5050,17 @@
     "total": 230.5,
     "ml_home": "+150",
     "ml_away": "-179"
+  },
+  {
+    "ts": "2026-12-14T01:38:47",
+    "game_date": "2026-12-13",
+    "away": "New Orleans Pelicans",
+    "home": "Sacramento Kings",
+    "provider": "Draft Kings",
+    "spread": 5.5,
+    "open_spread": 4.5,
+    "total": 230.5,
+    "ml_home": "+160",
+    "ml_away": "-191"
   }
 ]
