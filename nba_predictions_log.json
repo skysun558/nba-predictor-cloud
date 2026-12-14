@@ -9059,6 +9059,492 @@
   },
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 40.5
+  "bpi_home": 40.5,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -12,
+  "hit": true,
+  "err": 9.9
+ },
+ {
+  "logged": "2026-12-14T05:12:04",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "Toronto Raptors",
+  "home": "Charlotte Hornets",
+  "margin": -1.4,
+  "p_home": 46.6,
+  "p_home_raw": 46.6,
+  "p_home_cal": 44.5,
+  "total": 220,
+  "home_score": 110,
+  "away_score": 111,
+  "confidence": "低",
+  "conf_sigma": 16.0,
+  "line_cmp": {
+   "market_spread": 1.5,
+   "model_margin": -1.4,
+   "delta": 0.1,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 16.0,
+  "fused_prob": {
+   "fused": 0.4748,
+   "sources": {
+    "dk": 0.4748
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.08,
+  "roster_away": 0.29,
+  "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 +0.3 (衰减后)",
+  "stars": "⭐",
+  "sig": "neutral",
+  "bpi_home": 28.0
+ },
+ {
+  "logged": "2026-12-14T05:12:04",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "Brooklyn Nets",
+  "home": "Detroit Pistons",
+  "margin": 15.0,
+  "p_home": 91.3,
+  "p_home_raw": 91.3,
+  "p_home_cal": 91.3,
+  "total": 219,
+  "home_score": 117,
+  "away_score": 102,
+  "confidence": "高",
+  "conf_sigma": 11.0,
+  "line_cmp": {
+   "market_spread": -8.5,
+   "model_margin": 15.0,
+   "delta": 6.5,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 11.0,
+  "fused_prob": {
+   "fused": 0.7376,
+   "sources": {
+    "dk": 0.7376
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.19,
+  "roster_away": 0.28,
+  "roster_desc": "阵容净变动修正: 主队 +0.2 / 客队 +0.3 (衰减后)",
+  "stars": "⭐",
+  "sig": "fade_home",
+  "bpi_home": 77.4
+ },
+ {
+  "logged": "2026-12-14T05:12:04",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "Philadelphia 76ers",
+  "home": "Orlando Magic",
+  "margin": -0.2,
+  "p_home": 49.5,
+  "p_home_raw": 49.5,
+  "p_home_cal": 46.3,
+  "total": 225,
+  "home_score": 112,
+  "away_score": 112,
+  "confidence": "低",
+  "conf_sigma": 16.0,
+  "line_cmp": {
+   "market_spread": 2.5,
+   "model_margin": -0.2,
+   "delta": 2.3,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 16.0,
+  "fused_prob": {
+   "fused": 0.4486,
+   "sources": {
+    "dk": 0.4486
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.0,
+  "roster_away": 0.07,
+  "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 +0.1 (衰减后)",
+  "stars": "⭐",
+  "sig": "fade_home",
+  "bpi_home": 40.4
+ },
+ {
+  "logged": "2026-12-14T05:12:04",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "Washington Wizards",
+  "home": "Boston Celtics",
+  "margin": 12.5,
+  "p_home": 87.3,
+  "p_home_raw": 87.3,
+  "p_home_cal": 84.9,
+  "total": 227,
+  "home_score": 120,
+  "away_score": 107,
+  "confidence": "高",
+  "conf_sigma": 11.0,
+  "line_cmp": {
+   "market_spread": -11.5,
+   "model_margin": 12.5,
+   "delta": 1.0,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 11.0,
+  "fused_prob": {
+   "fused": 0.7865,
+   "sources": {
+    "dk": 0.7865
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.13,
+  "roster_away": 0.41,
+  "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 +0.4 (衰减后)",
+  "pick": true,
+  "pick_score": 0.833,
+  "pick_reasons": [
+   "与市场方向一致",
+   "大让分(冷门风险~30%)"
+  ],
+  "pick_dir": "胜负",
+  "pick_desc": "波士顿凯尔特人 独赢",
+  "pick_conf": 0.8,
+  "mkt_spread": -11.5,
+  "mkt_total": 212.5,
+  "stars": "⭐⭐⭐",
+  "sig": "neutral",
+  "bpi_home": 85.6
+ },
+ {
+  "logged": "2026-12-14T05:12:04",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "Miami Heat",
+  "home": "Chicago Bulls",
+  "margin": -7.3,
+  "p_home": 28.8,
+  "p_home_raw": 28.8,
+  "p_home_cal": 29.6,
+  "total": 244,
+  "home_score": 118,
+  "away_score": 126,
+  "confidence": "中",
+  "conf_sigma": 13.0,
+  "line_cmp": {
+   "market_spread": 7.5,
+   "model_margin": -7.3,
+   "delta": 0.2,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 13.0,
+  "fused_prob": {
+   "fused": 0.2808,
+   "sources": {
+    "dk": 0.2808
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "lm_adj": 0.5,
+  "lm_applied": false,
+  "roster_home": 0.0,
+  "roster_away": 0.26,
+  "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 +0.3 (衰减后)",
+  "stars": "⭐",
+  "sig": "neutral",
+  "bpi_home": 31.1
+ },
+ {
+  "logged": "2026-12-14T05:12:05",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "Milwaukee Bucks",
+  "home": "Dallas Mavericks",
+  "margin": 6.3,
+  "p_home": 68.6,
+  "p_home_raw": 68.6,
+  "p_home_cal": 66.5,
+  "total": 232,
+  "home_score": 119,
+  "away_score": 113,
+  "confidence": "中",
+  "conf_sigma": 13.0,
+  "line_cmp": {
+   "market_spread": -7.5,
+   "model_margin": 6.3,
+   "delta": -1.2,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 13.0,
+  "fused_prob": {
+   "fused": 0.7098,
+   "sources": {
+    "dk": 0.7098
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "lm_adj": 0.5,
+  "lm_applied": false,
+  "roster_home": -0.25,
+  "roster_away": -0.26,
+  "roster_desc": "",
+  "stars": "⭐",
+  "sig": "neutral",
+  "bpi_home": 80.8
+ },
+ {
+  "logged": "2026-12-14T05:12:05",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "Golden State Warriors",
+  "home": "Memphis Grizzlies",
+  "margin": -2.3,
+  "p_home": 44.2,
+  "p_home_raw": 44.2,
+  "p_home_cal": 44.5,
+  "total": 232,
+  "home_score": 115,
+  "away_score": 117,
+  "confidence": "低",
+  "conf_sigma": 16.0,
+  "line_cmp": {
+   "market_spread": 1.5,
+   "model_margin": -2.3,
+   "delta": -0.8,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 16.0,
+  "fused_prob": {
+   "fused": 0.478,
+   "sources": {
+    "dk": 0.478
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.16,
+  "roster_away": 0.04,
+  "roster_desc": "阵容净变动修正: 主队 +0.2 / 客队 +0.0 (衰减后)",
+  "stars": "⭐",
+  "sig": "neutral",
+  "bpi_home": 57.4
+ },
+ {
+  "logged": "2026-12-14T05:12:05",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "New York Knicks",
+  "home": "Houston Rockets",
+  "margin": 0.3,
+  "p_home": 50.8,
+  "p_home_raw": 50.8,
+  "p_home_cal": 54.0,
+  "total": 220,
+  "home_score": 110,
+  "away_score": 110,
+  "confidence": "低",
+  "conf_sigma": 16.0,
+  "line_cmp": {
+   "market_spread": -4.5,
+   "model_margin": 0.3,
+   "delta": -4.2,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 16.0,
+  "fused_prob": {
+   "fused": 0.595,
+   "sources": {
+    "dk": 0.595
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.0,
+  "roster_away": -0.13,
+  "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 -0.1 (衰减后)",
+  "stars": "⭐⭐⭐",
+  "sig": "fade",
+  "bpi_home": 60.0
+ },
+ {
+  "logged": "2026-12-14T05:12:05",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "Atlanta Hawks",
+  "home": "Phoenix Suns",
+  "margin": 0.1,
+  "p_home": 50.2,
+  "p_home_raw": 50.2,
+  "p_home_cal": 53.5,
+  "total": 231,
+  "home_score": 116,
+  "away_score": 116,
+  "confidence": "低",
+  "conf_sigma": 16.0,
+  "line_cmp": {
+   "market_spread": -2.5,
+   "model_margin": 0.1,
+   "delta": -2.4,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 16.0,
+  "fused_prob": {
+   "fused": 0.5495,
+   "sources": {
+    "dk": 0.5495
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.0,
+  "roster_away": -0.22,
+  "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 -0.2 (衰减后)",
+  "stars": "⭐",
+  "sig": "neutral",
+  "bpi_home": 44.8
+ },
+ {
+  "logged": "2026-12-14T05:12:07",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "Minnesota Timberwolves",
+  "home": "Utah Jazz",
+  "margin": -9.7,
+  "p_home": 22.7,
+  "p_home_raw": 22.7,
+  "p_home_cal": 24.7,
+  "total": 232,
+  "home_score": 111,
+  "away_score": 121,
+  "confidence": "中",
+  "conf_sigma": 13.0,
+  "line_cmp": null,
+  "sd_dynamic": 13.0,
+  "fused_prob": null,
+  "roster_home": -0.13,
+  "roster_away": 0.0,
+  "roster_desc": "阵容净变动修正: 主队 -0.1 / 客队 +0.0 (衰减后)",
+  "stars": "⭐⭐⭐",
+  "sig": "fade",
+  "bpi_home": 35.7
+ },
+ {
+  "logged": "2026-12-14T05:12:07",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-14",
+  "away": "New Orleans Pelicans",
+  "home": "Los Angeles Lakers",
+  "margin": 12.2,
+  "p_home": 86.7,
+  "p_home_raw": 86.7,
+  "p_home_cal": 84.9,
+  "total": 234,
+  "home_score": 123,
+  "away_score": 111,
+  "confidence": "高",
+  "conf_sigma": 11.0,
+  "line_cmp": {
+   "market_spread": -6.5,
+   "model_margin": 12.2,
+   "delta": 5.7,
+   "provider": "Draft Kings"
+  },
+  "sd_dynamic": 11.0,
+  "fused_prob": {
+   "fused": 0.6882,
+   "sources": {
+    "dk": 0.6882
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.08,
+  "roster_away": 0.0,
+  "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 +0.0 (衰减后)",
+  "stars": "⭐",
+  "sig": "fade_home",
+  "bpi_home": 72.7
  }
 ]
