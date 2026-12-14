@@ -9109,7 +9109,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 +0.3 (衰减后)",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 28.3
+    "bpi_home": 27.7
   },
   {
     "logged": "2026-12-14T05:12:04",
@@ -9153,7 +9153,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.2 / 客队 +0.3 (衰减后)",
     "stars": "⭐",
     "sig": "fade_home",
-    "bpi_home": 77.1
+    "bpi_home": 77.4
   },
   {
     "logged": "2026-12-14T05:12:04",
@@ -9196,8 +9196,8 @@
     "roster_away": 0.07,
     "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 +0.1 (衰减后)",
     "stars": "⭐",
-    "sig": "neutral",
-    "bpi_home": 40.5
+    "sig": "fade_home",
+    "bpi_home": 39.9
   },
   {
     "logged": "2026-12-14T05:12:04",
@@ -9251,8 +9251,8 @@
     "mkt_spread": -11.5,
     "mkt_total": 212.5,
     "stars": "⭐",
-    "sig": "neutral",
-    "bpi_home": 85.8
+    "sig": "fade_home",
+    "bpi_home": 85.3
   },
   {
     "logged": "2026-12-14T05:12:04",
@@ -9298,7 +9298,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 +0.3 (衰减后)",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 31.0
+    "bpi_home": 30.6
   },
   {
     "logged": "2026-12-14T05:12:05",
@@ -9344,7 +9344,7 @@
     "roster_desc": "",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 80.8
+    "bpi_home": 80.2
   },
   {
     "logged": "2026-12-14T05:12:05",
@@ -9388,7 +9388,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.2 / 客队 +0.0 (衰减后)",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 58.1
+    "bpi_home": 57.6
   },
   {
     "logged": "2026-12-14T05:12:05",
@@ -9432,7 +9432,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 -0.1 (衰减后)",
     "stars": "⭐⭐⭐",
     "sig": "fade",
-    "bpi_home": 64.7
+    "bpi_home": 64.4
   },
   {
     "logged": "2026-12-14T05:12:05",
@@ -9501,7 +9501,7 @@
     "roster_desc": "阵容净变动修正: 主队 -0.1 / 客队 +0.0 (衰减后)",
     "stars": "⭐⭐⭐",
     "sig": "fade",
-    "bpi_home": 34.6
+    "bpi_home": 35.2
   },
   {
     "logged": "2026-12-14T05:12:07",
@@ -9545,6 +9545,6 @@
     "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 +0.0 (衰减后)",
     "stars": "⭐",
     "sig": "fade_home",
-    "bpi_home": 71.8
+    "bpi_home": 71.7
   }
 ]
