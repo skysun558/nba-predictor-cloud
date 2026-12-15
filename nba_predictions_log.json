@@ -9475,7 +9475,13 @@
   "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 -0.1 (衰减后)",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 61.4
+  "bpi_home": 61.4,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -6,
+  "hit": false,
+  "err": 6.3
  },
  {
   "logged": "2026-12-14T05:12:05",
@@ -9519,7 +9525,13 @@
   "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 -0.2 (衰减后)",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 44.8
+  "bpi_home": 44.8,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": 18,
+  "hit": true,
+  "err": -17.9
  },
  {
   "logged": "2026-12-14T05:12:07",
@@ -9544,7 +9556,13 @@
   "roster_desc": "阵容净变动修正: 主队 -0.1 / 客队 +0.0 (衰减后)",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 35.2
+  "bpi_home": 35.2,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": -4,
+  "hit": true,
+  "err": -5.7
  },
  {
   "logged": "2026-12-14T05:12:07",
@@ -9588,6 +9606,111 @@
   "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 +0.0 (衰减后)",
   "stars": "⭐",
   "sig": "neutral",
-  "bpi_home": 71.7
+  "bpi_home": 71.7,
+  "scored": true,
+  "source": "espn",
+  "game_id": null,
+  "actual_margin": 8,
+  "hit": true,
+  "err": 4.2
+ },
+ {
+  "logged": "2026-12-15T07:00:42",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-15",
+  "away": "San Antonio Spurs",
+  "home": "Cleveland Cavaliers",
+  "margin": -1.1,
+  "p_home": 47.2,
+  "p_home_raw": 47.2,
+  "p_home_cal": 44.5,
+  "total": 233,
+  "home_score": 116,
+  "away_score": 117,
+  "confidence": "低",
+  "conf_sigma": 16.0,
+  "line_cmp": {
+   "market_spread": 4.5,
+   "model_margin": -1.1,
+   "delta": 3.4,
+   "provider": "DraftKings"
+  },
+  "sd_dynamic": 16.0,
+  "fused_prob": {
+   "fused": 0.3665,
+   "sources": {
+    "dk": 0.3665
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": -0.33,
+  "roster_away": 0.0,
+  "roster_desc": "阵容净变动修正: 主队 -0.3 / 客队 +0.0 (衰减后)",
+  "stars": "⭐",
+  "sig": "fade_home",
+  "bpi_home": 33.7
+ },
+ {
+  "logged": "2026-12-15T07:00:42",
+  "model_version": "v1.0-20261110",
+  "game_date": "2026-12-15",
+  "away": "Denver Nuggets",
+  "home": "Portland Trail Blazers",
+  "margin": -0.0,
+  "p_home": 49.9,
+  "p_home_raw": 49.9,
+  "p_home_cal": 45.9,
+  "total": 235,
+  "home_score": 117,
+  "away_score": 117,
+  "confidence": "低",
+  "conf_sigma": 16.0,
+  "line_cmp": {
+   "market_spread": 1.5,
+   "model_margin": -0.0,
+   "delta": 1.5,
+   "provider": "DraftKings"
+  },
+  "sd_dynamic": 16.0,
+  "fused_prob": {
+   "fused": 0.4748,
+   "sources": {
+    "dk": 0.4748
+   },
+   "weights": {
+    "dk": 1.0
+   },
+   "src_status": {
+    "jc": "无数据",
+    "dk": "可用",
+    "poly": "断价(成交量辅助)"
+   },
+   "poly_volume": null
+  },
+  "roster_home": 0.66,
+  "roster_away": 0.0,
+  "roster_desc": "阵容净变动修正: 主队 +0.7 / 客队 +0.0 (衰减后)",
+  "pick": true,
+  "pick_score": 0.561,
+  "pick_reasons": [
+   "与市场方向一致",
+   "小让分(方差小)"
+  ],
+  "pick_dir": "胜负",
+  "pick_desc": "丹佛掘金 独赢",
+  "pick_conf": 0.58,
+  "mkt_spread": 1.5,
+  "mkt_total": 231.5,
+  "stars": "⭐",
+  "sig": "neutral",
+  "bpi_home": 58.3
  }
 ]
