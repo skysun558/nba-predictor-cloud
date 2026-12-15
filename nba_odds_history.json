@@ -6166,5 +6166,29 @@
     "total": 231.5,
     "ml_home": "+102",
     "ml_away": "-121"
+  },
+  {
+    "ts": "2026-12-15T10:17:32",
+    "game_date": "2026-12-15",
+    "away": "San Antonio Spurs",
+    "home": "Cleveland Cavaliers",
+    "provider": "Draft Kings",
+    "spread": 4.5,
+    "open_spread": 4.5,
+    "total": 225.5,
+    "ml_home": "+162",
+    "ml_away": "-194"
+  },
+  {
+    "ts": "2026-12-15T10:17:32",
+    "game_date": "2026-12-15",
+    "away": "Denver Nuggets",
+    "home": "Portland Trail Blazers",
+    "provider": "Draft Kings",
+    "spread": 1.5,
+    "open_spread": 1.5,
+    "total": 232.5,
+    "ml_home": "+102",
+    "ml_away": "-121"
   }
 ]
