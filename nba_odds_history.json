@@ -6346,5 +6346,17 @@
     "total": 235.5,
     "ml_home": "+120",
     "ml_away": "-142"
+  },
+  {
+    "ts": "2026-12-16T03:45:56",
+    "game_date": "2026-12-15",
+    "away": "Denver Nuggets",
+    "home": "Portland Trail Blazers",
+    "provider": "DraftKings",
+    "spread": 1.5,
+    "open_spread": 1.5,
+    "total": 234.5,
+    "ml_home": "+106",
+    "ml_away": "-125"
   }
 ]
