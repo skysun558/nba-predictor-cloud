@@ -9766,8 +9766,8 @@
     "roster_home": 0.13,
     "roster_away": 0.41,
     "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 +0.4 (衰减后)",
-    "stars": "⭐",
-    "sig": "fade_home",
+    "stars": "⭐⭐⭐",
+    "sig": "neutral",
     "bpi_home": 87.6
   },
   {
