@@ -99,11 +99,21 @@
       "pick_scored": 25,
       "pick_hit": 22,
       "avg_err": 11.9
+    },
+    {
+      "ts": "2026-12-16 01:46",
+      "date": "2026-12-16",
+      "scored": 161,
+      "hit": 105,
+      "rate": 0.652,
+      "pick_scored": 25,
+      "pick_hit": 22,
+      "avg_err": 11.9
     }
   ],
   "changes": [],
   "stats": {
-    "asof": "2026-12-15 14:00",
+    "asof": "2026-12-16 01:46",
     "scored": 161,
     "hit": 105,
     "rate": 0.652,
@@ -143,7 +153,7 @@
     "90%-100%": "2/3"
   },
   "fade_monitor": {
-    "asof": "2026-12-15 14:00",
+    "asof": "2026-12-16 01:46",
     "fade": {
       "n": 18,
       "hit": 10,
@@ -177,11 +187,11 @@
     "n": 9,
     "spread_avg": 0.0,
     "total_avg": null,
-    "ml_avg": -0.0059
+    "ml_avg": 0.0017
   },
   "clv_shadow": {
-    "spread_avg": -0.111,
-    "ml_avg": -0.0039,
+    "spread_avg": -0.222,
+    "ml_avg": -0.0027,
     "n": 62
   }
 }
