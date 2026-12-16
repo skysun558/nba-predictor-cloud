@@ -1,9 +1,9 @@
 [aliyun] 数据: 18 场竞彩明细（前3: 珀斯野猫 vs 墨尔本联, 贝西克塔 vs 米兰, 不伦瑞克雄狮 vs 阿尔巴）
 [compare] 赔率比对: 0 场 (便宜 0 / 贵 0)
-[pick] rc=0 games=13
+[pick] already logged for 2026-12-16, skip pick
 [gate] rc=0   预测仅供研究参考，不构成投注建议。
 [minutes] 真实分钟采集完成
 [report] 网页版简报已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261216.html
 [report] 视觉卡片已生成 → /home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261216_card.html
-[report] 13 games, src=espn, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261216.md
+[report] 13 games, src=jingcai, saved=/home/runner/work/nba-predictor-cloud/nba-predictor-cloud/nba_report_20261216.md
 [jc-track] 竞彩快照+追踪表已更新

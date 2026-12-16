@@ -9761,7 +9761,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 +0.4 (衰减后)",
     "stars": "⭐",
     "sig": "fade_home",
-    "bpi_home": 87.6
+    "bpi_home": 87.9
   },
   {
     "logged": "2026-12-16T06:05:34",
@@ -9807,7 +9807,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 -0.8 (衰减后)",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 53.9
+    "bpi_home": 54.4
   },
   {
     "logged": "2026-12-16T06:05:35",
@@ -9850,8 +9850,8 @@
     "roster_away": 0.0,
     "roster_desc": "阵容净变动修正: 主队 +0.2 / 客队 +0.0 (衰减后)",
     "stars": "⭐",
-    "sig": "neutral",
-    "bpi_home": 64.6
+    "sig": "fade_home",
+    "bpi_home": 65.0
   },
   {
     "logged": "2026-12-16T06:05:35",
@@ -9895,7 +9895,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.2 / 客队 +0.0 (衰减后)",
     "stars": "⭐⭐⭐",
     "sig": "fade",
-    "bpi_home": 55.5
+    "bpi_home": 55.8
   },
   {
     "logged": "2026-12-16T06:05:35",
@@ -9925,7 +9925,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 -0.2 (衰减后)",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 51.6
+    "bpi_home": 51.8
   },
   {
     "logged": "2026-12-16T06:05:36",
@@ -9969,7 +9969,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.3 / 客队 -0.2 (衰减后)",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 37.8
+    "bpi_home": 37.9
   },
   {
     "logged": "2026-12-16T06:05:36",
@@ -10058,8 +10058,8 @@
     "roster_away": -0.13,
     "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 -0.1 (衰减后)",
     "stars": "⭐",
-    "sig": "neutral",
-    "bpi_home": 50.4
+    "sig": "fade_home",
+    "bpi_home": 50.6
   },
   {
     "logged": "2026-12-16T06:05:37",
@@ -10105,7 +10105,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.1 / 客队 +0.3 (衰减后)",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 51.2
+    "bpi_home": 50.9
   },
   {
     "logged": "2026-12-16T06:05:37",
@@ -10149,7 +10149,7 @@
     "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 -0.1 (衰减后)",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 25.1
+    "bpi_home": 24.8
   },
   {
     "logged": "2026-12-16T06:05:37",
@@ -10247,7 +10247,7 @@
     "mkt_total": 229.5,
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 89.5
+    "bpi_home": 89.4
   },
   {
     "logged": "2026-12-16T06:05:38",
@@ -10291,6 +10291,6 @@
     "roster_desc": "阵容净变动修正: 主队 +0.0 / 客队 +0.1 (衰减后)",
     "stars": "⭐",
     "sig": "neutral",
-    "bpi_home": 70.8
+    "bpi_home": 70.6
   }
 ]
