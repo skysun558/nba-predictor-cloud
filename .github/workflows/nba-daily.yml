@@ -5,16 +5,17 @@ concurrency:
   cancel-in-progress: true      # 2026-12-08: catch-up 兜底不卡旧任务
 
 on:
-  schedule:
-    # 北京时间 14:00 = 06:00 UTC
-    - cron: '0 6 * * *'
-    # 北京时间 18:00 = 10:00 UTC
-    - cron: '0 10 * * *'
-    # 北京时间 20:30 = 12:30 UTC
-    - cron: '30 12 * * *'
-    # 北京时间 21:30 = 13:30 UTC (跑完发邮件)
-    - cron: '30 13 * * *'
-    - cron: '30 14 * * *'      # 22:30 北京 catch-up 兜底重发
+  # 2026-12-17 用户指令：暂停云端定时任务（含发邮件链路），仅保留手动 workflow_dispatch；恢复时取消注释即可
+  # schedule:
+  #   # 北京时间 14:00 = 06:00 UTC
+  #   - cron: '0 6 * * *'
+  #   # 北京时间 18:00 = 10:00 UTC
+  #   - cron: '0 10 * * *'
+  #   # 北京时间 20:30 = 12:30 UTC
+  #   - cron: '30 12 * * *'
+  #   # 北京时间 21:30 = 13:30 UTC (跑完发邮件)
+  #   - cron: '30 13 * * *'
+  #   - cron: '30 14 * * *'      # 22:30 北京 catch-up 兜底重发
   workflow_dispatch:  # 支持手动触发
 
 permissions:
