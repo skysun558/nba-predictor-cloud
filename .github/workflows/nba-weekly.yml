@@ -1,9 +1,10 @@
 name: NBA Weekly Backtest
 
 on:
-  schedule:
-    # Monday 00:00 UTC = Monday 08:00 北京时间
-    - cron: '0 0 * * 1'
+  # 2026-12-17 用户指令：暂停云端定时任务（含发邮件链路），仅保留手动 workflow_dispatch；恢复时取消注释即可
+  # schedule:
+  #   # Monday 00:00 UTC = Monday 08:00 北京时间
+  #   - cron: '0 0 * * 1'
   workflow_dispatch:
 
 permissions:
